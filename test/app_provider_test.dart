@@ -1,4 +1,5 @@
 import 'package:dawg/data/goals_2027.dart';
+import 'package:dawg/models/user_profile.dart';
 import 'package:dawg/providers/app_provider.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -139,6 +140,19 @@ void main() {
     expect(p.currentRank.title, 'VETERAN');
     expect(p.streak, 2);
     expect(p.longestStreak, 9);
+  });
+
+  test('a clean install starts from the XP earned in 2026, once', () async {
+    final me = UserProfile(name: 'M', areas: const [], createdAt: DateTime(2027));
+    final fresh = await start(DateTime(2027, 1, 1));
+    await fresh.completeOnboarding(me);
+    expect(fresh.totalXP, 1555);
+    expect(fresh.currentRank.title, 'VETERAN');
+    expect(AppProvider(prefs, clock: () => now).totalXP, 1555);
+
+    final existing = await start(DateTime(2027, 1, 1), {'total_xp': 40});
+    await existing.completeOnboarding(me);
+    expect(existing.totalXP, 40);
   });
 
   test('the report reads for every day of the year and either side of it', () async {

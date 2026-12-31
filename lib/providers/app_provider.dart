@@ -82,10 +82,15 @@ class AppProvider extends ChangeNotifier {
   UserProfile? get userProfile => _userProfile;
   bool get isOnboarded => _isOnboarded;
 
+  /// XP earned in the 2026 app, carried into a clean install.
+  static const carriedOverXP = 1555;
+
   Future<void> completeOnboarding(UserProfile profile) async {
+    final seed = _storage.hasXP ? null : _storage.setTotalXP(carriedOverXP);
     _userProfile = profile;
     _isOnboarded = true;
     notifyListeners();
+    await seed;
     await _storage.saveUserProfile(profile);
     await _storage.setOnboarded();
   }

@@ -38,6 +38,7 @@ class StorageService {
   int get totalCompleted => _prefs.getInt('total_completed') ?? 0;
   Future<void> setTotalCompleted(int n) => _prefs.setInt('total_completed', n);
 
+  bool get hasXP => _prefs.containsKey('total_xp');
   int get totalXP => _prefs.getInt('total_xp') ?? 0;
   Future<void> setTotalXP(int xp) => _prefs.setInt('total_xp', xp);
 
