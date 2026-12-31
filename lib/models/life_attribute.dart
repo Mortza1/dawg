@@ -99,12 +99,12 @@ class LifeAttribute {
         LevelUpTask(title: 'Say one dua before sleeping', description: 'Just one. Ayatul Kursi, or even "Bismillah." Start the habit of ending the day with Allah.'),
       ],
       'Mubtadi': [
-        LevelUpTask(title: 'Pray Fajr 7 days straight', description: 'Fajr is the hardest — it is also the one that changes everything. Wake up before sunrise for 7 days.'),
+        LevelUpTask(title: 'Protect one prayer session for 7 days', description: 'Fajr, midday or evening. Pick the one you can realistically keep, then keep it for a week.'),
         LevelUpTask(title: 'Read 5 ayat of Quran daily', description: 'You have the 30th juz memorised. Open the app and read with meaning. 5 ayat. That\'s it.'),
         LevelUpTask(title: 'Learn the meaning of your daily duas', description: 'You recite them without knowing what you\'re saying. Look up Subhanallah, Alhamdulillah, Allahu Akbar.'),
       ],
       'Mumtathil': [
-        LevelUpTask(title: 'Pray all 5 salah for 14 days', description: 'Not just Fajr. All five. Set alarms. This is where the foundation is built.'),
+        LevelUpTask(title: 'Pray all three sessions for 14 days', description: 'Fajr, Zohr with Asr, Maghrib with Isha. That is all five. This is where the foundation is built.'),
         LevelUpTask(title: 'Read 1 page of Quran with translation', description: 'Open Quran.com, read one page daily with English meaning. Understand what Allah is saying to you.'),
         LevelUpTask(title: 'Fast one voluntary day this month', description: 'Outside of Ramadan. A Monday or Thursday fast. Feel the hunger. Remember the purpose.'),
       ],
@@ -152,18 +152,18 @@ class LifeAttribute {
       ],
       'Weak': [
         LevelUpTask(title: 'Eat 2,500+ calories for 14 days', description: 'You cannot build muscle in a deficit. Eat rice, eggs, peanut butter, banana. Track every day.'),
-        LevelUpTask(title: '100 pushups a day for 2 weeks', description: 'Not all at once. 4 sets of 25. At home, no excuses. This is where the body starts responding.'),
-        LevelUpTask(title: 'Reach 60kg bodyweight', description: 'Your first physical milestone. Gain 5kg. It will take 4-8 weeks of consistent eating.'),
+        LevelUpTask(title: 'Train Saturday and Sunday for 4 weeks', description: 'Eight sessions, no gaps. Missed Saturday? Go Sunday. The habit comes before the numbers.'),
+        LevelUpTask(title: 'Reach 60kg bodyweight', description: 'Your first physical milestone. Eat enough, weigh in weekly, and let it take the weeks it takes.'),
       ],
       'Developing': [
-        LevelUpTask(title: 'Follow a structured routine 5x/week', description: 'Push/pull/legs split with bodyweight. Pushups, dips, squats, rows with a bag. Consistent structure.'),
+        LevelUpTask(title: 'Add weight or reps every week', description: 'Same two gym days. Log every lift and beat one of them each session.'),
         LevelUpTask(title: 'Hit 65kg bodyweight', description: 'Keep the calorie surplus. Add shakes if needed — banana, oats, peanut butter, milk. Blend and drink.'),
-        LevelUpTask(title: 'Run 2km without stopping', description: 'Cardio matters too. Start with walk-jog intervals, build to a full 2km run around the Meadows.'),
+        LevelUpTask(title: 'Run 2km without stopping', description: 'Cardio matters too, and so do the hikes. Start with walk-jog intervals and build up.'),
       ],
       'Capable': [
         LevelUpTask(title: 'Do 50 pushups in one set', description: 'Milestone of real strength. Build up 5 more per week until you hit 50 unbroken.'),
         LevelUpTask(title: 'Hold a 3-minute plank', description: 'Core strength and mental endurance in one exercise. Add 10 seconds per week.'),
-        LevelUpTask(title: 'Reach 70kg', description: 'You\'re no longer underweight. Now build toward a strong, healthy frame.'),
+        LevelUpTask(title: 'Reach 67–70kg', description: 'The 2027 goal. A strong, healthy frame, built slowly.'),
       ],
       'Conditioned': [
         LevelUpTask(title: 'Master pistol squats', description: 'Single-leg strength. Start assisted with a door frame, work toward freestanding.'),
@@ -212,8 +212,8 @@ class LifeAttribute {
         LevelUpTask(title: 'Publish or present your research', description: 'Write a paper, give a talk, post a deep technical blog. Share what you know.'),
       ],
       'Sharp': [
-        LevelUpTask(title: 'Ship Evolvian — make it real', description: 'Your dissertation is not enough. Turn it into something people can use. A demo, a paper, a GitHub release.'),
-        LevelUpTask(title: 'Get your first job or internship offer', description: 'Academic intelligence without economic output is incomplete. Convert your ability into income.'),
+        LevelUpTask(title: 'Finish one GPU computing project', description: 'Built, benchmarked and documented on GitHub. One finished project beats three started ones.'),
+        LevelUpTask(title: 'Secure the open-ended position', description: 'NMIS or another suitable AI engineering role. Turn ability into a stable future in the UK.'),
         LevelUpTask(title: 'Read one technical book this month', description: 'Not tutorials. A book. Deep Learning by Goodfellow. SICP. Something that challenges you.'),
       ],
       'Formidable': [
@@ -251,7 +251,7 @@ class LifeAttribute {
       ],
       'Wanderer': [
         LevelUpTask(title: 'Attend an event or meetup solo', description: 'Tech meetup, talk, workshop — anything. Show up alone. You\'ve proven you can do it.'),
-        LevelUpTask(title: 'Travel somewhere new solo', description: 'A day trip. Glasgow, Stirling, the Highlands. Go alone, navigate alone, eat alone. Come back different.'),
+        LevelUpTask(title: 'Travel somewhere new solo', description: 'A day trip. Stirling, Oban, the Highlands. Go alone, navigate alone, eat alone. Come back different.'),
         LevelUpTask(title: 'Have dinner or drinks with new people', description: 'Not acquaintances. People you just met. Say yes to the invitation. Stay longer than you planned.'),
       ],
       'Experiencing': [
@@ -261,15 +261,15 @@ class LifeAttribute {
       ],
       'Connected': [
         LevelUpTask(title: 'Maintain 3+ real friendships', description: 'Check in regularly. Remember details. Show up for them. Friendship is a skill, not luck.'),
-        LevelUpTask(title: 'Live in a new city or country', description: 'You moved to Edinburgh from Karachi. Do it again someday. Each place adds a layer to who you are.'),
+        LevelUpTask(title: 'Spend real time in a new place', description: 'Karachi, Edinburgh, Glasgow. Each place adds a layer to who you are. Keep adding them.'),
         LevelUpTask(title: 'Do something that genuinely scares you', description: 'Public speaking. Asking someone out. Starting a business. Growth lives past the fear line.'),
       ],
       'Lived': [
-        LevelUpTask(title: 'Mentor or guide someone younger', description: 'Share what Edinburgh taught you. Help someone who\'s where you were 2 years ago.'),
+        LevelUpTask(title: 'Mentor or guide someone younger', description: 'Share what Scotland taught you. Help someone who\'s where you were a few years ago.'),
         LevelUpTask(title: 'Create something others experience', description: 'Host an event, build a community, write something that moves people. Leave a mark.'),
       ],
       'Seasoned': [
-        LevelUpTask(title: 'Reflect and write your story', description: 'Journal the journey. From Karachi to Edinburgh to wherever you are now. Your story matters.'),
+        LevelUpTask(title: 'Reflect and write your story', description: 'Journal the journey. From Karachi to Edinburgh to Glasgow to wherever you are now. Your story matters.'),
       ],
       'Full': [
         LevelUpTask(title: 'Keep living fully', description: 'You\'ve built a life worth remembering. Don\'t stop. The best stories have no final chapter.'),

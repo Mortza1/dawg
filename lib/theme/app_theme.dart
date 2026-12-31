@@ -18,6 +18,7 @@ class AppTheme {
   // Text
   static const Color textPrimary = Color(0xFFF0F0FF);
   static const Color textSecondary = Color(0xFF6B7280);
+  static const Color textMuted = Color(0xFF9AA0B0);     // readable secondary text
   static const Color textDim = Color(0xFF3D3D5C);
 
   // Borders

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
-import '../../models/monthly_challenge.dart';
+import '../../data/plan_2027.dart';
 import '../../models/monthly_theme.dart';
 import '../../providers/app_provider.dart';
 import '../../theme/app_theme.dart';
@@ -42,15 +42,6 @@ class _MonthlyScreenState extends State<MonthlyScreen>
     return Color(int.parse('FF$h', radix: 16));
   }
 
-  String _currentMonthName() {
-    const months = [
-      'JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN',
-      'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'
-    ];
-    final now = DateTime.now();
-    return '${months[now.month - 1]} ${now.year}';
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -60,12 +51,10 @@ class _MonthlyScreenState extends State<MonthlyScreen>
           final theme = provider.currentTheme;
           final themeColor = _hexToColor(theme.color);
 
-          if (provider.isLoadingMonthly) {
-            return _buildLoading(themeColor);
-          }
-
-          final completed = provider.monthlyChallenges.where((c) => c.isCompleted).length;
-          final total = provider.monthlyChallenges.length;
+          final plan = provider.plan;
+          final missions = provider.monthMissions;
+          final completed = missions.where((c) => c.isCompleted).length;
+          final total = missions.length;
 
           return CustomScrollView(
             physics: const BouncingScrollPhysics(),
@@ -77,12 +66,13 @@ class _MonthlyScreenState extends State<MonthlyScreen>
                   themeColor: themeColor,
                   completed: completed,
                   total: total,
-                  monthLabel: _currentMonthName(),
+                  monthLabel: '${plan.name.substring(0, 3)} ${Plan2027.year}',
                   pulse: _pulse,
                   onBack: () => Navigator.pop(context),
-                  onRefresh: provider.refreshMonthlyChallenges,
                 ),
               ),
+
+              SliverToBoxAdapter(child: _FocusCard(plan: plan, themeColor: themeColor)),
 
               // MISSIONS HEADER
               SliverToBoxAdapter(
@@ -109,64 +99,29 @@ class _MonthlyScreenState extends State<MonthlyScreen>
                           letterSpacing: 3,
                         ),
                       ),
-                      const Spacer(),
-                      GestureDetector(
-                        onTap: provider.refreshMonthlyChallenges,
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                          decoration: BoxDecoration(
-                            color: themeColor.withOpacity(0.1),
-                            borderRadius: BorderRadius.circular(6),
-                            border: Border.all(color: themeColor.withOpacity(0.3)),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(Icons.refresh_rounded, color: themeColor, size: 13),
-                              const SizedBox(width: 4),
-                              Text('REROLL',
-                                style: GoogleFonts.orbitron(
-                                  color: themeColor,
-                                  fontSize: 9,
-                                  fontWeight: FontWeight.w700,
-                                  letterSpacing: 1.5,
-                                )),
-                            ],
-                          ),
-                        ),
-                      ),
                     ],
                   ),
                 ),
               ),
 
-              // MISSION CARDS or EMPTY
-              if (provider.monthlyChallenges.isEmpty)
-                SliverToBoxAdapter(child: _buildEmpty(provider, themeColor))
-              else
-                SliverList(
-                  delegate: SliverChildBuilderDelegate(
-                    (context, i) {
-                      final challenge = provider.monthlyChallenges[i];
-                      return Padding(
-                        padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
-                        child: _MissionCard(
-                          challenge: challenge,
-                          themeColor: themeColor,
-                          index: i,
-                          onIncrement: () =>
-                              provider.incrementMonthlyChallenge(challenge.id),
-                        ),
-                      );
-                    },
-                    childCount: provider.monthlyChallenges.length,
+              // MISSION CARDS
+              SliverList(
+                delegate: SliverChildBuilderDelegate(
+                  (context, i) => Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
+                    child: _MissionCard(
+                      progress: missions[i],
+                      themeColor: themeColor,
+                      index: i,
+                      onBump: (by) => provider.bumpMission(missions[i].mission.id, by),
+                    ),
                   ),
+                  childCount: missions.length,
                 ),
-
-              // XP REWARD STRIP
-              SliverToBoxAdapter(
-                child: _XPStrip(themeColor: themeColor),
               ),
+
+              // THE YEAR
+              SliverToBoxAdapter(child: _YearLadder(current: plan.month, themeColor: themeColor)),
 
               const SliverToBoxAdapter(child: SizedBox(height: 80)),
             ],
@@ -176,73 +131,6 @@ class _MonthlyScreenState extends State<MonthlyScreen>
     );
   }
 
-  Widget _buildLoading(Color themeColor) {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          SizedBox(
-            width: 48,
-            height: 48,
-            child: CircularProgressIndicator(
-              color: themeColor,
-              strokeWidth: 1.5,
-            ),
-          ),
-          const SizedBox(height: 20),
-          Text(
-            'INITIALIZING ARC...',
-            style: GoogleFonts.orbitron(
-              color: themeColor,
-              fontSize: 11,
-              letterSpacing: 3,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildEmpty(AppProvider provider, Color themeColor) {
-    return Padding(
-      padding: const EdgeInsets.all(40),
-      child: Column(
-        children: [
-          Text('⚔️', style: const TextStyle(fontSize: 48)),
-          const SizedBox(height: 16),
-          Text(
-            'NO MISSIONS LOADED',
-            style: GoogleFonts.orbitron(
-              color: AppTheme.textSecondary,
-              fontSize: 11,
-              letterSpacing: 2,
-            ),
-          ),
-          const SizedBox(height: 20),
-          GestureDetector(
-            onTap: provider.refreshMonthlyChallenges,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-              decoration: BoxDecoration(
-                color: themeColor.withOpacity(0.12),
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: themeColor.withOpacity(0.5)),
-              ),
-              child: Text(
-                'GENERATE MISSIONS',
-                style: GoogleFonts.orbitron(
-                  color: themeColor,
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 2,
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
 }
 
 // ─────────────────────────────────────────────────
@@ -257,7 +145,6 @@ class _ArcHero extends StatelessWidget {
   final String monthLabel;
   final Animation<double> pulse;
   final VoidCallback onBack;
-  final VoidCallback onRefresh;
 
   const _ArcHero({
     required this.theme,
@@ -267,7 +154,6 @@ class _ArcHero extends StatelessWidget {
     required this.monthLabel,
     required this.pulse,
     required this.onBack,
-    required this.onRefresh,
   });
 
   @override
@@ -563,21 +449,22 @@ class _ProgressHUD extends StatelessWidget {
 // ─────────────────────────────────────────────────
 
 class _MissionCard extends StatelessWidget {
-  final MonthlyChallenge challenge;
+  final MissionProgress progress;
   final Color themeColor;
   final int index;
-  final VoidCallback onIncrement;
+  final void Function(int by) onBump;
 
   const _MissionCard({
-    required this.challenge,
+    required this.progress,
     required this.themeColor,
     required this.index,
-    required this.onIncrement,
+    required this.onBump,
   });
 
   @override
   Widget build(BuildContext context) {
-    final isComplete = challenge.isCompleted;
+    final mission = progress.mission;
+    final isComplete = progress.isCompleted;
     final accentColor = isComplete ? AppTheme.neonGreen : themeColor;
 
     return Container(
@@ -643,7 +530,7 @@ class _MissionCard extends StatelessWidget {
                               borderRadius: BorderRadius.circular(4),
                             ),
                             child: Text(
-                              challenge.category.toUpperCase(),
+                              mission.category.toUpperCase(),
                               style: GoogleFonts.rajdhani(
                                 color: accentColor,
                                 fontSize: 9,
@@ -652,14 +539,31 @@ class _MissionCard extends StatelessWidget {
                               ),
                             ),
                           ),
+                          const SizedBox(width: 8),
+                          Text('+${mission.xp} XP', style: GoogleFonts.orbitron(
+                              color: AppTheme.textMuted, fontSize: 9, fontWeight: FontWeight.w700)),
                           const Spacer(),
-                          // Action button or check
+                          if (!mission.isAuto && progress.count > 0)
+                            IconButton(
+                              tooltip: 'Undo one',
+                              onPressed: () => onBump(-1),
+                              icon: const Icon(Icons.undo_rounded, color: AppTheme.textMuted, size: 18),
+                            ),
                           if (isComplete)
-                            Icon(Icons.check_circle_rounded,
-                                color: AppTheme.neonGreen, size: 28)
+                            const SizedBox(
+                              height: 40,
+                              child: Icon(Icons.check_circle_rounded,
+                                  color: AppTheme.neonGreen, size: 28),
+                            )
+                          else if (mission.isAuto)
+                            SizedBox(
+                              height: 40,
+                              child: Center(child: Text('AUTO', style: GoogleFonts.orbitron(
+                                  color: AppTheme.textMuted, fontSize: 9, letterSpacing: 1))),
+                            )
                           else
                             GestureDetector(
-                              onTap: onIncrement,
+                              onTap: () => onBump(1),
                               child: Container(
                                 width: 40,
                                 height: 40,
@@ -685,7 +589,7 @@ class _MissionCard extends StatelessWidget {
 
                       // Title
                       Text(
-                        challenge.title,
+                        mission.title,
                         style: GoogleFonts.rajdhani(
                           color: isComplete
                               ? AppTheme.textSecondary
@@ -702,10 +606,10 @@ class _MissionCard extends StatelessWidget {
 
                       // Description
                       Text(
-                        challenge.description,
+                        mission.description,
                         style: GoogleFonts.rajdhani(
-                          color: AppTheme.textSecondary,
-                          fontSize: 12,
+                          color: AppTheme.textMuted,
+                          fontSize: 14,
                           height: 1.45,
                         ),
                       ),
@@ -717,13 +621,13 @@ class _MissionCard extends StatelessWidget {
                         children: [
                           Expanded(
                             child: _ChargeBar(
-                              progress: challenge.progress,
+                              progress: progress.progress,
                               color: accentColor,
                             ),
                           ),
                           const SizedBox(width: 10),
                           Text(
-                            '${challenge.currentCount} / ${challenge.targetCount}',
+                            '${progress.count} / ${mission.target}',
                             style: GoogleFonts.orbitron(
                               color: accentColor,
                               fontSize: 11,
@@ -785,61 +689,107 @@ class _ChargeBar extends StatelessWidget {
 }
 
 // ─────────────────────────────────────────────────
-// XP STRIP
+// FOCUS — what this month is about
 // ─────────────────────────────────────────────────
 
-class _XPStrip extends StatelessWidget {
+class _FocusCard extends StatelessWidget {
+  final MonthPlan plan;
   final Color themeColor;
-  const _XPStrip({required this.themeColor});
+  const _FocusCard({required this.plan, required this.themeColor});
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.fromLTRB(20, 20, 20, 0),
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: AppTheme.surface,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: themeColor.withOpacity(0.2)),
-      ),
-      child: Row(
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 24, 20, 0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            width: 38,
-            height: 38,
-            decoration: BoxDecoration(
-              color: themeColor.withOpacity(0.12),
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: themeColor.withOpacity(0.3)),
-            ),
-            child: Center(
-              child: Text('⚡', style: const TextStyle(fontSize: 18)),
-            ),
-          ),
-          const SizedBox(width: 12),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'MISSION REWARD',
-                style: GoogleFonts.orbitron(
-                  color: themeColor,
-                  fontSize: 10,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 2,
-                ),
+          Text(plan.focus, style: AppTheme.headline(22)),
+          const SizedBox(height: 10),
+          for (final step in plan.steps)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 4),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('›  ', style: AppTheme.body(16).copyWith(color: AppTheme.accent, height: 1.3)),
+                  Expanded(child: Text(step, style: AppTheme.body(16).copyWith(height: 1.3))),
+                ],
               ),
-              const SizedBox(height: 2),
-              Text(
-                '+200 XP per monthly mission completed',
-                style: GoogleFonts.rajdhani(
-                  color: AppTheme.textSecondary,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                ),
+            ),
+          const SizedBox(height: 12),
+          _line('LEVEL UP', plan.levelUp, AppTheme.accent),
+          const SizedBox(height: 8),
+          _line('SUCCESS', plan.success, AppTheme.neonGreen),
+        ],
+      ),
+    );
+  }
+
+  Widget _line(String label, String text, Color color) => Row(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      SizedBox(
+        width: 84,
+        child: Padding(
+          padding: const EdgeInsets.only(top: 4),
+          child: Text(label, style: GoogleFonts.orbitron(
+              color: color, fontSize: 9, fontWeight: FontWeight.w700, letterSpacing: 1)),
+        ),
+      ),
+      Expanded(child: Text(text, style: AppTheme.body(15).copyWith(height: 1.3))),
+    ],
+  );
+}
+
+// ─────────────────────────────────────────────────
+// YEAR LADDER — the increase, month by month
+// ─────────────────────────────────────────────────
+
+class _YearLadder extends StatelessWidget {
+  final int current;
+  final Color themeColor;
+  const _YearLadder({required this.current, required this.themeColor});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 32, 20, 0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('THE YEAR, ONE LAYER AT A TIME', style: AppTheme.hud(11).copyWith(color: AppTheme.accent)),
+          const SizedBox(height: 12),
+          for (final m in Plan2027.months)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SizedBox(
+                    width: 44,
+                    child: Padding(
+                      padding: const EdgeInsets.only(top: 3),
+                      child: Text(m.name.substring(0, 3), style: GoogleFonts.orbitron(
+                        color: m.month == current ? AppTheme.accent
+                            : m.month < current ? AppTheme.neonGreen : AppTheme.textMuted,
+                        fontSize: 10, fontWeight: FontWeight.w700)),
+                    ),
+                  ),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(m.focus, style: AppTheme.body(15).copyWith(
+                            fontWeight: FontWeight.w700, height: 1.25)),
+                        Text(m.levelUp, style: AppTheme.body(13).copyWith(
+                            color: AppTheme.textMuted, height: 1.3)),
+                      ],
+                    ),
+                  ),
+                ],
               ),
-            ],
-          ),
+            ),
         ],
       ),
     );

@@ -301,13 +301,13 @@ class _XPTable extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final rows = [
-      _XPEntry('COMPLETE DAILY CHALLENGE', '+${RankSystem.xpForChallenge()} XP',
+      _XPEntry('EACH TICK', '+5 TO +30 XP',
           Icons.check_rounded, AppTheme.neonGreen),
-      _XPEntry('ALL OBJECTIVES COMPLETE', '+${RankSystem.xpForDayComplete()} XP',
+      _XPEntry('SOLID DAY', '+${RankSystem.xpForDayComplete()} XP',
           Icons.local_fire_department_rounded, AppTheme.accent),
-      _XPEntry('7-DAY STREAK BONUS', '+${RankSystem.xpForStreakBonus(7)} XP',
+      _XPEntry('EVERY 7-DAY RUN', '+${RankSystem.xpForStreakBonus(7)} XP',
           Icons.whatshot_rounded, const Color(0xFFFF9800)),
-      _XPEntry('MONTHLY MISSION COMPLETE', '+${RankSystem.xpForMonthlyChallenge()} XP',
+      _XPEntry('MONTHLY FOCUS MISSION', '+200 XP',
           Icons.calendar_month_rounded, const Color(0xFF9C27B0)),
       _XPEntry('WILD WEEKEND MISSION', '+100 XP',
           Icons.casino_rounded, const Color(0xFF7B68EE)),

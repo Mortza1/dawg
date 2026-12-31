@@ -2,23 +2,26 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
-import '../../models/habit.dart';
+import '../../models/activity_entry.dart';
 import '../../models/rank_system.dart';
-import '../../models/wild_task.dart';
+import '../../models/routine_item.dart';
 import '../../providers/app_provider.dart';
 import '../../theme/app_theme.dart';
-import '../../widgets/challenge_card.dart';
 import '../../widgets/dawg_logo.dart';
 import '../../widgets/hud_painter.dart';
-import '../../widgets/rank_badge.dart';
-import '../../widgets/streak_display.dart';
 import '../../widgets/progress_ring.dart';
+import '../../widgets/rank_badge.dart';
+import '../../widgets/routine_tile.dart';
+import '../../widgets/streak_display.dart';
+import '../attributes/attributes_screen.dart';
+import '../goals/goals_screen.dart';
+import '../monthly/monthly_screen.dart';
 import '../progress/progress_screen.dart';
 import '../ranks/ranks_screen.dart';
-import '../monthly/monthly_screen.dart';
-import '../attributes/attributes_screen.dart';
 import '../summary/summary_screen.dart';
-import '../dev/dev_settings_screen.dart';
+import '../week/week_screen.dart';
+import 'day_timeline.dart';
+import 'slip_section.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -27,112 +30,26 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> {
-  bool _habitsExpanded = true;
-  bool _badHabitsExpanded = false;
+class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
+  bool _timelineExpanded = false;
+  bool _slipsExpanded = false;
 
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final provider = context.read<AppProvider>();
-      if (!provider.hasHoroscopeToday) {
-        _showHoroscopeSheet(context, provider);
-      }
-    });
+    WidgetsBinding.instance.addObserver(this);
   }
 
-  void _showHoroscopeSheet(BuildContext context, AppProvider provider) {
-    final ctrl = TextEditingController(text: provider.horoscopeText);
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: AppTheme.surface,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-      ),
-      builder: (ctx) => Padding(
-        padding: EdgeInsets.only(bottom: MediaQuery.of(ctx).viewInsets.bottom),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Center(
-                child: Container(width: 40, height: 3, decoration: BoxDecoration(color: AppTheme.textDim, borderRadius: BorderRadius.circular(2))),
-              ),
-              const SizedBox(height: 16),
-              Text('TODAY\'S HOROSCOPE', style: GoogleFonts.orbitron(color: AppTheme.accentBlue, fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: 2)),
-              const SizedBox(height: 4),
-              Text('Paste your Virgo horoscope — AI will use it to shape today\'s missions', style: AppTheme.label(12).copyWith(color: AppTheme.textSecondary, letterSpacing: 0.3)),
-              const SizedBox(height: 14),
-              Container(
-                decoration: BoxDecoration(
-                  color: AppTheme.surfaceVariant,
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: AppTheme.cardBorder),
-                ),
-                child: TextField(
-                  controller: ctrl,
-                  autofocus: true,
-                  minLines: 3,
-                  maxLines: 6,
-                  style: GoogleFonts.rajdhani(color: AppTheme.textPrimary, fontSize: 14, height: 1.6),
-                  decoration: InputDecoration(
-                    hintText: 'e.g. Venus aligns with your ambition today...',
-                    hintStyle: GoogleFonts.rajdhani(color: AppTheme.textDim, fontSize: 13),
-                    contentPadding: const EdgeInsets.all(12),
-                    border: InputBorder.none,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 14),
-              Row(
-                children: [
-                  Expanded(
-                    child: GestureDetector(
-                      onTap: () => Navigator.pop(ctx),
-                      child: Container(
-                        height: 48,
-                        decoration: BoxDecoration(
-                          color: AppTheme.surfaceVariant,
-                          borderRadius: BorderRadius.circular(8),
-                          border: Border.all(color: AppTheme.cardBorder),
-                        ),
-                        child: Center(child: Text('SKIP', style: AppTheme.label(12))),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    flex: 2,
-                    child: GestureDetector(
-                      onTap: () {
-                        if (ctrl.text.trim().isNotEmpty) {
-                          provider.setManualHoroscope(ctrl.text);
-                        }
-                        Navigator.pop(ctx);
-                      },
-                      child: Container(
-                        height: 48,
-                        decoration: BoxDecoration(
-                          color: AppTheme.accentBlue,
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Center(
-                          child: Text('SET & GENERATE', style: GoogleFonts.orbitron(color: Colors.black, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.5)),
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  /// Coming back to the app the next morning should show the next morning.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) context.read<AppProvider>().refreshDay();
   }
 
   @override
@@ -163,81 +80,57 @@ class _HomeScreenState extends State<HomeScreen> {
                     SliverToBoxAdapter(child: _buildOperatorHeader(context, provider)),
                     SliverToBoxAdapter(child: _buildRankBar(context, provider)),
                     SliverToBoxAdapter(child: _buildStatsRow(provider)),
-                    SliverToBoxAdapter(child: _buildHoroscopeBanner(context, provider)),
+                    SliverToBoxAdapter(child: _buildFocusBanner(context, provider)),
                     SliverToBoxAdapter(child: _buildNavGrid(context)),
-                    // ── DAILY HABITS ──────────────────────────────────────
+                    // ── TODAY ─────────────────────────────────────────────
                     SliverToBoxAdapter(
                       child: _buildCollapsibleHeader(
-                        label: '⚡  DAILY HABITS',
-                        color: AppTheme.neonGreen,
-                        trailing: '${provider.habitsCompletedToday}/${provider.dailyHabits.length} DONE',
-                        expanded: _habitsExpanded,
-                        onToggle: () => setState(() => _habitsExpanded = !_habitsExpanded),
+                        label: '${provider.dayPlan.name}  ·  ${provider.dayPlan.tag}',
+                        color: AppTheme.accentBlue,
+                        trailing: _timelineExpanded ? 'HIDE' : 'SHOW DAY',
+                        expanded: _timelineExpanded,
+                        onToggle: () => setState(() => _timelineExpanded = !_timelineExpanded),
                       ),
                     ),
-                    if (_habitsExpanded)
-                      SliverList(
-                        delegate: SliverChildBuilderDelegate(
-                          (ctx, i) => Padding(
-                            padding: const EdgeInsets.fromLTRB(16, 0, 16, 6),
-                            child: _HabitTile(
-                              habit: provider.dailyHabits[i],
-                              onTap: () {
-                                HapticFeedback.lightImpact();
-                                provider.completeHabit(provider.dailyHabits[i].id);
-                              },
-                            ),
-                          ),
-                          childCount: provider.dailyHabits.length,
-                        ),
-                      ),
-                    // ── AI MISSIONS ───────────────────────────────────────
-                    SliverToBoxAdapter(child: _buildMissionHeader(provider)),
-                    if (provider.isLoadingChallenges)
-                      const SliverToBoxAdapter(child: _LoadingMissions())
-                    else if (provider.todaysChallenges.isEmpty)
-                      const SliverToBoxAdapter(child: _NoMissions())
+                    SliverToBoxAdapter(
+                      child: DayTimeline(day: provider.dayPlan, expanded: _timelineExpanded),
+                    ),
+                    // ── PRAYERS ───────────────────────────────────────────
+                    SliverToBoxAdapter(child: _buildSectionHeader(
+                      '🕌  PRAYERS',
+                      const Color(0xFFC9A84C),
+                      provider.plan.prayerTarget == 0
+                          ? 'BONUS THIS MONTH'
+                          : '${provider.prayersDone}/${provider.plan.prayerTarget} TODAY',
+                    )),
+                    _buildItems(provider, provider.prayers),
+                    // ── MISSIONS ──────────────────────────────────────────
+                    SliverToBoxAdapter(child: _buildSectionHeader(
+                      '🎯  TODAY\'S MISSIONS', AppTheme.accent, provider.dayPlan.name)),
+                    if (provider.missions.isEmpty)
+                      const SliverToBoxAdapter(child: _LightDay())
                     else
-                      SliverList(
-                        delegate: SliverChildBuilderDelegate(
-                          (ctx, i) => Padding(
-                            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                            child: ChallengeCard(
-                              challenge: provider.todaysChallenges[i],
-                              onComplete: () => provider.completeChallenge(
-                                  provider.todaysChallenges[i].id),
-                            ),
-                          ),
-                          childCount: provider.todaysChallenges.length,
-                        ),
-                      ),
-                    if (provider.allDone)
-                      SliverToBoxAdapter(child: _buildObjectivesComplete()),
-                    // ── BAD HABIT LOG ─────────────────────────────────────
+                      _buildItems(provider, provider.missions),
+                    // ── EVERY DAY ─────────────────────────────────────────
+                    SliverToBoxAdapter(child: _buildSectionHeader(
+                      '⚡  EVERY DAY',
+                      AppTheme.neonGreen,
+                      '${provider.habits.where((h) => provider.isDone(provider.today, h.id)).length}/${provider.habits.length} DONE',
+                    )),
+                    _buildItems(provider, provider.habits),
+                    if (provider.score.isSolid)
+                      SliverToBoxAdapter(child: _buildDayCounts(provider)),
+                    // ── SLIPS ─────────────────────────────────────────────
                     SliverToBoxAdapter(
                       child: _buildCollapsibleHeader(
-                        label: '💀  BAD HABIT LOG',
-                        color: AppTheme.accentRed,
-                        trailing: provider.badHabits.any((h) => h.timesTriggeredToday > 0)
-                            ? '${provider.badHabits.where((h) => h.timesTriggeredToday > 0).length} SLIPPED'
-                            : 'TAP IF YOU SLIPPED',
-                        expanded: _badHabitsExpanded,
-                        onToggle: () => setState(() => _badHabitsExpanded = !_badHabitsExpanded),
+                        label: '🌀  NOTICE + REDUCE',
+                        color: const Color(0xFF7B68EE),
+                        trailing: 'NO XP LOST',
+                        expanded: _slipsExpanded,
+                        onToggle: () => setState(() => _slipsExpanded = !_slipsExpanded),
                       ),
                     ),
-                    if (_badHabitsExpanded)
-                      SliverList(
-                        delegate: SliverChildBuilderDelegate(
-                          (ctx, i) => Padding(
-                            padding: const EdgeInsets.fromLTRB(16, 0, 16, 6),
-                            child: _BadHabitTile(
-                              habit: provider.badHabits[i],
-                              onTap: () => _confirmBadHabit(context, provider, provider.badHabits[i]),
-                            ),
-                          ),
-                          childCount: provider.badHabits.length,
-                        ),
-                      ),
+                    if (_slipsExpanded) const SliverToBoxAdapter(child: SlipSection()),
                     // ── TODAY'S LOG ───────────────────────────────────────
                     SliverToBoxAdapter(child: _buildSectionHeader(
                       '📝  TODAY\'S LOG',
@@ -262,7 +155,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           childCount: provider.activities.length,
                         ),
                       ),
-                    if (WildTask.isWeekend())
+                    if (provider.isWeekend && !provider.sideQuestDone)
                       SliverToBoxAdapter(child: _buildWildMission(context, provider)),
                     const SliverToBoxAdapter(child: SizedBox(height: 100)),
                   ],
@@ -283,18 +176,14 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Widget _buildOperatorHeader(BuildContext context, AppProvider provider) {
     final name = provider.userProfile?.name ?? 'OPERATOR';
-    final hour = DateTime.now().hour;
+    final hour = TimeOfDay.now().hour;
     final status = hour < 12 ? 'MORNING OPS' : hour < 17 ? 'MIDDAY OPS' : 'NIGHT OPS';
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
       child: Row(
         children: [
-          GestureDetector(
-            onLongPress: () => Navigator.push(context,
-                MaterialPageRoute(builder: (_) => const DevSettingsScreen())),
-            child: const DawgLogo(size: 44, showGlow: false),
-          ),
+          const DawgLogo(size: 44, showGlow: false),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
@@ -408,17 +297,17 @@ class _HomeScreenState extends State<HomeScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('DAILY OBJ', style: GoogleFonts.orbitron(
+                  Text(provider.score.isSolid ? 'DAY COUNTS' : '${provider.score.toGo} MORE TO COUNT', style: GoogleFonts.orbitron(
                       color: AppTheme.textSecondary, fontSize: 9, letterSpacing: 2)),
                   const SizedBox(height: 10),
                   Row(
                     children: [
-                      ProgressRing(progress: provider.dailyProgress, size: 48),
+                      ProgressRing(progress: provider.score.progress, size: 48),
                       const SizedBox(width: 10),
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('${provider.completedToday}/${provider.todaysChallenges.length}',
+                          Text('${provider.score.done}/${provider.score.needed}',
                               style: GoogleFonts.blackOpsOne(
                                   color: AppTheme.textPrimary, fontSize: 22, letterSpacing: 1)),
                           Text('COMPLETE', style: GoogleFonts.orbitron(
@@ -436,39 +325,61 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _buildHoroscopeBanner(BuildContext context, AppProvider provider) {
-    final hasHoroscope = provider.hasHoroscopeToday;
+  Widget _buildItems(AppProvider provider, List<RoutineItem> items) {
+    return SliverList(
+      delegate: SliverChildBuilderDelegate(
+        (ctx, i) => Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 6),
+          child: RoutineTile(
+            item: items[i],
+            done: provider.isDone(provider.today, items[i].id),
+            onTap: () {
+              HapticFeedback.lightImpact();
+              provider.toggle(provider.today, items[i].id);
+            },
+          ),
+        ),
+        childCount: items.length,
+      ),
+    );
+  }
+
+  Widget _buildFocusBanner(BuildContext context, AppProvider provider) {
+    final plan = provider.plan;
+    final wait = provider.daysUntilStart;
     return GestureDetector(
-      onTap: () => _showHoroscopeSheet(context, provider),
+      onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const MonthlyScreen())),
       child: Container(
         margin: const EdgeInsets.fromLTRB(16, 10, 16, 0),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         decoration: BoxDecoration(
           color: AppTheme.surface,
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(
-            color: hasHoroscope ? AppTheme.accentBlue.withOpacity(0.3) : AppTheme.cardBorder,
-          ),
+          borderRadius: BorderRadius.circular(4),
+          border: Border.all(color: AppTheme.accent.withOpacity(0.35)),
         ),
         child: Row(
           children: [
-            Text('★', style: TextStyle(color: hasHoroscope ? AppTheme.accentBlue : AppTheme.textDim, fontSize: 14)),
-            const SizedBox(width: 10),
             Expanded(
-              child: hasHoroscope
-                  ? Text(
-                      provider.horoscopeText,
-                      style: GoogleFonts.rajdhani(color: AppTheme.textSecondary, fontSize: 12, height: 1.4),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    )
-                  : Text(
-                      'TAP TO ENTER TODAY\'S HOROSCOPE',
-                      style: GoogleFonts.orbitron(color: AppTheme.textDim, fontSize: 10, letterSpacing: 1.5),
-                    ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    wait > 0
+                        ? 'WARM-UP  ·  STARTS IN $wait ${wait == 1 ? 'DAY' : 'DAYS'}'
+                        : '${plan.name}  ·  ${plan.codename}',
+                    style: GoogleFonts.orbitron(
+                        color: AppTheme.accent, fontSize: 9, letterSpacing: 2, fontWeight: FontWeight.w700)),
+                  const SizedBox(height: 4),
+                  Text(plan.focus, style: GoogleFonts.rajdhani(
+                      color: AppTheme.textPrimary, fontSize: 17, fontWeight: FontWeight.w700, height: 1.2)),
+                  const SizedBox(height: 2),
+                  Text(plan.levelUp, style: GoogleFonts.rajdhani(
+                      color: AppTheme.textMuted, fontSize: 13, fontWeight: FontWeight.w500, height: 1.3)),
+                ],
+              ),
             ),
             const SizedBox(width: 8),
-            Icon(hasHoroscope ? Icons.edit_outlined : Icons.add, color: AppTheme.textDim, size: 15),
+            const Icon(Icons.chevron_right_rounded, color: AppTheme.accent, size: 20),
           ],
         ),
       ),
@@ -476,6 +387,8 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _buildNavGrid(BuildContext context) {
+    void open(Widget screen) =>
+        Navigator.push(context, MaterialPageRoute(builder: (_) => screen));
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
       child: Column(
@@ -483,30 +396,39 @@ class _HomeScreenState extends State<HomeScreen> {
           Row(
             children: [
               _HudNavTile(
-                icon: Icons.emoji_events_rounded, label: 'RANKS', sublabel: 'PRESTIGE',
-                color: const Color(0xFFFFD700),
-                onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const RanksScreen())),
+                icon: Icons.grid_on_rounded, label: 'WEEK', sublabel: 'TRACKER',
+                color: AppTheme.neonGreen, onTap: () => open(const WeekScreen()),
               ),
               const SizedBox(width: 8),
               _HudNavTile(
-                icon: Icons.whatshot_rounded, label: 'MONTHLY', sublabel: 'ARC GRIND',
-                color: const Color(0xFF9C27B0),
-                onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const MonthlyScreen())),
+                icon: Icons.whatshot_rounded, label: 'MONTH', sublabel: 'FOCUS',
+                color: const Color(0xFFC266D9), onTap: () => open(const MonthlyScreen()),
               ),
               const SizedBox(width: 8),
               _HudNavTile(
-                icon: Icons.auto_awesome_rounded, label: 'JOURNEY', sublabel: 'INTEL',
-                color: const Color(0xFF7B68EE),
-                onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const SummaryScreen())),
+                icon: Icons.flag_rounded, label: '2027', sublabel: 'BOARD',
+                color: const Color(0xFFFF6FA5), onTap: () => open(const GoalsScreen()),
               ),
             ],
           ),
           const SizedBox(height: 8),
-          _HudNavTile(
-            icon: Icons.menu_book_rounded, label: 'BOOK OF SELF', sublabel: 'DEEN · STRENGTH · INTELLECT · LIFE XP',
-            color: const Color(0xFFC9A84C),
-            wide: true,
-            onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AttributesScreen())),
+          Row(
+            children: [
+              _HudNavTile(
+                icon: Icons.emoji_events_rounded, label: 'RANKS', sublabel: 'PRESTIGE',
+                color: const Color(0xFFFFD700), onTap: () => open(const RanksScreen()),
+              ),
+              const SizedBox(width: 8),
+              _HudNavTile(
+                icon: Icons.assignment_rounded, label: 'REPORT', sublabel: 'STATUS',
+                color: const Color(0xFF9D90F5), onTap: () => open(const SummaryScreen()),
+              ),
+              const SizedBox(width: 8),
+              _HudNavTile(
+                icon: Icons.menu_book_rounded, label: 'SELF', sublabel: 'BOOK OF',
+                color: const Color(0xFFC9A84C), onTap: () => open(const AttributesScreen()),
+              ),
+            ],
           ),
         ],
       ),
@@ -577,44 +499,7 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _buildMissionHeader(AppProvider provider) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 22, 16, 10),
-      child: Row(
-        children: [
-          Container(
-            width: 3, height: 14,
-            decoration: BoxDecoration(
-              color: AppTheme.accent,
-              borderRadius: BorderRadius.circular(2),
-              boxShadow: [BoxShadow(color: AppTheme.accent.withOpacity(0.8), blurRadius: 6)],
-            ),
-          ),
-          const SizedBox(width: 10),
-          Text('🎯  MISSION BRIEFING', style: GoogleFonts.orbitron(
-              color: AppTheme.accent, fontSize: 10, fontWeight: FontWeight.w700, letterSpacing: 2)),
-          const Spacer(),
-          if (!provider.isLoadingChallenges)
-            GestureDetector(
-              onTap: provider.refreshChallenges,
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                decoration: BoxDecoration(
-                  color: AppTheme.accentBlue.withOpacity(0.08),
-                  borderRadius: BorderRadius.circular(4),
-                  border: Border.all(color: AppTheme.accentBlue.withOpacity(0.3)),
-                ),
-                child: Text('REROLL', style: GoogleFonts.orbitron(
-                    color: AppTheme.accentBlue, fontSize: 8, letterSpacing: 1.5,
-                    fontWeight: FontWeight.w700)),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildObjectivesComplete() {
+  Widget _buildDayCounts(AppProvider provider) {
     return Container(
       margin: const EdgeInsets.fromLTRB(16, 8, 16, 0),
       padding: const EdgeInsets.all(18),
@@ -632,11 +517,11 @@ class _HomeScreenState extends State<HomeScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('ALL OBJECTIVES COMPLETE', style: GoogleFonts.blackOpsOne(
+                Text('TODAY COUNTS', style: GoogleFonts.blackOpsOne(
                     color: AppTheme.neonGreen, fontSize: 16, letterSpacing: 1)),
                 const SizedBox(height: 3),
-                Text('STREAK EXTENDED  ·  XP AWARDED  ·  MISSION SUCCESS',
-                    style: GoogleFonts.orbitron(color: AppTheme.neonGreen.withOpacity(0.6), fontSize: 8, letterSpacing: 1)),
+                Text('Run: ${provider.streak} solid ${provider.streak == 1 ? 'day' : 'days'}. The rest of the day is yours.',
+                    style: GoogleFonts.rajdhani(color: AppTheme.neonGreen.withOpacity(0.8), fontSize: 13, fontWeight: FontWeight.w600)),
               ],
             ),
           ),
@@ -647,8 +532,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _buildWildMission(BuildContext context, AppProvider provider) {
-    final task = provider.wildTask;
-    if (task == null || task.isCompleted) return const SizedBox();
+    final task = provider.sideQuest;
     return GestureDetector(
       onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const SummaryScreen())),
       child: Container(
@@ -672,7 +556,7 @@ class _HomeScreenState extends State<HomeScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('🎲  WILD WEEKEND MISSION', style: GoogleFonts.orbitron(
+                  Text('🎲  OPTIONAL WEEKEND MISSION', style: GoogleFonts.orbitron(
                       color: AppTheme.accent, fontSize: 9, letterSpacing: 1.5, fontWeight: FontWeight.w700)),
                   const SizedBox(height: 3),
                   Text(task.title, style: GoogleFonts.rajdhani(
@@ -690,7 +574,6 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget _buildIntelStrip() {
     return Consumer<AppProvider>(
       builder: (context, provider, _) {
-        if (provider.motivationalMessage.isEmpty) return const SizedBox(height: 16);
         return Container(
           margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
@@ -706,10 +589,10 @@ class _HomeScreenState extends State<HomeScreen> {
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  provider.motivationalMessage,
+                  provider.message,
                   style: GoogleFonts.rajdhani(
-                      color: AppTheme.textSecondary, fontSize: 12, fontStyle: FontStyle.italic),
-                  maxLines: 1,
+                      color: AppTheme.textMuted, fontSize: 13, fontStyle: FontStyle.italic),
+                  maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
@@ -720,254 +603,6 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  void _confirmBadHabit(BuildContext context, AppProvider provider, BadHabit habit) {
-    HapticFeedback.heavyImpact();
-    showDialog(
-      context: context,
-      builder: (_) => _DebuffDialog(
-        habit: habit,
-        onConfirm: () {
-          Navigator.pop(context);
-          provider.triggerBadHabit(habit.id);
-        },
-        onCancel: () => Navigator.pop(context),
-      ),
-    );
-  }
-}
-
-// ─────────────────────────────────────────────────────────────────────────────
-// HABIT TILE — good habit
-// ─────────────────────────────────────────────────────────────────────────────
-
-class _HabitTile extends StatelessWidget {
-  final DailyHabit habit;
-  final VoidCallback onTap;
-  const _HabitTile({required this.habit, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    final done = habit.isCompletedToday;
-    return GestureDetector(
-      onTap: done ? null : onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
-        decoration: BoxDecoration(
-          color: done ? AppTheme.neonGreen.withOpacity(0.06) : AppTheme.surface,
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(
-            color: done ? AppTheme.neonGreen.withOpacity(0.3) : AppTheme.cardBorder,
-          ),
-        ),
-        child: Row(
-          children: [
-            Text(habit.icon, style: const TextStyle(fontSize: 20)),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Text(habit.title,
-                style: GoogleFonts.rajdhani(
-                  color: done ? AppTheme.textSecondary : AppTheme.textPrimary,
-                  fontSize: 14, fontWeight: FontWeight.w600,
-                  decoration: done ? TextDecoration.lineThrough : null,
-                  decorationColor: AppTheme.textSecondary,
-                )),
-            ),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
-              decoration: BoxDecoration(
-                color: done ? AppTheme.neonGreen.withOpacity(0.1) : AppTheme.surfaceVariant,
-                borderRadius: BorderRadius.circular(5),
-                border: Border.all(
-                  color: done ? AppTheme.neonGreen.withOpacity(0.35) : AppTheme.cardBorderActive),
-              ),
-              child: Text('+${habit.xpReward} XP',
-                style: GoogleFonts.orbitron(
-                  color: done ? AppTheme.neonGreen : AppTheme.textSecondary,
-                  fontSize: 9, fontWeight: FontWeight.w700)),
-            ),
-            const SizedBox(width: 8),
-            Container(
-              width: 26, height: 26,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: done ? AppTheme.neonGreen.withOpacity(0.2) : Colors.transparent,
-                border: Border.all(
-                  color: done ? AppTheme.neonGreen : AppTheme.textSecondary.withOpacity(0.25),
-                  width: 1.5,
-                ),
-                boxShadow: done
-                    ? [BoxShadow(color: AppTheme.neonGreen.withOpacity(0.4), blurRadius: 8)]
-                    : null,
-              ),
-              child: done
-                  ? const Icon(Icons.check_rounded, color: AppTheme.neonGreen, size: 15)
-                  : null,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-// ─────────────────────────────────────────────────────────────────────────────
-// BAD HABIT TILE
-// ─────────────────────────────────────────────────────────────────────────────
-
-class _BadHabitTile extends StatelessWidget {
-  final BadHabit habit;
-  final VoidCallback onTap;
-  const _BadHabitTile({required this.habit, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    final triggered = habit.timesTriggeredToday > 0;
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
-        decoration: BoxDecoration(
-          color: triggered ? AppTheme.accentRed.withOpacity(0.07) : AppTheme.surface,
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(
-            color: triggered ? AppTheme.accentRed.withOpacity(0.35) : AppTheme.cardBorder),
-        ),
-        child: Row(
-          children: [
-            Text(habit.icon, style: const TextStyle(fontSize: 20)),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Text(habit.title,
-                style: GoogleFonts.rajdhani(
-                  color: triggered ? AppTheme.accentRed.withOpacity(0.85) : AppTheme.textPrimary,
-                  fontSize: 14, fontWeight: FontWeight.w600,
-                )),
-            ),
-            if (triggered)
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
-                margin: const EdgeInsets.only(right: 8),
-                decoration: BoxDecoration(
-                  color: AppTheme.accentRed.withOpacity(0.12),
-                  borderRadius: BorderRadius.circular(5),
-                  border: Border.all(color: AppTheme.accentRed.withOpacity(0.4)),
-                ),
-                child: Text('×${habit.timesTriggeredToday}',
-                  style: GoogleFonts.orbitron(
-                    color: AppTheme.accentRed, fontSize: 9, fontWeight: FontWeight.w700)),
-              ),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
-              decoration: BoxDecoration(
-                color: AppTheme.accentRed.withOpacity(0.07),
-                borderRadius: BorderRadius.circular(5),
-                border: Border.all(color: AppTheme.accentRed.withOpacity(0.25)),
-              ),
-              child: Text('-${habit.xpPenalty} XP',
-                style: GoogleFonts.orbitron(
-                  color: AppTheme.accentRed, fontSize: 9, fontWeight: FontWeight.w700)),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-// ─────────────────────────────────────────────────────────────────────────────
-// DEBUFF DIALOG
-// ─────────────────────────────────────────────────────────────────────────────
-
-class _DebuffDialog extends StatelessWidget {
-  final BadHabit habit;
-  final VoidCallback onConfirm;
-  final VoidCallback onCancel;
-  const _DebuffDialog({required this.habit, required this.onConfirm, required this.onCancel});
-
-  @override
-  Widget build(BuildContext context) {
-    return Dialog(
-      backgroundColor: Colors.transparent,
-      child: Container(
-        padding: const EdgeInsets.all(24),
-        decoration: BoxDecoration(
-          color: const Color(0xFF0C060E),
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: AppTheme.accentRed.withOpacity(0.5)),
-          boxShadow: [BoxShadow(color: AppTheme.accentRed.withOpacity(0.2), blurRadius: 32)],
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Text('⚠️', style: TextStyle(fontSize: 36)),
-            const SizedBox(height: 10),
-            Text('DEBUFF INCOMING', style: GoogleFonts.blackOpsOne(
-                color: AppTheme.accentRed, fontSize: 18, letterSpacing: 2)),
-            const SizedBox(height: 8),
-            Text(habit.title, textAlign: TextAlign.center,
-              style: GoogleFonts.rajdhani(
-                color: AppTheme.textPrimary, fontSize: 16, fontWeight: FontWeight.w600)),
-            const SizedBox(height: 14),
-            Container(
-              padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 20),
-              decoration: BoxDecoration(
-                color: AppTheme.accentRed.withOpacity(0.1),
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: AppTheme.accentRed.withOpacity(0.4)),
-              ),
-              child: Text('-${habit.xpPenalty} XP PENALTY', style: GoogleFonts.orbitron(
-                  color: AppTheme.accentRed, fontSize: 14,
-                  fontWeight: FontWeight.w900, letterSpacing: 2)),
-            ),
-            const SizedBox(height: 8),
-            Text('Honesty costs less than lying to yourself.', textAlign: TextAlign.center,
-              style: GoogleFonts.rajdhani(
-                color: AppTheme.textSecondary, fontSize: 12, fontStyle: FontStyle.italic)),
-            const SizedBox(height: 20),
-            Row(
-              children: [
-                Expanded(
-                  child: GestureDetector(
-                    onTap: onCancel,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                      decoration: BoxDecoration(
-                        color: AppTheme.surface,
-                        borderRadius: BorderRadius.circular(8),
-                        border: Border.all(color: AppTheme.cardBorderActive),
-                      ),
-                      child: Text('CANCEL', textAlign: TextAlign.center,
-                        style: GoogleFonts.orbitron(
-                          color: AppTheme.textSecondary, fontSize: 11,
-                          fontWeight: FontWeight.w700, letterSpacing: 1)),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: GestureDetector(
-                    onTap: onConfirm,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                      decoration: BoxDecoration(
-                        color: AppTheme.accentRed.withOpacity(0.12),
-                        borderRadius: BorderRadius.circular(8),
-                        border: Border.all(color: AppTheme.accentRed.withOpacity(0.6)),
-                      ),
-                      child: Text('CONFIRM', textAlign: TextAlign.center,
-                        style: GoogleFonts.orbitron(
-                          color: AppTheme.accentRed, fontSize: 11,
-                          fontWeight: FontWeight.w700, letterSpacing: 1)),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -1113,36 +748,21 @@ class _ActivityTile extends StatelessWidget {
   }
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// LOADING / EMPTY
-// ─────────────────────────────────────────────────────────────────────────────
-
-class _LoadingMissions extends StatelessWidget {
-  const _LoadingMissions();
+/// Some weekdays have no missions of their own, by design.
+class _LightDay extends StatelessWidget {
+  const _LightDay();
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.all(32),
-      child: Column(
-        children: [
-          const CircularProgressIndicator(color: AppTheme.accent, strokeWidth: 2),
-          const SizedBox(height: 16),
-          Text('GENERATING MISSION BRIEFING...', style: GoogleFonts.orbitron(
-              color: AppTheme.textSecondary, fontSize: 10, letterSpacing: 2)),
-        ],
+    return Container(
+      margin: const EdgeInsets.fromLTRB(16, 0, 16, 6),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: AppTheme.surface,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: AppTheme.cardBorder),
       ),
-    );
-  }
-}
-
-class _NoMissions extends StatelessWidget {
-  const _NoMissions();
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.all(32),
-      child: Text('NO MISSIONS LOADED.', style: GoogleFonts.orbitron(
-          color: AppTheme.textSecondary, fontSize: 11, letterSpacing: 2), textAlign: TextAlign.center),
+      child: Text('Light day. No extra missions, and no need to invent any.',
+        style: GoogleFonts.rajdhani(color: AppTheme.textMuted, fontSize: 14, fontWeight: FontWeight.w600)),
     );
   }
 }
@@ -1157,16 +777,16 @@ class _HudNavTile extends StatelessWidget {
   final String sublabel;
   final Color color;
   final VoidCallback onTap;
-  final bool wide;
 
   const _HudNavTile({
     required this.icon, required this.label, required this.sublabel,
-    required this.color, required this.onTap, this.wide = false,
+    required this.color, required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    final tile = GestureDetector(
+    return Expanded(
+      child: GestureDetector(
         onTap: onTap,
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
@@ -1192,7 +812,7 @@ class _HudNavTile extends StatelessWidget {
             ],
           ),
         ),
-      );
-    return wide ? SizedBox(width: double.infinity, child: tile) : Expanded(child: tile);
+      ),
+    );
   }
 }

@@ -154,8 +154,10 @@ class RankSystem {
     return (progress / range).clamp(0.0, 1.0);
   }
 
-  static int xpForChallenge() => 15;
   static int xpForDayComplete() => 25;
-  static int xpForStreakBonus(int streak) => streak >= 7 ? 50 : streak >= 3 ? 20 : 0;
-  static int xpForMonthlyChallenge() => 200;
+
+  /// Paid at day 3 and then every seventh day, not daily: a daily bonus would
+  /// reach the top rank by spring.
+  static int xpForStreakBonus(int streak) =>
+      streak == 3 ? 20 : streak > 0 && streak % 7 == 0 ? 50 : 0;
 }

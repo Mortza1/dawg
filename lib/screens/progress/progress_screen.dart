@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import '../../providers/app_provider.dart';
+import '../../services/routine_engine.dart';
 import '../../theme/app_theme.dart';
+import 'metric_card.dart';
 
 class ProgressScreen extends StatelessWidget {
   const ProgressScreen({super.key});
@@ -30,7 +32,9 @@ class ProgressScreen extends StatelessWidget {
                 const SizedBox(height: 24),
                 _buildActivityCalendar(provider),
                 const SizedBox(height: 24),
-                _buildTodaysChallenges(provider),
+                const MetricCard(id: 'weight', title: 'WEIGHT', unit: 'kg', goal: 'Goal 67–70 kg. Log it once a week.'),
+                const SizedBox(height: 12),
+                const MetricCard(id: 'savings', title: 'SAVINGS', unit: '£', goal: 'Goal £18,000–£19,000. Log it at the month-end review.'),
               ],
             ),
           );
@@ -46,14 +50,14 @@ class ProgressScreen extends StatelessWidget {
         const SizedBox(width: 12),
         _StatCard(label: 'BEST\nSTREAK', value: '${provider.longestStreak}', emoji: '🏆'),
         const SizedBox(width: 12),
-        _StatCard(label: 'TOTAL\nDONE', value: '${provider.totalCompleted}', emoji: '⚡'),
+        _StatCard(label: 'TOTAL\nTICKS', value: '${provider.totalCompleted}', emoji: '⚡'),
       ],
     );
   }
 
   Widget _buildActivityCalendar(AppProvider provider) {
-    final activeDays = provider.activeDays.toSet();
-    final now = DateTime.now();
+    final activeDays = provider.activeDays;
+    final now = provider.today;
     const daysToShow = 30;
 
     return Column(
@@ -72,7 +76,7 @@ class ProgressScreen extends StatelessWidget {
           ),
           itemCount: daysToShow,
           itemBuilder: (context, i) {
-            final day = now.subtract(Duration(days: daysToShow - 1 - i));
+            final day = RoutineEngine.addDays(now, i - daysToShow + 1);
             final key = DateFormat('yyyy-MM-dd').format(day);
             final isActive = activeDays.contains(key);
             final isToday = key == DateFormat('yyyy-MM-dd').format(now);
@@ -94,45 +98,11 @@ class ProgressScreen extends StatelessWidget {
         const Row(
           mainAxisAlignment: MainAxisAlignment.end,
           children: [
-            _LegendDot(color: AppTheme.surface, label: 'Missed'),
+            _LegendDot(color: AppTheme.surface, label: 'Open'),
             SizedBox(width: 12),
-            _LegendDot(color: AppTheme.accent, label: 'Completed'),
+            _LegendDot(color: AppTheme.accent, label: 'Solid day'),
           ],
         ),
-      ],
-    );
-  }
-
-  Widget _buildTodaysChallenges(AppProvider provider) {
-    if (provider.todaysChallenges.isEmpty) return const SizedBox();
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Text("TODAY'S TASKS", style: TextStyle(color: AppTheme.textSecondary, fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: 2)),
-        const SizedBox(height: 16),
-        ...provider.todaysChallenges.map((c) => Padding(
-          padding: const EdgeInsets.only(bottom: 8),
-          child: Row(
-            children: [
-              Icon(
-                c.isCompleted ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded,
-                color: c.isCompleted ? AppTheme.success : AppTheme.textSecondary,
-                size: 20,
-              ),
-              const SizedBox(width: 12),
-              Text(
-                c.title,
-                style: TextStyle(
-                  color: c.isCompleted ? AppTheme.textSecondary : AppTheme.textPrimary,
-                  fontSize: 15,
-                  fontWeight: FontWeight.w600,
-                  decoration: c.isCompleted ? TextDecoration.lineThrough : null,
-                ),
-              ),
-            ],
-          ),
-        )),
       ],
     );
   }

@@ -4,7 +4,6 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'dart:math' as math;
 import '../../models/rank_system.dart';
-import '../../models/wild_task.dart';
 import '../../providers/app_provider.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/hud_painter.dart';
@@ -29,10 +28,9 @@ class SummaryScreen extends StatelessWidget {
                     SliverToBoxAdapter(child: _buildTopBar(context, provider)),
                     SliverToBoxAdapter(child: _buildTransmissionHeader()),
                     SliverToBoxAdapter(child: _buildCosmicCard(provider)),
-                    SliverToBoxAdapter(child: _buildObjectives()),
+                    SliverToBoxAdapter(child: _buildObjectives(provider)),
                     SliverToBoxAdapter(child: _buildOperatorProfile(provider)),
-                    if (provider.wildTask != null)
-                      SliverToBoxAdapter(child: _buildClassifiedMission(provider)),
+                    SliverToBoxAdapter(child: _buildClassifiedMission(provider)),
                     const SliverToBoxAdapter(child: SizedBox(height: 80)),
                   ],
                 );
@@ -46,7 +44,7 @@ class SummaryScreen extends StatelessWidget {
 
   // ─── Top bar ─────────────────────────────────────────────────────────────
   Widget _buildTopBar(BuildContext context, AppProvider provider) {
-    final today = DateFormat('dd.MM.yyyy').format(DateTime.now());
+    final today = DateFormat('dd.MM.yyyy').format(provider.today);
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
       child: Row(
@@ -70,21 +68,9 @@ class SummaryScreen extends StatelessWidget {
               children: [
                 Text('OPERATOR DOSSIER', style: GoogleFonts.blackOpsOne(
                   color: AppTheme.textPrimary, fontSize: 18, letterSpacing: 1.5)),
-                Text('DAILY INTEL  ·  $today', style: GoogleFonts.orbitron(
+                Text('STATUS REPORT  ·  $today', style: GoogleFonts.orbitron(
                   color: AppTheme.textSecondary, fontSize: 8, letterSpacing: 2)),
               ],
-            ),
-          ),
-          GestureDetector(
-            onTap: provider.refreshSummary,
-            child: Container(
-              width: 40, height: 40,
-              decoration: BoxDecoration(
-                color: const Color(0xFF7B68EE).withOpacity(0.1),
-                borderRadius: BorderRadius.circular(4),
-                border: Border.all(color: const Color(0xFF7B68EE).withOpacity(0.4)),
-              ),
-              child: const Icon(Icons.refresh_rounded, color: Color(0xFF7B68EE), size: 18),
             ),
           ),
         ],
@@ -105,7 +91,7 @@ class SummaryScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 10),
-          Text('COSMIC INTEL TRANSMISSION', style: GoogleFonts.orbitron(
+          Text('WHERE YOU STAND', style: GoogleFonts.orbitron(
             color: const Color(0xFF7B68EE), fontSize: 9, letterSpacing: 3, fontWeight: FontWeight.w700)),
           const SizedBox(width: 10),
           // Blinking dot
@@ -115,18 +101,13 @@ class SummaryScreen extends StatelessWidget {
     );
   }
 
-  // ─── Cosmic horoscope card ────────────────────────────────────────────────
+  // ─── Report card ────────────────────────────────────────────────
   Widget _buildCosmicCard(AppProvider provider) {
     const violet = Color(0xFF7B68EE);
     const deepSpace = Color(0xFF07060F);
 
     return Column(
       children: [
-        // RAW HOROSCOPE — big, prominent
-        if (provider.horoscopeText.isNotEmpty)
-          _buildRawHoroscope(provider.horoscopeText),
-
-        // AI TRANSMISSION — personal summary
         Container(
           margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
           clipBehavior: Clip.hardEdge,
@@ -162,7 +143,7 @@ class SummaryScreen extends StatelessWidget {
                             border: Border.all(color: violet.withOpacity(0.7), width: 1.5),
                             boxShadow: [BoxShadow(color: violet.withOpacity(0.5), blurRadius: 14)],
                           ),
-                          child: Center(child: Text('♍',
+                          child: Center(child: Text(provider.currentTheme.emoji,
                             style: const TextStyle(fontSize: 20))),
                         ),
                         const SizedBox(width: 12),
@@ -170,12 +151,12 @@ class SummaryScreen extends StatelessWidget {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text('PERSONAL TRANSMISSION',
+                              Text('${provider.plan.name} · ${provider.plan.codename}',
                                 style: GoogleFonts.orbitron(
                                   color: violet, fontSize: 9,
                                   fontWeight: FontWeight.w700, letterSpacing: 2)),
                               const SizedBox(height: 2),
-                              Text('AI · HOROSCOPE BLENDED · DAILY',
+                              Text('FROM YOUR OWN LOGS',
                                 style: GoogleFonts.orbitron(
                                   color: violet.withOpacity(0.45),
                                   fontSize: 7, letterSpacing: 1.5)),
@@ -189,9 +170,7 @@ class SummaryScreen extends StatelessWidget {
                   // Body
                   Padding(
                     padding: const EdgeInsets.all(18),
-                    child: provider.isLoadingSummary
-                        ? _buildLoadingState()
-                        : _buildTransmissionText(provider),
+                    child: _buildTransmissionText(provider),
                   ),
                 ],
               ),
@@ -202,102 +181,10 @@ class SummaryScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildRawHoroscope(String text) {
-    const violet = Color(0xFF7B68EE);
-    const gold = Color(0xFFDDB96A);
-
-    return Container(
-      margin: const EdgeInsets.fromLTRB(16, 0, 16, 0),
-      padding: const EdgeInsets.fromLTRB(18, 20, 18, 20),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            const Color(0xFF0D0A1A),
-            const Color(0xFF090718),
-          ],
-        ),
-        borderRadius: BorderRadius.circular(4),
-        border: Border.all(color: gold.withOpacity(0.3)),
-        boxShadow: [BoxShadow(color: violet.withOpacity(0.12), blurRadius: 20)],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Label
-          Row(
-            children: [
-              Text('♍', style: const TextStyle(fontSize: 14)),
-              const SizedBox(width: 8),
-              Text('VIRGO  ·  TODAY\'S STARS',
-                style: GoogleFonts.orbitron(
-                  color: gold.withOpacity(0.7),
-                  fontSize: 8,
-                  letterSpacing: 2.5,
-                  fontWeight: FontWeight.w700,
-                )),
-              const Spacer(),
-              Text(DateFormat('dd MMM').format(DateTime.now()),
-                style: GoogleFonts.orbitron(
-                  color: gold.withOpacity(0.4), fontSize: 8, letterSpacing: 1)),
-            ],
-          ),
-          const SizedBox(height: 14),
-          // The horoscope text — BIG
-          Text(
-            '"$text"',
-            style: GoogleFonts.rajdhani(
-              color: Colors.white.withOpacity(0.92),
-              fontSize: 17,
-              fontWeight: FontWeight.w500,
-              height: 1.75,
-              fontStyle: FontStyle.italic,
-            ),
-          ),
-          const SizedBox(height: 12),
-          // Bottom line
-          Container(height: 1,
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [gold.withOpacity(0.4), Colors.transparent]),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildLoadingState() {
-    return const Padding(
-      padding: EdgeInsets.symmetric(vertical: 28),
-      child: Column(
-        children: [
-          CircularProgressIndicator(color: Color(0xFF7B68EE), strokeWidth: 1.5),
-          SizedBox(height: 16),
-          _ScanningText(),
-        ],
-      ),
-    );
-  }
-
   Widget _buildTransmissionText(AppProvider provider) {
     const violet = Color(0xFF7B68EE);
 
-    if (provider.progressSummary.isEmpty) {
-      return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 20),
-        child: Text(
-          'AWAITING OPERATOR DATA\nCOMPLETE YOUR FIRST MISSION TO UNLOCK',
-          textAlign: TextAlign.center,
-          style: GoogleFonts.orbitron(
-            color: AppTheme.textSecondary, fontSize: 10, letterSpacing: 2, height: 2),
-        ),
-      );
-    }
-
-    final paragraphs = provider.progressSummary
-        .split('\n').where((s) => s.trim().isNotEmpty).toList();
+    final paragraphs = provider.statusReport;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -369,11 +256,14 @@ class SummaryScreen extends StatelessWidget {
   }
 
   // ─── Active objectives strip ──────────────────────────────────────────────
-  Widget _buildObjectives() {
+  Widget _buildObjectives(AppProvider provider) {
+    final savings = provider.metric('savings');
     final objectives = [
-      _Objective('GRAD', 'JUNE 15', AppTheme.accentBlue),
-      _Objective('HOUSING', 'END MAY', AppTheme.accentRed),
-      _Objective('JOBS', 'ACTIVE', AppTheme.neonGreen),
+      _Objective('SAVED / £18K',
+          savings.isEmpty ? 'LOG IT' : '£${NumberFormat('#,###').format(savings.last.value)}',
+          AppTheme.accentBlue),
+      _Objective('GYM / 100', '${provider.yearCount('gym')}', AppTheme.accent),
+      _Objective('DAYS LEFT', '${provider.daysLeft}', AppTheme.neonGreen),
     ];
 
     return Container(
@@ -396,7 +286,7 @@ class SummaryScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              Text('ACTIVE OBJECTIVES', style: GoogleFonts.orbitron(
+              Text('2027 NUMBERS', style: GoogleFonts.orbitron(
                 color: AppTheme.textSecondary, fontSize: 9, letterSpacing: 2)),
             ],
           ),
@@ -436,7 +326,7 @@ class SummaryScreen extends StatelessWidget {
 
     final stats = [
       _StatBar('STREAK', provider.streak, 30, AppTheme.accent),
-      _StatBar('MISSIONS', provider.totalCompleted, 100, AppTheme.accentBlue),
+      _StatBar('TICKS', provider.totalCompleted, 2500, AppTheme.accentBlue),
       _StatBar('XP', (provider.totalXP % 1000), 1000, const Color(0xFFFFD700)),
     ];
 
@@ -559,9 +449,9 @@ class SummaryScreen extends StatelessWidget {
 
   // ─── Classified mission file ──────────────────────────────────────────────
   Widget _buildClassifiedMission(AppProvider provider) {
-    final task = provider.wildTask!;
-    final isWeekend = WildTask.isWeekend();
-    final color = task.isCompleted ? AppTheme.neonGreen : AppTheme.accent;
+    final task = provider.sideQuest;
+    final done = provider.sideQuestDone;
+    final color = done ? AppTheme.neonGreen : AppTheme.accent;
 
     return Container(
       margin: const EdgeInsets.fromLTRB(16, 16, 16, 0),
@@ -593,18 +483,18 @@ class SummaryScreen extends StatelessWidget {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('WEEKEND MISSION FILE', style: GoogleFonts.orbitron(
+                    Text('WEEKEND MISSION · ${provider.plan.name}', style: GoogleFonts.orbitron(
                       color: color, fontSize: 9, letterSpacing: 2, fontWeight: FontWeight.w700)),
                     Text(
-                      isWeekend ? 'STATUS: ACTIVE' : 'STATUS: LOCKED UNTIL WEEKEND',
+                      'OPTIONAL · ANY DAY THIS MONTH',
                       style: GoogleFonts.orbitron(
-                        color: isWeekend ? AppTheme.neonGreen : AppTheme.textSecondary,
+                        color: AppTheme.textMuted,
                         fontSize: 7, letterSpacing: 1.5),
                     ),
                   ],
                 ),
                 const Spacer(),
-                if (task.isCompleted)
+                if (done)
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                     decoration: BoxDecoration(
@@ -625,18 +515,14 @@ class SummaryScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Mission ID
-                Text('MISSION ID: ${task.weekKey}', style: GoogleFonts.orbitron(
-                  color: AppTheme.textSecondary, fontSize: 7, letterSpacing: 2)),
-                const SizedBox(height: 10),
                 // Title
                 Text(
                   task.title.toUpperCase(),
                   style: GoogleFonts.blackOpsOne(
-                    color: task.isCompleted ? AppTheme.textSecondary : AppTheme.textPrimary,
+                    color: done ? AppTheme.textSecondary : AppTheme.textPrimary,
                     fontSize: 18,
                     letterSpacing: 1,
-                    decoration: task.isCompleted ? TextDecoration.lineThrough : null,
+                    decoration: done ? TextDecoration.lineThrough : null,
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -671,17 +557,20 @@ class SummaryScreen extends StatelessWidget {
                   children: [
                     _rewardChip('+100 XP', AppTheme.accent),
                     const SizedBox(width: 8),
-                    _rewardChip('MEMORABLE', const Color(0xFF7B68EE)),
-                    const SizedBox(width: 8),
-                    _rewardChip('FREE', AppTheme.neonGreen),
+                    if (task.isHike) _rewardChip('HIKE ${provider.hikesDone}/4', AppTheme.neonGreen),
                   ],
                 ),
-                if (!task.isCompleted && isWeekend) ...[
+                if (done)
+                  TextButton(
+                    onPressed: provider.toggleSideQuest,
+                    child: Text('Undo', style: AppTheme.body(14).copyWith(color: AppTheme.textMuted)),
+                  )
+                else ...[
                   const SizedBox(height: 16),
                   SizedBox(
                     width: double.infinity,
                     child: ElevatedButton(
-                      onPressed: provider.completeWildTask,
+                      onPressed: provider.toggleSideQuest,
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppTheme.accent,
                         foregroundColor: Colors.white,
@@ -768,40 +657,6 @@ class _BlinkingDotState extends State<_BlinkingDot> with SingleTickerProviderSta
           color: widget.color.withOpacity(_a.value),
           boxShadow: [BoxShadow(color: widget.color.withOpacity(_a.value * 0.8), blurRadius: 6)],
         ),
-      ),
-    );
-  }
-}
-
-// ─── Scanning text ─────────────────────────────────────────────────────────
-class _ScanningText extends StatefulWidget {
-  const _ScanningText();
-  @override
-  State<_ScanningText> createState() => _ScanningTextState();
-}
-
-class _ScanningTextState extends State<_ScanningText> with SingleTickerProviderStateMixin {
-  late AnimationController _c;
-  final _frames = ['SCANNING.   ', 'SCANNING..  ', 'SCANNING... '];
-
-  @override
-  void initState() {
-    super.initState();
-    _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 900))
-      ..repeat();
-  }
-
-  @override
-  void dispose() { _c.dispose(); super.dispose(); }
-
-  @override
-  Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: _c,
-      builder: (_, __) => Text(
-        _frames[(_c.value * 3).floor().clamp(0, 2)],
-        style: GoogleFonts.orbitron(
-          color: const Color(0xFF7B68EE), fontSize: 10, letterSpacing: 3),
       ),
     );
   }
