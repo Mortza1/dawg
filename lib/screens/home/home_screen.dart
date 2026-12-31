@@ -6,11 +6,14 @@ import '../../models/activity_entry.dart';
 import '../../models/rank_system.dart';
 import '../../models/plan.dart';
 import '../../providers/app_provider.dart';
+import '../../providers/gym_provider.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/arc_scene.dart';
 import '../../widgets/rank_badge.dart';
 import '../../widgets/routine_tile.dart';
 import '../../widgets/ui.dart';
+import '../gym/gym_screen.dart';
+import '../gym/session_card.dart';
 import '../ranks/ranks_screen.dart';
 import 'day_hero.dart';
 import 'day_timeline.dart';
@@ -73,6 +76,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             'Light day. No extra missions, and no need to invent any.', style: AppTheme.body(15, AppTheme.textMuted))))
         else
           _list(p, p.missions),
+        if (p.missions.any((m) => m.id == 'gym' && !p.isDone(p.today, 'gym'))) _nextSession(context.watch<GymProvider>()),
       ]),
       if (p.habits.isNotEmpty) Column(children: [
         SectionTitle('Every day', color: AppTheme.green, trailing: '$habitsDone of ${p.habits.length}'),
@@ -216,6 +220,17 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       Expandable(open: _timelineOpen, child: DayTimeline(day: p.dayPlan)),
     ],
   );
+
+  /// On a gym day, what to beat.
+  Widget _nextSession(GymProvider gym) {
+    final next = gym.lifts.nextUp(gym.today);
+    if (next == null) return const SizedBox.shrink();
+    return AppCard(
+      margin: const EdgeInsets.fromLTRB(kGutter, 12, kGutter, 0),
+      onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const GymScreen())),
+      child: NextUp(workout: next, lifts: gym.lifts, today: gym.today),
+    );
+  }
 
   /// Rows of up to three, however many the plan has.
   Widget _prayers(AppProvider p) {

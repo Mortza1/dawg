@@ -97,12 +97,37 @@ class RoutineEngine {
     return out;
   }
 
-  DayScore scoreFor(DateTime d, bool Function(String) isDone) {
+  /// Weekly items due on [d] that an extra session earlier in the week already
+  /// took care of. Gym on Monday instead of Saturday is still gym.
+  Set<String> coveredOn(DateTime d, bool Function(DateTime, String) isDone) {
+    final before = weekOf(d).take(d.weekday - 1);
+    return {
+      for (final m in missionsFor(d))
+        if (before.where((b) => !_isDue(m.id, b) && isDone(b, m.id)).length >
+            before.where((b) => _isDue(m.id, b)).length)
+          m.id,
+    };
+  }
+
+  bool _isDue(String id, DateTime d) => missionsFor(d).any((m) => m.id == id);
+
+  /// Weekly items that aren't due on [d] but were done anyway.
+  List<RoutineItem> extrasOn(DateTime d, bool Function(DateTime, String) isDone) {
+    final month = _month(d);
+    return [
+      for (final i in plan.routine)
+        if (i.kind == ItemKind.weekly && i.months.contains(month) && isDone(d, i.id) && !_isDue(i.id, d))
+          i.on(month, d.weekday).asBonus(detail: ''),
+    ];
+  }
+
+  DayScore scoreFor(DateTime d, bool Function(DateTime, String) isDone) {
     final target = prayerTargetFor(d);
-    final prayers = prayersFor(d).where((x) => isDone(x.id)).length;
-    final rest = [...habitsFor(d), ...missionsFor(d)];
+    final prayers = prayersFor(d).where((x) => isDone(d, x.id)).length;
+    final covered = coveredOn(d, isDone);
+    final rest = [...habitsFor(d), ...missionsFor(d).where((m) => !covered.contains(m.id))];
     return DayScore(
-      prayers.clamp(0, target) + rest.where((x) => isDone(x.id)).length,
+      prayers.clamp(0, target) + rest.where((x) => isDone(d, x.id)).length,
       target + rest.length,
       planFor(d).solidDayPercent,
     );

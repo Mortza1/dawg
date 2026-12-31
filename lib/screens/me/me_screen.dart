@@ -3,11 +3,14 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import '../../models/rank_system.dart';
 import '../../providers/app_provider.dart';
+import '../../providers/gym_provider.dart';
 import '../../services/routine_engine.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/rank_badge.dart';
 import '../../widgets/ui.dart';
 import '../attributes/attributes_screen.dart';
+import '../gym/gym_screen.dart';
+import '../gym/session_card.dart';
 import '../plan/plan_screen.dart';
 import '../ranks/ranks_screen.dart';
 import 'metric_card.dart';
@@ -46,6 +49,7 @@ class MeScreen extends StatelessWidget {
           ),
         ),
       ]),
+      _training(context.watch<GymProvider>(), () => open(const GymScreen())),
       Column(children: [
         const SectionTitle('Last 30 days'),
         _calendar(p),
@@ -109,6 +113,36 @@ class MeScreen extends StatelessWidget {
         ),
         for (final (i, s) in sections.indexed) Entrance(order: i, child: s),
       ],
+    );
+  }
+
+  Widget _training(GymProvider gym, VoidCallback onTap) {
+    final latest = gym.lifts.workouts.firstOrNull;
+    return AppCard(
+      margin: const EdgeInsets.fromLTRB(kGutter, 18, kGutter, 0),
+      color: const Color(0xFFFFE8DA),
+      onTap: onTap,
+      child: Row(
+        children: [
+          const Text('🏋️', style: TextStyle(fontSize: 32)),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Training', style: AppTheme.headline(20)),
+                const SizedBox(height: 2),
+                Text(
+                  !gym.connected ? 'Connect Hevy and your sessions count here.'
+                      : latest == null ? 'Your lifts and sessions from Hevy.'
+                      : 'Last: ${latest.title}, ${whenWas(latest.day, gym.today)}.',
+                  style: AppTheme.body(14.5)),
+              ],
+            ),
+          ),
+          const Icon(Icons.chevron_right_rounded),
+        ],
+      ),
     );
   }
 

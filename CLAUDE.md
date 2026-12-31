@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What is DAWG
 
-DAWG is a personal self-discipline and focus Flutter app (Android-only), built for a single user. It runs a hardcoded 2027 routine: a weekly structure, one new habit layer per month, a weekly tracker and a 69-goal board, with a rank system, XP, and a scarred Doberman in a beret who locks on as the day fills in. There is no AI, no backend and no network use; fonts are bundled.
+DAWG is a personal self-discipline and focus Flutter app (Android-only), built for a single user. It runs a hardcoded 2027 routine: a weekly structure, one new habit layer per month, a weekly tracker and a 69-goal board, with a rank system, XP, and a scarred Doberman in a beret who locks on as the day fills in. There is no AI and no backend; fonts are bundled. The only network use is the optional, read-only Hevy sync.
 
 ## Build & Run Commands
 
@@ -28,6 +28,8 @@ flutter test tool/render_icon.dart && dart run flutter_launcher_icons
 
 **Reading and importing.** `PlanReader` never throws on bad content; it collects errors worded for whoever fixes the file. `PlanFile` holds the exports, the AI prompt, the import merge and the plain-English diff. Importing a month changes that month only. A new field needs: the model, `PlanReader`, the prompt, and the round-trip test. Don't rename fields: users have exported files.
 
+**Training comes from Hevy.** `HevyClient` reads the public API (Hevy Pro key, 10 per page, 404 means past the last page). `GymProvider` keeps the workouts, syncs when the app comes to the front, and hands sessions to `AppProvider.creditFromHevy`, which ticks `gym` on whatever day it was. Each session is acted on once, so un-ticking by hand sticks. `Lifts` works out records and targets, and is pure. The API key lives only in `SecureKeyStore`: never in SharedPreferences, logs or the plan export.
+
 **The engine is pure.** `RoutineEngine(plan)` turns a date into prayers, daily habits, missions, catch-ups, a day score and week rows. No storage, clock or network. Dates before the plan's year preview January; later dates hold at December.
 
 **State:** a single `AppProvider` (ChangeNotifier) via `provider`. It takes an injectable `clock` for tests. It only tracks what has been done; wording always comes from the plan.
@@ -41,6 +43,7 @@ flutter test tool/render_icon.dart && dart run flutter_launcher_icons
 - A day is "solid" at 60-80% of its list, never 100%.
 - A streak survives one missed day. Two in a row end it.
 - Missed weekly items return as a bonus later that week, two at most, and never cross into a new week.
+- An extra weekly item done early (gym on Monday) covers one due later that week, which turns into a bonus.
 - Slips never cost XP. They record a trigger instead. Keep the wording free of shame.
 - Every tick can be undone, and undoing returns exactly the XP it gave. The last 7 days are editable from the week screen.
 
@@ -56,7 +59,7 @@ flutter test tool/render_icon.dart && dart run flutter_launcher_icons
 
 ## Screen Navigation
 
-No router. `SplashScreen` → `OnboardingScreen`/`SetupScreen` (first run) or `HomeShell`. The shell has five tabs, built on first visit: Today (`HomeScreen`), Week, Month (the arc, missions, side quest, the year), Board (69 goals), Me (`MeScreen`: rank, status report, stats, weight and savings). A new rank opens `PromotionScreen` over whatever is showing, once per rank (`AppProvider.promotion`). `RanksScreen`, `PlanScreen` (export/import) and `AttributesScreen` (the Book of Self) are pushed from there.
+No router. `SplashScreen` → `OnboardingScreen`/`SetupScreen` (first run) or `HomeShell`. The shell has five tabs, built on first visit: Today (`HomeScreen`), Week, Month (the arc, missions, side quest, the year), Board (69 goals), Me (`MeScreen`: rank, status report, stats, weight and savings). A new Hevy session opens `ReportScreen` and a new rank opens `PromotionScreen` over whatever is showing, once each, one at a time (`HomeShell._checkMoments`). `RanksScreen`, `GymScreen` (training), `PlanScreen` (export/import) and `AttributesScreen` (the Book of Self) are pushed from there.
 
 ## Theme / Design System
 

@@ -3,8 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../providers/app_provider.dart';
+import '../providers/gym_provider.dart';
 import '../theme/app_theme.dart';
 import 'goals/goals_screen.dart';
+import 'gym/report_screen.dart';
 import 'home/home_screen.dart';
 import 'me/me_screen.dart';
 import 'monthly/monthly_screen.dart';
@@ -19,7 +21,7 @@ class HomeShell extends StatefulWidget {
   State<HomeShell> createState() => _HomeShellState();
 }
 
-class _HomeShellState extends State<HomeShell> with SingleTickerProviderStateMixin {
+class _HomeShellState extends State<HomeShell> with SingleTickerProviderStateMixin, WidgetsBindingObserver {
   static const _tabs = [
     (Icons.wb_sunny_rounded, 'Today', AppTheme.accent),
     (Icons.calendar_view_week_rounded, 'Week', AppTheme.green),
@@ -34,24 +36,46 @@ class _HomeShellState extends State<HomeShell> with SingleTickerProviderStateMix
     vsync: this, duration: const Duration(milliseconds: 320), value: 1);
 
   late final _provider = context.read<AppProvider>();
-  Timer? _promotion;
+  late final _gym = context.read<GymProvider>();
+  Timer? _moment;
+  bool _showing = false;
 
   @override
   void initState() {
     super.initState();
-    _provider.addListener(_checkRank);
-    _checkRank(); // in case the app was closed before he could show it
+    WidgetsBinding.instance.addObserver(this);
+    _provider.addListener(_checkMoments);
+    _gym.addListener(_checkMoments);
+    _checkMoments(); // in case the app was closed before one could be shown
   }
 
-  /// Lets the tick land first, then checks again: it may have been undone.
-  void _checkRank() {
-    if (_provider.promotion == null || (_promotion?.isActive ?? false)) return;
-    _promotion = Timer(const Duration(milliseconds: 900), () {
-      final promotion = _provider.promotion;
-      if (!mounted || promotion == null) return;
-      _provider.promotionShown();
+  /// Back from the gym, and from Hevy.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _gym.autoSync();
+  }
+
+  /// A session report or a promotion, one at a time. Waits a moment so the tick
+  /// lands first, then checks again: it may have been undone.
+  void _checkMoments() {
+    if (_showing || (_provider.promotion == null && _gym.news == null) || (_moment?.isActive ?? false)) return;
+    _moment = Timer(const Duration(milliseconds: 900), () async {
+      if (!mounted || _showing) return;
+      final Route<void> route;
+      if (_gym.news case final workout?) {
+        _gym.newsShown();
+        route = MaterialPageRoute(builder: (_) => ReportScreen(workout: workout));
+      } else if (_provider.promotion case (final from, final to)?) {
+        _provider.promotionShown();
+        route = PromotionScreen.route(from, to);
+      } else {
+        return;
+      }
       FocusManager.instance.primaryFocus?.unfocus();
-      Navigator.of(context).push(PromotionScreen.route(promotion.$1, promotion.$2));
+      _showing = true;
+      await Navigator.of(context).push(route);
+      _showing = false;
+      if (mounted) _checkMoments();
     });
   }
 
@@ -68,8 +92,10 @@ class _HomeShellState extends State<HomeShell> with SingleTickerProviderStateMix
 
   @override
   void dispose() {
-    _promotion?.cancel();
-    _provider.removeListener(_checkRank);
+    WidgetsBinding.instance.removeObserver(this);
+    _moment?.cancel();
+    _provider.removeListener(_checkMoments);
+    _gym.removeListener(_checkMoments);
     _enter.dispose();
     super.dispose();
   }

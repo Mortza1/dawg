@@ -148,17 +148,25 @@ class AppProvider extends ChangeNotifier {
 
   List<RoutineItem> get prayers => engine.prayersFor(_today);
   List<RoutineItem> get habits => engine.habitsFor(_today);
-  List<RoutineItem> get missions => [
-    ...engine.missionsFor(_today),
-    ...engine.catchUpsFor(_today, isDone),
-  ];
+  List<RoutineItem> get missions {
+    final covered = engine.coveredOn(_today, isDone);
+    final due = [
+      for (final m in engine.missionsFor(_today))
+        covered.contains(m.id) ? m.asBonus(detail: 'You already did an extra one this week. Today is up to you.') : m,
+    ];
+    final late = engine.catchUpsFor(_today, isDone);
+    return [
+      ...due, ...late,
+      for (final x in engine.extrasOn(_today, isDone)) if (!late.any((l) => l.id == x.id)) x,
+    ];
+  }
 
   int get prayerTarget => engine.prayerTargetFor(_today);
   int get prayersDone => _prayersOn(_today);
   int _prayersOn(DateTime d) => engine.prayersFor(d).where((p) => isDone(d, p.id)).length;
   DayScore get score => scoreOf(_today);
 
-  DayScore scoreOf(DateTime d) => engine.scoreFor(d, (id) => isDone(d, id));
+  DayScore scoreOf(DateTime d) => engine.scoreFor(d, isDone);
 
   Set<String> _doneOn(DateTime d) {
     final key = dateKeyOf(d);
@@ -172,6 +180,12 @@ class AppProvider extends ChangeNotifier {
   /// Tick or un-tick [id] on [date]. XP moves by the same amount either way.
   Future<void> toggle(DateTime date, String id) async {
     if (refreshDay() || !canEdit(date)) return;
+    final writes = _tick(date, id);
+    notifyListeners();
+    await Future.wait(writes);
+  }
+
+  List<Future<void>> _tick(DateTime date, String id) {
     final done = _doneOn(date);
     final adding = !done.contains(id);
     adding ? done.add(id) : done.remove(id);
@@ -181,16 +195,78 @@ class AppProvider extends ChangeNotifier {
     final price = _plan.xpOf(id, engine.planFor(date).month);
     final xp = adding ? paid[id] = price : -(paid.remove(id) ?? price);
 
-    final writes = <Future<void>>[
+    // An extra session can cover one due later in the week, so those days are
+    // scored again too.
+    final days = [
+      for (final d in RoutineEngine.weekOf(date))
+        if (!d.isBefore(RoutineEngine.dateOnly(date)) && !d.isAfter(_today)) d,
+    ];
+    return [
       _storage.savePaid(key, paid),
-      _storage.saveDone(dateKeyOf(date), done),
+      _storage.saveDone(key, done),
       _storage.setTotalCompleted((totalCompleted + (adding ? 1 : -1)).clamp(0, 1 << 31)),
       _addXP(xp),
-      ..._syncDay(date),
-      ..._syncMissions(date),
+      for (final d in days) ..._syncDay(d),
+      for (final d in {for (final d in days) monthKeyOf(d): d}.values) ..._syncMissions(d),
     ];
+  }
+
+  // ── From Hevy ─────────────────────────────────────────────────────────────
+
+  /// Ticks [itemId] on the day of every session in the plan's year, whatever
+  /// weekday it was. Each session is only ever acted on once, so un-ticking by
+  /// hand sticks. A session that was moved or deleted gives its tick back.
+  Future<void> creditFromHevy(String itemId, Map<String, DateTime> sessions) async {
+    refreshDay();
+    if (!_plan.has(itemId)) return;
+    final (seen, ticked) = _storage.getHevyCredit(itemId);
+    final writes = <Future<void>>[];
+    final vacated = <String>{};
+    var changed = false;
+    final byDate = sessions.entries.toList()..sort((a, b) => a.value.compareTo(b.value));
+    for (final s in byDate) {
+      final key = dateKeyOf(s.value);
+      if (s.value.year != _plan.year || s.value.isAfter(_today) || seen[s.key] == key) continue;
+      if (seen[s.key] != null) vacated.add(seen[s.key]!);
+      seen[s.key] = key;
+      changed = true;
+      if (!isDone(s.value, itemId)) {
+        writes.addAll(_tick(s.value, itemId));
+        ticked.add(key);
+      }
+    }
+    for (final id in seen.keys.where((id) => !sessions.containsKey(id)).toList()) {
+      vacated.add(seen.remove(id)!);
+      changed = true;
+    }
+    for (final key in vacated.where((k) => !seen.containsValue(k))) {
+      final date = DateTime.parse(key);
+      if (ticked.remove(key) && isDone(date, itemId)) writes.addAll(_tick(date, itemId));
+    }
+    if (!changed) return;
+    writes.add(_storage.saveHevyCredit(itemId, seen, ticked));
     notifyListeners();
     await Future.wait(writes);
+  }
+
+  /// Adds weights by date. One logged here by hand for the same day wins.
+  Future<void> importWeights(Map<String, double> kg) async {
+    final ours = _storage.hevyWeights;
+    if (mapEquals(kg, ours)) return;
+    final points = {for (final p in metric('weight')) p.dateKey: p.value};
+    ours.forEach((date, v) {
+      if (points[date] == v) points.remove(date);
+    });
+    final next = {...kg, ...points};
+    final dates = next.keys.toList()..sort();
+    await Future.wait([
+      _storage.saveMetric('weight', [for (final d in dates) MetricPoint(d, next[d]!)]),
+      _storage.saveHevyWeights(kg),
+    ]);
+    notifyListeners();
+    await creditFromHevy('weigh_in', {
+      for (final d in kg.keys) if (DateTime.tryParse(d) != null) d: DateTime.parse(d),
+    });
   }
 
   /// Re-checks whether [date] counts, and pays or takes back its bonus.
@@ -507,8 +583,8 @@ class AppProvider extends ChangeNotifier {
     } else {
       final open = [
         if (prayersDone < prayerTarget) 'your next prayer',
-        for (final m in engine.missionsFor(_today))
-          if (!isDone(_today, m.id)) m.title.toLowerCase(),
+        for (final m in missions)
+          if (!m.bonus && !isDone(_today, m.id)) m.title.toLowerCase(),
         for (final h in habits)
           if (!isDone(_today, h.id)) h.title.toLowerCase(),
       ];

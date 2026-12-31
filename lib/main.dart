@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'providers/app_provider.dart';
+import 'providers/gym_provider.dart';
 import 'screens/splash_screen.dart';
 import 'services/plan_reader.dart';
 import 'theme/app_theme.dart';
@@ -15,9 +16,13 @@ void main() async {
   SystemChrome.setSystemUIOverlayStyle(AppTheme.overlay);
   final prefs = await SharedPreferences.getInstance();
   final original = PlanReader().read(jsonDecode(await rootBundle.loadString('assets/plan.json')))!;
+  final app = AppProvider(prefs, originalPlan: original);
   runApp(
-    ChangeNotifierProvider(
-      create: (_) => AppProvider(prefs, originalPlan: original),
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider.value(value: app),
+        ChangeNotifierProvider(create: (_) => GymProvider(prefs, app, keys: SecureKeyStore())),
+      ],
       child: const DawgApp(),
     ),
   );

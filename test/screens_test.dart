@@ -1,17 +1,23 @@
 import 'package:dawg/main.dart';
 import 'package:dawg/providers/app_provider.dart';
+import 'package:dawg/providers/gym_provider.dart';
+import 'package:dawg/screens/gym/gym_screen.dart';
+import 'package:dawg/screens/gym/report_screen.dart';
+import 'package:dawg/screens/gym/session_card.dart';
 import 'package:dawg/screens/home_shell.dart';
 import 'package:dawg/screens/monthly/monthly_screen.dart';
 import 'package:dawg/screens/plan/plan_screen.dart';
 import 'package:dawg/screens/ranks/promotion_screen.dart';
 import 'package:dawg/theme/app_theme.dart';
 import 'package:dawg/widgets/dawg_mascot.dart';
+import 'package:dawg/widgets/lift_chart.dart';
 import 'package:dawg/widgets/routine_tile.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'hevy_fixture.dart';
 import 'plan_fixture.dart';
 
 /// Real fonts, or every overflow check measures the wrong letters.
@@ -30,9 +36,10 @@ Future<void> _loadFonts() async {
 
 void main() {
   setUpAll(_loadFonts);
+  late GymProvider gym;
 
   Future<AppProvider> pump(WidgetTester tester, Widget app, DateTime day, {
-    bool onboarded = true, int xp = 1555, Size size = const Size(340, 640), double textScale = 1,
+    bool onboarded = true, FakeHevy? hevy, int xp = 1555, Size size = const Size(340, 640), double textScale = 1,
   }) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
@@ -43,9 +50,14 @@ void main() {
       'onboarded': onboarded, 'total_xp': xp,
       if (onboarded) 'user_profile': '{"name":"Murtaza","areas":[],"createdAt":"2026-03-01T00:00:00.000"}',
     });
-    final provider = AppProvider(await SharedPreferences.getInstance(),
-        originalPlan: originalPlan(), clock: () => day);
-    await tester.pumpWidget(ChangeNotifierProvider.value(value: provider, child: app));
+    final prefs = await SharedPreferences.getInstance();
+    final provider = AppProvider(prefs, originalPlan: originalPlan(), clock: () => day);
+    gym = gymWith(prefs, provider, hevy: hevy, clock: () => day);
+    if (hevy != null) await gym.connect(FakeHevy.goodKey);
+    await tester.pumpWidget(MultiProvider(
+      providers: [ChangeNotifierProvider.value(value: provider), ChangeNotifierProvider.value(value: gym)],
+      child: app,
+    ));
     return provider;
   }
 
@@ -137,6 +149,57 @@ void main() {
     await settle(tester);
     expect(find.byType(PromotionScreen), findsNothing);
     p.toggle(p.today, 'fajr');
+    await settle(tester);
+    expect(find.byType(PromotionScreen), findsOneWidget);
+    await tester.pump(const Duration(seconds: 6));
+  });
+
+  testWidgets('training, a lift and the session report lay out', (tester) async {
+    final hevy = FakeHevy();
+    for (var i = 0; i < 30; i++) {
+      hevy.workouts.add(FakeHevy.workout('w$i', DateTime(2027, 5, 7 - i * 3, 18),
+          title: 'Full Body ${i % 3 + 1}', kg: 60 - i * 0.5, reps: i == 0 ? 12 : 8 + i % 4));
+    }
+    await pump(tester, MaterialApp(theme: AppTheme.lightTheme, home: const GymScreen()),
+        DateTime(2027, 5, 8, 10), textScale: 1.3);
+    await settle(tester);
+    await scrollThrough(tester); // not connected yet
+    await tester.pumpWidget(const SizedBox());
+
+    await pump(tester, MaterialApp(theme: AppTheme.lightTheme, home: const GymScreen()),
+        DateTime(2027, 5, 8, 10), textScale: 1.3, hevy: hevy);
+    await settle(tester);
+    for (var i = 0; i < 20 && find.byType(LiftRow).hitTestable().evaluate().isEmpty; i++) {
+      await tester.dragFrom(const Offset(170, 420), const Offset(0, -200));
+      await settle(tester);
+    }
+    await tester.tap(find.byType(LiftRow).hitTestable().first);
+    await settle(tester);
+    expect(find.byType(LiftChart), findsOneWidget);
+    await tester.tapAt(tester.getCenter(find.byType(LiftChart)) + const Offset(-60, 40));
+    await settle(tester);
+    await scrollThrough(tester);
+    await tester.pumpWidget(const SizedBox());
+
+    await pump(tester, MaterialApp(theme: AppTheme.lightTheme, home: ReportScreen(workout: gym.lifts.workouts.first)),
+        DateTime(2027, 5, 8, 10), textScale: 1.3, hevy: hevy);
+    await settle(tester);
+    expect(find.textContaining('personal best'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 3));
+  });
+
+  testWidgets('a session synced from Hevy is announced, then the promotion it earned', (tester) async {
+    final hevy = FakeHevy()..workouts.add(FakeHevy.workout('a', DateTime(2027, 5, 1, 18)));
+    await pump(tester, MaterialApp(theme: AppTheme.lightTheme, home: const HomeShell()),
+        DateTime(2027, 5, 8, 20), xp: 2950, hevy: hevy);
+    await settle(tester);
+    expect(find.byType(ReportScreen), findsNothing);
+    hevy.events.add({'type': 'updated', 'workout': FakeHevy.workout('b', DateTime(2027, 5, 8, 18), kg: 60)});
+    await gym.sync();
+    await settle(tester);
+    expect(find.byType(ReportScreen), findsOneWidget);
+    await tester.tap(find.text('Good work'));
+    await settle(tester);
     await settle(tester);
     expect(find.byType(PromotionScreen), findsOneWidget);
     await tester.pump(const Duration(seconds: 6));

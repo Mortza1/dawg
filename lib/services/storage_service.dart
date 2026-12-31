@@ -86,6 +86,25 @@ class StorageService {
       ? _prefs.remove('paid_$key')
       : _prefs.setString('paid_$key', jsonEncode(xp));
 
+  // What a Hevy sync has ticked: each session's date, and the dates it ticked
+  // itself, so it never fights with a tick made or undone by hand.
+  (Map<String, String>, Set<String>) getHevyCredit(String itemId) {
+    final json = _prefs.getString('hevy_credit_$itemId');
+    if (json == null) return ({}, {});
+    final j = jsonDecode(json) as Map<String, dynamic>;
+    return (Map<String, String>.from(j['seen']), Set<String>.from(j['ticked']));
+  }
+
+  Future<void> saveHevyCredit(String itemId, Map<String, String> seen, Set<String> ticked) =>
+      _prefs.setString('hevy_credit_$itemId', jsonEncode({'seen': seen, 'ticked': ticked.toList()}));
+
+  Map<String, double> get hevyWeights {
+    final json = _prefs.getString('hevy_weights');
+    return json == null ? {} : (jsonDecode(json) as Map).map((k, v) => MapEntry('$k', (v as num).toDouble()));
+  }
+
+  Future<void> saveHevyWeights(Map<String, double> kg) => _prefs.setString('hevy_weights', jsonEncode(kg));
+
   // The plan in use, if one was imported, and the one before it
   String? get plan => _prefs.getString('plan');
   String? get previousPlan => _prefs.getString('plan_previous');
