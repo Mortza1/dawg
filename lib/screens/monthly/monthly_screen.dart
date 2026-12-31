@@ -1,740 +1,61 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
-import '../../models/monthly_challenge.dart';
-import '../../models/monthly_theme.dart';
+import '../../models/plan.dart';
 import '../../providers/app_provider.dart';
 import '../../theme/app_theme.dart';
-import '../../widgets/progress_ring.dart';
+import '../../widgets/arc_scene.dart';
+import '../../widgets/ui.dart';
+import '../plan/plan_screen.dart';
+import 'arc_hero.dart';
+import 'project_section.dart';
 
-class MonthlyScreen extends StatefulWidget {
+/// This month's arc, focus, missions and side quest, then the whole year.
+class MonthlyScreen extends StatelessWidget {
   const MonthlyScreen({super.key});
 
   @override
-  State<MonthlyScreen> createState() => _MonthlyScreenState();
-}
-
-class _MonthlyScreenState extends State<MonthlyScreen>
-    with SingleTickerProviderStateMixin {
-  late AnimationController _pulseController;
-  late Animation<double> _pulse;
-
-  @override
-  void initState() {
-    super.initState();
-    _pulseController = AnimationController(
-      vsync: this,
-      duration: const Duration(seconds: 2),
-    )..repeat(reverse: true);
-    _pulse = Tween<double>(begin: 0.6, end: 1.0).animate(
-      CurvedAnimation(parent: _pulseController, curve: Curves.easeInOut),
-    );
-  }
-
-  @override
-  void dispose() {
-    _pulseController.dispose();
-    super.dispose();
-  }
-
-  Color _hexToColor(String hex) {
-    final h = hex.replaceAll('#', '');
-    return Color(int.parse('FF$h', radix: 16));
-  }
-
-  String _currentMonthName() {
-    const months = [
-      'JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN',
-      'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'
-    ];
-    final now = DateTime.now();
-    return '${months[now.month - 1]} ${now.year}';
-  }
-
-  @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppTheme.background,
-      body: Consumer<AppProvider>(
-        builder: (context, provider, _) {
-          final theme = provider.currentTheme;
-          final themeColor = _hexToColor(theme.color);
-
-          if (provider.isLoadingMonthly) {
-            return _buildLoading(themeColor);
-          }
-
-          final completed = provider.monthlyChallenges.where((c) => c.isCompleted).length;
-          final total = provider.monthlyChallenges.length;
-
-          return CustomScrollView(
-            physics: const BouncingScrollPhysics(),
-            slivers: [
-              // HERO — Arc Activation Terminal
-              SliverToBoxAdapter(
-                child: _ArcHero(
-                  theme: theme,
-                  themeColor: themeColor,
-                  completed: completed,
-                  total: total,
-                  monthLabel: _currentMonthName(),
-                  pulse: _pulse,
-                  onBack: () => Navigator.pop(context),
-                  onRefresh: provider.refreshMonthlyChallenges,
-                ),
-              ),
-
-              // MISSIONS HEADER
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 24, 20, 4),
-                  child: Row(
-                    children: [
-                      Container(
-                        width: 3,
-                        height: 18,
-                        decoration: BoxDecoration(
-                          color: themeColor,
-                          borderRadius: BorderRadius.circular(2),
-                          boxShadow: [BoxShadow(color: themeColor.withOpacity(0.6), blurRadius: 6)],
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      Text(
-                        'ARC MISSIONS',
-                        style: GoogleFonts.orbitron(
-                          color: themeColor,
-                          fontSize: 11,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 3,
-                        ),
-                      ),
-                      const Spacer(),
-                      GestureDetector(
-                        onTap: provider.refreshMonthlyChallenges,
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                          decoration: BoxDecoration(
-                            color: themeColor.withOpacity(0.1),
-                            borderRadius: BorderRadius.circular(6),
-                            border: Border.all(color: themeColor.withOpacity(0.3)),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(Icons.refresh_rounded, color: themeColor, size: 13),
-                              const SizedBox(width: 4),
-                              Text('REROLL',
-                                style: GoogleFonts.orbitron(
-                                  color: themeColor,
-                                  fontSize: 9,
-                                  fontWeight: FontWeight.w700,
-                                  letterSpacing: 1.5,
-                                )),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-
-              // MISSION CARDS or EMPTY
-              if (provider.monthlyChallenges.isEmpty)
-                SliverToBoxAdapter(child: _buildEmpty(provider, themeColor))
-              else
-                SliverList(
-                  delegate: SliverChildBuilderDelegate(
-                    (context, i) {
-                      final challenge = provider.monthlyChallenges[i];
-                      return Padding(
-                        padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
-                        child: _MissionCard(
-                          challenge: challenge,
-                          themeColor: themeColor,
-                          index: i,
-                          onIncrement: () =>
-                              provider.incrementMonthlyChallenge(challenge.id),
-                        ),
-                      );
-                    },
-                    childCount: provider.monthlyChallenges.length,
-                  ),
-                ),
-
-              // XP REWARD STRIP
-              SliverToBoxAdapter(
-                child: _XPStrip(themeColor: themeColor),
-              ),
-
-              const SliverToBoxAdapter(child: SizedBox(height: 80)),
-            ],
-          );
-        },
-      ),
-    );
-  }
-
-  Widget _buildLoading(Color themeColor) {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          SizedBox(
-            width: 48,
-            height: 48,
-            child: CircularProgressIndicator(
-              color: themeColor,
-              strokeWidth: 1.5,
-            ),
-          ),
-          const SizedBox(height: 20),
-          Text(
-            'INITIALIZING ARC...',
-            style: GoogleFonts.orbitron(
-              color: themeColor,
-              fontSize: 11,
-              letterSpacing: 3,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildEmpty(AppProvider provider, Color themeColor) {
-    return Padding(
-      padding: const EdgeInsets.all(40),
-      child: Column(
-        children: [
-          Text('⚔️', style: const TextStyle(fontSize: 48)),
-          const SizedBox(height: 16),
-          Text(
-            'NO MISSIONS LOADED',
-            style: GoogleFonts.orbitron(
-              color: AppTheme.textSecondary,
-              fontSize: 11,
-              letterSpacing: 2,
-            ),
-          ),
-          const SizedBox(height: 20),
-          GestureDetector(
-            onTap: provider.refreshMonthlyChallenges,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-              decoration: BoxDecoration(
-                color: themeColor.withOpacity(0.12),
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: themeColor.withOpacity(0.5)),
-              ),
-              child: Text(
-                'GENERATE MISSIONS',
-                style: GoogleFonts.orbitron(
-                  color: themeColor,
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 2,
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-// ─────────────────────────────────────────────────
-// ARC HERO — full-width activation screen
-// ─────────────────────────────────────────────────
-
-class _ArcHero extends StatelessWidget {
-  final MonthlyTheme theme;
-  final Color themeColor;
-  final int completed;
-  final int total;
-  final String monthLabel;
-  final Animation<double> pulse;
-  final VoidCallback onBack;
-  final VoidCallback onRefresh;
-
-  const _ArcHero({
-    required this.theme,
-    required this.themeColor,
-    required this.completed,
-    required this.total,
-    required this.monthLabel,
-    required this.pulse,
-    required this.onBack,
-    required this.onRefresh,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Stack(
+    final p = context.watch<AppProvider>();
+    return ListView(
+      // A new month plays its opening again.
+      key: ValueKey('${p.plan.month} ${p.plan.arc.title} ${p.plan.arc.scene}'),
+      padding: const EdgeInsets.only(bottom: 36),
       children: [
-        // Background painter
-        SizedBox(
-          height: 400,
-          width: double.infinity,
-          child: CustomPaint(
-            painter: _ArcBackgroundPainter(color: themeColor),
-          ),
-        ),
-
-        // Dark overlay gradient
-        Container(
-          height: 400,
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [
-                Colors.black.withOpacity(0.3),
-                Colors.black.withOpacity(0.1),
-                AppTheme.background.withOpacity(0.7),
-                AppTheme.background,
-              ],
-              stops: const [0, 0.3, 0.8, 1],
-            ),
-          ),
-        ),
-
-        // Content
-        SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Top bar
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    GestureDetector(
-                      onTap: onBack,
-                      child: Container(
-                        width: 40, height: 40,
-                        decoration: BoxDecoration(
-                          color: Colors.black.withOpacity(0.5),
-                          borderRadius: BorderRadius.circular(10),
-                          border: Border.all(color: themeColor.withOpacity(0.3)),
-                        ),
-                        child: const Icon(Icons.arrow_back_ios_rounded,
-                            color: Colors.white, size: 16),
-                      ),
-                    ),
-                    // Month badge
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                      decoration: BoxDecoration(
-                        color: Colors.black.withOpacity(0.6),
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(color: themeColor.withOpacity(0.4)),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          AnimatedBuilder(
-                            animation: pulse,
-                            builder: (_, __) => Container(
-                              width: 6,
-                              height: 6,
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: themeColor,
-                                boxShadow: [BoxShadow(
-                                  color: themeColor.withOpacity(pulse.value),
-                                  blurRadius: 6,
-                                )],
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 7),
-                          Text(
-                            'ARC ACTIVE · $monthLabel',
-                            style: GoogleFonts.orbitron(
-                              color: themeColor,
-                              fontSize: 9,
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: 2,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-
-                const SizedBox(height: 28),
-
-                // Source badge
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: themeColor.withOpacity(0.15),
-                    borderRadius: BorderRadius.circular(4),
-                    border: Border.all(color: themeColor.withOpacity(0.5)),
-                  ),
-                  child: Text(
-                    '${theme.source.toUpperCase()} · ${theme.arc.toUpperCase()}',
-                    style: GoogleFonts.rajdhani(
-                      color: themeColor,
-                      fontSize: 10,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 2,
-                    ),
-                  ),
-                ),
-
-                const SizedBox(height: 10),
-
-                // Emoji + Title row
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(theme.emoji, style: const TextStyle(fontSize: 56)),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const SizedBox(height: 4),
-                          Text(
-                            theme.title.toUpperCase(),
-                            style: GoogleFonts.blackOpsOne(
-                              color: Colors.white,
-                              fontSize: 28,
-                              height: 1.05,
-                              letterSpacing: 1,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-
-                const SizedBox(height: 14),
-
-                // Quote strip
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(
-                    color: Colors.black.withOpacity(0.45),
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border(
-                      left: BorderSide(color: themeColor, width: 3),
-                    ),
-                  ),
-                  child: Text(
-                    '"${theme.description}"',
-                    style: GoogleFonts.rajdhani(
-                      color: Colors.white.withOpacity(0.88),
-                      fontSize: 14,
-                      fontStyle: FontStyle.italic,
-                      height: 1.55,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                ),
-
-                const SizedBox(height: 20),
-
-                // Progress HUD
-                if (total > 0)
-                  _ProgressHUD(
-                    completed: completed,
-                    total: total,
-                    themeColor: themeColor,
-                  ),
-              ],
-            ),
-          ),
+        ..._month(p, p.plan, live: true),
+        const SectionTitle('The year in twelve arcs'),
+        for (final m in p.fullPlan.months)
+          _ArcCard(plan: m, current: p.plan.month, onTap: () => Navigator.push(
+              context, MaterialPageRoute(builder: (_) => ArcScreen(month: m.month)))),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(kGutter, 10, kGutter, 0),
+          child: PrimaryButton.soft('Change the plan', tone: AppTheme.blue, onTap: () => Navigator.push(
+              context, MaterialPageRoute(builder: (_) => PlanScreen(month: p.plan.month)))),
         ),
       ],
     );
   }
 }
 
-class _ProgressHUD extends StatelessWidget {
-  final int completed;
-  final int total;
-  final Color themeColor;
-
-  const _ProgressHUD({
-    required this.completed,
-    required this.total,
-    required this.themeColor,
-  });
+/// Any other month, opened from the year.
+class ArcScreen extends StatelessWidget {
+  final int month;
+  const ArcScreen({super.key, required this.month});
 
   @override
   Widget build(BuildContext context) {
-    final pct = (completed / total * 100).round();
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-      decoration: BoxDecoration(
-        color: Colors.black.withOpacity(0.5),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: themeColor.withOpacity(0.25)),
-      ),
-      child: Row(
-        children: [
-          // Ring
-          ProgressRing(progress: completed / total, size: 52),
-          const SizedBox(width: 16),
-          // Stats
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Text(
-                      '$completed',
-                      style: GoogleFonts.orbitron(
-                        color: themeColor,
-                        fontSize: 22,
-                        fontWeight: FontWeight.w900,
-                      ),
-                    ),
-                    Text(
-                      ' / $total',
-                      style: GoogleFonts.orbitron(
-                        color: AppTheme.textSecondary,
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    const Spacer(),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                      decoration: BoxDecoration(
-                        color: completed == total && total > 0
-                            ? AppTheme.neonGreen.withOpacity(0.15)
-                            : themeColor.withOpacity(0.12),
-                        borderRadius: BorderRadius.circular(6),
-                        border: Border.all(
-                          color: completed == total && total > 0
-                              ? AppTheme.neonGreen.withOpacity(0.5)
-                              : themeColor.withOpacity(0.3),
-                        ),
-                      ),
-                      child: Text(
-                        '$pct%',
-                        style: GoogleFonts.orbitron(
-                          color: completed == total && total > 0
-                              ? AppTheme.neonGreen
-                              : themeColor,
-                          fontSize: 11,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  completed == total && total > 0
-                      ? 'ALL MISSIONS COMPLETE'
-                      : '${total - completed} MISSIONS REMAINING',
-                  style: GoogleFonts.rajdhani(
-                    color: completed == total && total > 0
-                        ? AppTheme.neonGreen
-                        : AppTheme.textSecondary,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 1.5,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-// ─────────────────────────────────────────────────
-// MISSION CARD
-// ─────────────────────────────────────────────────
-
-class _MissionCard extends StatelessWidget {
-  final MonthlyChallenge challenge;
-  final Color themeColor;
-  final int index;
-  final VoidCallback onIncrement;
-
-  const _MissionCard({
-    required this.challenge,
-    required this.themeColor,
-    required this.index,
-    required this.onIncrement,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final isComplete = challenge.isCompleted;
-    final accentColor = isComplete ? AppTheme.neonGreen : themeColor;
-
-    return Container(
-      margin: const EdgeInsets.only(bottom: 2),
-      decoration: BoxDecoration(
-        color: isComplete
-            ? AppTheme.neonGreen.withOpacity(0.05)
-            : AppTheme.surface,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: isComplete
-              ? AppTheme.neonGreen.withOpacity(0.3)
-              : themeColor.withOpacity(0.18),
-          width: 1,
-        ),
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(12),
-        child: Stack(
+    final p = context.watch<AppProvider>();
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: AppTheme.overlay,
+      child: Scaffold(
+        body: ListView(
+          padding: const EdgeInsets.only(bottom: 36),
           children: [
-            // Left accent bar — full height via Positioned
-            Positioned(
-              left: 0,
-              top: 0,
-              bottom: 0,
-              width: 3,
-              child: Container(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [accentColor, accentColor.withOpacity(0.3)],
-                  ),
-                  boxShadow: [
-                    BoxShadow(color: accentColor.withOpacity(0.4), blurRadius: 6),
-                  ],
-                ),
-              ),
-            ),
-            // Content
+            ..._month(p, p.fullPlan.month(month), live: month == p.plan.month, canGoBack: true),
             Padding(
-              padding: const EdgeInsets.fromLTRB(17, 14, 14, 14),
-              child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      // Mission ID + Category
-                      Row(
-                        children: [
-                          Text(
-                            'M-0${index + 1}',
-                            style: GoogleFonts.orbitron(
-                              color: accentColor.withOpacity(0.7),
-                              fontSize: 9,
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: 2,
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-                            decoration: BoxDecoration(
-                              color: accentColor.withOpacity(0.1),
-                              borderRadius: BorderRadius.circular(4),
-                            ),
-                            child: Text(
-                              challenge.category.toUpperCase(),
-                              style: GoogleFonts.rajdhani(
-                                color: accentColor,
-                                fontSize: 9,
-                                fontWeight: FontWeight.w800,
-                                letterSpacing: 1.5,
-                              ),
-                            ),
-                          ),
-                          const Spacer(),
-                          // Action button or check
-                          if (isComplete)
-                            Icon(Icons.check_circle_rounded,
-                                color: AppTheme.neonGreen, size: 28)
-                          else
-                            GestureDetector(
-                              onTap: onIncrement,
-                              child: Container(
-                                width: 40,
-                                height: 40,
-                                decoration: BoxDecoration(
-                                  color: themeColor.withOpacity(0.12),
-                                  borderRadius: BorderRadius.circular(10),
-                                  border: Border.all(color: themeColor.withOpacity(0.45)),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: themeColor.withOpacity(0.2),
-                                      blurRadius: 8,
-                                    ),
-                                  ],
-                                ),
-                                child: Icon(Icons.add_rounded,
-                                    color: themeColor, size: 22),
-                              ),
-                            ),
-                        ],
-                      ),
-
-                      const SizedBox(height: 8),
-
-                      // Title
-                      Text(
-                        challenge.title,
-                        style: GoogleFonts.rajdhani(
-                          color: isComplete
-                              ? AppTheme.textSecondary
-                              : AppTheme.textPrimary,
-                          fontSize: 17,
-                          fontWeight: FontWeight.w700,
-                          height: 1.2,
-                          decoration: isComplete ? TextDecoration.lineThrough : null,
-                          decorationColor: AppTheme.textSecondary,
-                        ),
-                      ),
-
-                      const SizedBox(height: 4),
-
-                      // Description
-                      Text(
-                        challenge.description,
-                        style: GoogleFonts.rajdhani(
-                          color: AppTheme.textSecondary,
-                          fontSize: 12,
-                          height: 1.45,
-                        ),
-                      ),
-
-                      const SizedBox(height: 12),
-
-                      // Progress bar row
-                      Row(
-                        children: [
-                          Expanded(
-                            child: _ChargeBar(
-                              progress: challenge.progress,
-                              color: accentColor,
-                            ),
-                          ),
-                          const SizedBox(width: 10),
-                          Text(
-                            '${challenge.currentCount} / ${challenge.targetCount}',
-                            style: GoogleFonts.orbitron(
-                              color: accentColor,
-                              fontSize: 11,
-                              fontWeight: FontWeight.w800,
-                              letterSpacing: 1,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
+              padding: const EdgeInsets.fromLTRB(kGutter, 24, kGutter, 0),
+              child: PrimaryButton.soft('Change this month', tone: AppTheme.blue, onTap: () => Navigator.push(
+                  context, MaterialPageRoute(builder: (_) => PlanScreen(month: month, monthOnly: true)))),
             ),
           ],
         ),
@@ -743,101 +64,218 @@ class _MissionCard extends StatelessWidget {
   }
 }
 
-class _ChargeBar extends StatelessWidget {
-  final double progress;
-  final Color color;
+List<Widget> _month(AppProvider p, MonthPlan plan, {required bool live, bool canGoBack = false}) {
+  final color = AppTheme.hex(plan.arc.color);
+  final missions = live ? p.monthMissions : p.missionsInMonth(plan.month);
+  final done = missions.where((m) => m.isCompleted).length;
+  return [
+    ArcHero(plan: plan, beret: AppTheme.kit(p.currentRank.primaryColor), canGoBack: canGoBack),
+    const SizedBox(height: 6),
+    Entrance(order: 3, child: _Focus(plan: plan, color: color)),
+    Entrance(order: 4, child: ProjectSection(key: ValueKey('project ${plan.month}'), plan: plan, color: color)),
+    Entrance(
+      order: 5,
+      child: SectionTitle('Missions', trailing: '$done of ${missions.length}', color: color),
+    ),
+    for (final (i, m) in missions.indexed)
+      Entrance(
+        order: i + 5,
+        child: _MissionCard(
+          progress: m, color: color, onBump: live ? (by) => p.bumpMission(m.mission.id, by) : null),
+      ),
+    Entrance(order: 6, child: _SideQuest(provider: p, plan: plan, live: live)),
+  ];
+}
 
-  const _ChargeBar({required this.progress, required this.color});
+/// One month of the year, with a still of its scene.
+class _ArcCard extends StatelessWidget {
+  final MonthPlan plan;
+  final int current;
+  final VoidCallback onTap;
+  const _ArcCard({required this.plan, required this.current, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final totalWidth = constraints.maxWidth;
-        const segmentCount = 20;
-        const segmentGap = 2.0;
-        final segmentWidth =
-            (totalWidth - (segmentCount - 1) * segmentGap) / segmentCount;
-        final filledCount = (progress * segmentCount).round();
-
-        return Row(
-          children: List.generate(segmentCount, (i) {
-            final filled = i < filledCount;
-            return Padding(
-              padding: EdgeInsets.only(right: i < segmentCount - 1 ? segmentGap : 0),
-              child: Container(
-                width: segmentWidth,
-                height: 7,
-                decoration: BoxDecoration(
-                  color: filled ? color : color.withOpacity(0.12),
-                  borderRadius: BorderRadius.circular(2),
-                  boxShadow: filled
-                      ? [BoxShadow(color: color.withOpacity(0.5), blurRadius: 4)]
-                      : null,
+    final color = AppTheme.hex(plan.arc.color);
+    return AppCard(
+      margin: const EdgeInsets.fromLTRB(kGutter, 0, kGutter, 10),
+      padding: EdgeInsets.zero,
+      onTap: onTap,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(24),
+        child: IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              SizedBox(
+                width: 116,
+                child: ClipPath(clipper: const _SlantClipper(), child: ArcScene(plan.arc.scene, moving: false)),
+              ),
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(8, 14, 14, 14),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Expanded(child: Text(plan.name, style: AppTheme.strong(14, AppTheme.readable(color)))),
+                          if (plan.month == current)
+                            Text('Now', style: AppTheme.strong(14, AppTheme.readable(AppTheme.green)))
+                          else if (plan.month < current)
+                            const Icon(Icons.check_rounded, size: 18, color: AppTheme.green),
+                        ],
+                      ),
+                      const SizedBox(height: 2),
+                      Text(plan.arc.title, style: AppTheme.headline(19)),
+                      const SizedBox(height: 4),
+                      Text(plan.focus, style: AppTheme.body(14.5, AppTheme.textMuted)),
+                    ],
+                  ),
                 ),
               ),
-            );
-          }),
-        );
-      },
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
 
-// ─────────────────────────────────────────────────
-// XP STRIP
-// ─────────────────────────────────────────────────
+class _SlantClipper extends CustomClipper<Path> {
+  const _SlantClipper();
 
-class _XPStrip extends StatelessWidget {
-  final Color themeColor;
-  const _XPStrip({required this.themeColor});
+  @override
+  Path getClip(Size s) => Path()
+    ..lineTo(s.width, 0)
+    ..lineTo(s.width - 22, s.height)
+    ..lineTo(0, s.height)
+    ..close();
+
+  @override
+  bool shouldReclip(_SlantClipper old) => false;
+}
+
+class _Focus extends StatelessWidget {
+  final MonthPlan plan;
+  final Color color;
+  const _Focus({required this.plan, required this.color});
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.fromLTRB(20, 20, 20, 0),
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: AppTheme.surface,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: themeColor.withOpacity(0.2)),
-      ),
-      child: Row(
+    return AppCard(
+      margin: const EdgeInsets.fromLTRB(kGutter, 14, kGutter, 0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            width: 38,
-            height: 38,
-            decoration: BoxDecoration(
-              color: themeColor.withOpacity(0.12),
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: themeColor.withOpacity(0.3)),
+          Text(plan.focus, style: AppTheme.headline(25)),
+          const SizedBox(height: 14),
+          for (final step in plan.steps)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    margin: const EdgeInsets.only(top: 7, right: 12),
+                    width: 8, height: 8,
+                    decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+                  ),
+                  Expanded(child: Text(step, style: AppTheme.body(16))),
+                ],
+              ),
             ),
-            child: Center(
-              child: Text('⚡', style: const TextStyle(fontSize: 18)),
-            ),
-          ),
-          const SizedBox(width: 12),
-          Column(
+          const SizedBox(height: 8),
+          if (plan.levelUp.isNotEmpty) _note('What gets harder', plan.levelUp, AppTheme.accent),
+          if (plan.levelUp.isNotEmpty && plan.success.isNotEmpty) const SizedBox(height: 8),
+          if (plan.success.isNotEmpty) _note('It worked if', plan.success, AppTheme.green),
+        ],
+      ),
+    );
+  }
+
+  Widget _note(String label, String text, Color tone) => Container(
+    width: double.infinity,
+    padding: const EdgeInsets.all(14),
+    decoration: BoxDecoration(color: AppTheme.tint(tone), borderRadius: BorderRadius.circular(16)),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(label, style: AppTheme.strong(14, AppTheme.readable(tone))),
+        const SizedBox(height: 2),
+        Text(text, style: AppTheme.body(15.5)),
+      ],
+    ),
+  );
+}
+
+class _MissionCard extends StatelessWidget {
+  final MissionProgress progress;
+  final Color color;
+  final void Function(int by)? onBump; // null when it isn't this month
+  const _MissionCard({required this.progress, required this.color, required this.onBump});
+
+  @override
+  Widget build(BuildContext context) {
+    final m = progress.mission;
+    final done = progress.isCompleted;
+    return AppCard(
+      margin: const EdgeInsets.fromLTRB(kGutter, 0, kGutter, 10),
+      color: done ? AppTheme.tint(AppTheme.green, 0.16) : AppTheme.surface,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                'MISSION REWARD',
-                style: GoogleFonts.orbitron(
-                  color: themeColor,
-                  fontSize: 10,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 2,
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(m.title, style: AppTheme.strong(17)),
+                    const SizedBox(height: 3),
+                    Text(m.description, style: AppTheme.body(14.5, AppTheme.textMuted)),
+                  ],
                 ),
               ),
-              const SizedBox(height: 2),
-              Text(
-                '+200 XP per monthly mission completed',
-                style: GoogleFonts.rajdhani(
-                  color: AppTheme.textSecondary,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
+              const SizedBox(width: 12),
+              if (done)
+                const CheckDot(done: true, size: 34)
+              else if (!m.isAuto && onBump != null)
+                Tooltip(
+                  message: 'Add one to ${m.title}',
+                  child: Pressable(
+                    onTap: () {
+                      HapticFeedback.lightImpact();
+                      onBump!(1);
+                    },
+                    child: Container(
+                      width: 48, height: 48,
+                      decoration: BoxDecoration(
+                        color: AppTheme.tint(color, 0.2), borderRadius: BorderRadius.circular(16)),
+                      child: Icon(Icons.add_rounded, color: AppTheme.readable(color), size: 26),
+                    ),
+                  ),
                 ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          SoftBar(value: progress.progress, color: done ? AppTheme.green : color,
+              track: done ? Colors.white : AppTheme.track),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              Text('${progress.count} of ${m.target}', style: AppTheme.strong(14)),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(m.isAuto ? 'Counts itself, +${m.xp} XP' : '+${m.xp} XP',
+                  style: AppTheme.strong(14, AppTheme.textMuted)),
               ),
+              if (!m.isAuto && progress.count > 0 && onBump != null)
+                TextButton(
+                  onPressed: () => onBump!(-1),
+                  child: Text('Undo one', style: AppTheme.strong(14, AppTheme.textMuted)),
+                ),
             ],
           ),
         ],
@@ -846,85 +284,52 @@ class _XPStrip extends StatelessWidget {
   }
 }
 
-// ─────────────────────────────────────────────────
-// BACKGROUND PAINTER — hex grid + glow
-// ─────────────────────────────────────────────────
-
-class _ArcBackgroundPainter extends CustomPainter {
-  final Color color;
-  _ArcBackgroundPainter({required this.color});
+class _SideQuest extends StatelessWidget {
+  final AppProvider provider;
+  final MonthPlan plan;
+  final bool live;
+  const _SideQuest({required this.provider, required this.plan, required this.live});
 
   @override
-  void paint(Canvas canvas, Size size) {
-    // Radial glow from top-right
-    final glowPaint = Paint()
-      ..shader = RadialGradient(
-        colors: [
-          color.withOpacity(0.35),
-          color.withOpacity(0.12),
-          Colors.transparent,
-        ],
-        stops: const [0.0, 0.4, 1.0],
-      ).createShader(Rect.fromCircle(
-        center: Offset(size.width * 0.8, size.height * 0.1),
-        radius: size.width * 0.7,
-      ));
-    canvas.drawRect(Rect.fromLTWH(0, 0, size.width, size.height), glowPaint);
-
-    // Secondary glow bottom-left
-    final glow2Paint = Paint()
-      ..shader = RadialGradient(
-        colors: [
-          color.withOpacity(0.2),
-          Colors.transparent,
-        ],
-      ).createShader(Rect.fromCircle(
-        center: Offset(size.width * 0.1, size.height * 0.85),
-        radius: size.width * 0.5,
-      ));
-    canvas.drawRect(Rect.fromLTWH(0, 0, size.width, size.height), glow2Paint);
-
-    // Diagonal scan lines
-    final scanPaint = Paint()
-      ..color = color.withOpacity(0.04)
-      ..strokeWidth = 1;
-    for (double y = 0; y < size.height; y += 5) {
-      canvas.drawLine(Offset(0, y), Offset(size.width, y), scanPaint);
-    }
-
-    // Diagonal decorative stripe (top-right corner)
-    final stripePaint = Paint()
-      ..color = color.withOpacity(0.08)
-      ..strokeWidth = 1.5;
-    for (double i = -size.height; i < size.width + size.height; i += 18) {
-      canvas.drawLine(
-        Offset(size.width * 0.5 + i, 0),
-        Offset(size.width * 0.5 + i + size.height * 0.6, size.height),
-        stripePaint,
-      );
-    }
-
-    // Corner bracket — top left
-    final bracketPaint = Paint()
-      ..color = color.withOpacity(0.5)
-      ..strokeWidth = 1.5
-      ..style = PaintingStyle.stroke;
-    const bSize = 20.0;
-    const bMargin = 16.0;
-    // TL
-    canvas.drawLine(
-        Offset(bMargin, bMargin + bSize), Offset(bMargin, bMargin), bracketPaint);
-    canvas.drawLine(
-        Offset(bMargin, bMargin), Offset(bMargin + bSize, bMargin), bracketPaint);
-    // TR
-    canvas.drawLine(
-        Offset(size.width - bMargin - bSize, bMargin),
-        Offset(size.width - bMargin, bMargin), bracketPaint);
-    canvas.drawLine(
-        Offset(size.width - bMargin, bMargin),
-        Offset(size.width - bMargin, bMargin + bSize), bracketPaint);
+  Widget build(BuildContext context) {
+    final task = plan.sideQuest;
+    final done = provider.sideQuestDoneIn(plan.month);
+    return Column(
+      children: [
+        SectionTitle('Side quest', color: AppTheme.accent,
+          trailing: task.isHike ? 'Hike, ${provider.hikesDone} of ${provider.fullPlan.hikes} done' : 'Optional'),
+        AppCard(
+          color: done ? AppTheme.tint(AppTheme.green, 0.16) : const Color(0xFFFFE8DA),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(task.title, style: AppTheme.headline(23)),
+              const SizedBox(height: 8),
+              Text(task.description, style: AppTheme.body(16)),
+              const SizedBox(height: 10),
+              Text(task.story, style: AppTheme.body(15, AppTheme.textMuted)),
+              if (done || live) const SizedBox(height: 16),
+              if (done)
+                Row(
+                  children: [
+                    const CheckDot(done: true, size: 30),
+                    const SizedBox(width: 12),
+                    Expanded(child: Text('Done, +${AppProvider.sideQuestXP} XP', style: AppTheme.strong(16))),
+                    if (live) TextButton(
+                      onPressed: provider.toggleSideQuest,
+                      child: Text('Undo', style: AppTheme.strong(15, AppTheme.textMuted)),
+                    ),
+                  ],
+                )
+              else if (live)
+                PrimaryButton('I did it, +${AppProvider.sideQuestXP} XP', onTap: () {
+                  HapticFeedback.mediumImpact();
+                  provider.toggleSideQuest();
+                }),
+            ],
+          ),
+        ),
+      ],
+    );
   }
-
-  @override
-  bool shouldRepaint(_ArcBackgroundPainter old) => old.color != color;
 }

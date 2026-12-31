@@ -1,0 +1,5233 @@
+{
+  "format": "dawg-plan",
+  "version": 1,
+  "year": 2027,
+  "rules": [
+    "Don't add more habits just because you have free time.",
+    "Never let one bad day become a bad week.",
+    "Keep the routine stable while the monthly focus changes."
+  ],
+  "messages": [
+    "Missed one? Return at the next opportunity.",
+    "Consistency matters more than intensity.",
+    "Never let one bad day become a bad week.",
+    "Free time isn't wasted time. Enjoy it properly.",
+    "Open the phone on purpose, or don't open it.",
+    "More control, not a perfect record.",
+    "You don't need a perfect day. You need a solid one.",
+    "Tomorrow's Fajr is won tonight.",
+    "Don't add another habit. Keep the ones you have.",
+    "The months are layers. Keep the last one in place.",
+    "Eat properly. The gym can't do it alone."
+  ],
+  "routine": [
+    {
+      "id": "fajr",
+      "kind": "prayer",
+      "title": "Fajr",
+      "short": "Fajr",
+      "icon": "🌅",
+      "detail": "Up, pray, freshen up. No Instagram first.",
+      "xp": 10,
+      "builds": "deen"
+    },
+    {
+      "id": "midday",
+      "kind": "prayer",
+      "title": "Zohr + Asr",
+      "short": "Zohr + Asr",
+      "icon": "☀️",
+      "detail": "One session in the middle of the day.",
+      "xp": 10,
+      "builds": "deen"
+    },
+    {
+      "id": "evening",
+      "kind": "prayer",
+      "title": "Maghrib + Isha",
+      "short": "Maghrib + Isha",
+      "icon": "🌙",
+      "detail": "Together, around sunset. Check today's Glasgow times.",
+      "xp": 10,
+      "builds": "deen"
+    },
+    {
+      "id": "insta_limit",
+      "kind": "daily",
+      "title": "Instagram under 30 min",
+      "short": "Instagram limit",
+      "icon": "📵",
+      "detail": "None in the first 30 minutes of the day, none while eating.",
+      "xp": 5,
+      "builds": "discipline",
+      "by_month": {
+        "7-12": {
+          "title": "Instagram under 20 min"
+        }
+      }
+    },
+    {
+      "id": "meals",
+      "kind": "daily",
+      "title": "Three proper meals",
+      "short": "Proper meals",
+      "icon": "🍽️",
+      "detail": "Breakfast, packed lunch, cooked dinner.",
+      "xp": 5,
+      "builds": "strength",
+      "by_month": {
+        "2": {
+          "title": "Eat well around the fast",
+          "detail": "Before Ramadan: three meals. Fasting: a real suhoor, a real iftar, water in between."
+        }
+      }
+    },
+    {
+      "id": "veg",
+      "kind": "daily",
+      "title": "Veg + protein in your meals",
+      "short": "Veg + protein",
+      "icon": "🥦",
+      "detail": "Same cooking, better contents.",
+      "xp": 5,
+      "builds": "strength",
+      "months": "4-12"
+    },
+    {
+      "id": "phone_bed",
+      "kind": "daily",
+      "title": "Phone away from bed",
+      "short": "Phone out of bed",
+      "icon": "🌙",
+      "detail": "Tomorrow's things ready, no scrolling in bed.",
+      "xp": 5,
+      "builds": "discipline",
+      "by_month": {
+        "4-12": {
+          "detail": "Tomorrow's things ready, asleep early enough for Fajr."
+        }
+      }
+    },
+    {
+      "id": "gym",
+      "kind": "weekly",
+      "title": "Gym: session 1",
+      "short": "Gym",
+      "icon": "🏋️",
+      "detail": "Log your lifts. Add a rep or a little weight on something.",
+      "xp": 30,
+      "builds": "strength",
+      "days": [
+        "sat",
+        "sun"
+      ],
+      "by_day": {
+        "sun": {
+          "title": "Gym: session 2"
+        }
+      },
+      "by_month": {
+        "2": {
+          "detail": "Fasting? Go after iftar, or in the hour before it, and keep it lighter. Holding on is a win."
+        }
+      }
+    },
+    {
+      "id": "badminton",
+      "kind": "weekly",
+      "title": "Badminton",
+      "short": "Badminton",
+      "icon": "🏸",
+      "detail": "Same place, same people, every week. Being good at it is optional. Playing another night counts too.",
+      "xp": 20,
+      "builds": "life_exp",
+      "days": [
+        "tue"
+      ],
+      "by_month": {
+        "2": {
+          "detail": "Fasting? Go after iftar, or just turn up and play a couple of games. Skipping a week is fine."
+        }
+      }
+    },
+    {
+      "id": "groceries",
+      "kind": "weekly",
+      "title": "Weekly groceries",
+      "short": "Groceries",
+      "icon": "🛒",
+      "detail": "On the way back from the gym.",
+      "xp": 10,
+      "builds": "discipline",
+      "days": [
+        "sat"
+      ]
+    },
+    {
+      "id": "weigh_in",
+      "kind": "weekly",
+      "title": "Weekly weigh-in",
+      "short": "Weigh-in",
+      "icon": "⚖️",
+      "detail": "Log the number on the Me tab and this ticks itself.",
+      "xp": 10,
+      "builds": "strength",
+      "days": [
+        "sat"
+      ],
+      "months": "4-12"
+    },
+    {
+      "id": "learning",
+      "kind": "weekly",
+      "title": "Career learning, 30 min",
+      "short": "Learning",
+      "icon": "💻",
+      "detail": "C++, GPU programming, a paper or the portfolio. One of them.",
+      "xp": 20,
+      "builds": "intellect",
+      "days": [
+        "mon",
+        "thu"
+      ],
+      "by_month": {
+        "6-9,11-12": {
+          "title": "Career learning, 45 min"
+        },
+        "10": {
+          "title": "Career learning, 45 min",
+          "days": [
+            "mon",
+            "tue",
+            "thu"
+          ]
+        }
+      }
+    },
+    {
+      "id": "clean",
+      "kind": "weekly",
+      "title": "Laundry + room clean",
+      "short": "Laundry + clean",
+      "icon": "🧺",
+      "detail": "Do it today and the weekend stays free.",
+      "xp": 15,
+      "builds": "discipline",
+      "days": [
+        "fri"
+      ]
+    },
+    {
+      "id": "quran",
+      "kind": "weekly",
+      "title": "Quran, 15 min",
+      "short": "Quran",
+      "icon": "📖",
+      "detail": "Read first, then the rest of the evening is yours.",
+      "xp": 15,
+      "builds": "deen",
+      "days": [
+        "wed",
+        "fri"
+      ],
+      "by_month": {
+        "8": {
+          "days": [
+            "wed",
+            "fri",
+            "sun"
+          ]
+        },
+        "9-10": {
+          "days": [
+            "mon",
+            "wed",
+            "fri",
+            "sun"
+          ]
+        },
+        "11": {
+          "days": [
+            "mon",
+            "wed",
+            "thu",
+            "fri",
+            "sun"
+          ]
+        },
+        "12": {
+          "title": "Quran, 10 min",
+          "days": [
+            "mon",
+            "tue",
+            "wed",
+            "thu",
+            "fri",
+            "sat",
+            "sun"
+          ]
+        }
+      }
+    },
+    {
+      "id": "reset",
+      "kind": "weekly",
+      "title": "Plan the coming week",
+      "short": "Plan the week",
+      "icon": "🗓️",
+      "detail": "Finish loose ends, look at the calendar, done.",
+      "xp": 15,
+      "builds": "discipline",
+      "days": [
+        "sun"
+      ]
+    }
+  ],
+  "week": {
+    "mon": {
+      "tag": "Work from home",
+      "purpose": "Start steady. Learn something. Play something.",
+      "timeline": [
+        {
+          "time": "Wake",
+          "title": "Fajr, then breakfast",
+          "detail": "Pray, freshen up, eat something substantial. No Instagram for 30 minutes."
+        },
+        {
+          "time": "09:00",
+          "title": "Work from home",
+          "detail": "Until 17:00. Learning session if work permits."
+        },
+        {
+          "time": "Midday",
+          "title": "Zohr + Asr, then lunch",
+          "detail": "Easiest at home. Use it."
+        },
+        {
+          "time": "18:00",
+          "title": "Cook dinner + tomorrow's lunch",
+          "detail": "One main cooking window, done by 19:00. Shift it if you need to."
+        },
+        {
+          "time": "Sunset",
+          "title": "Maghrib + Isha",
+          "detail": "Follow the local Glasgow times."
+        },
+        {
+          "time": "Later",
+          "title": "Genshin or another game",
+          "detail": "Actual leisure. You are allowed."
+        },
+        {
+          "time": "Bed",
+          "title": "Set up tomorrow",
+          "detail": "Clothes and essentials out, phone away from the bed, enough sleep for Fajr."
+        }
+      ]
+    },
+    "tue": {
+      "tag": "Office",
+      "purpose": "A normal workday. Practise the midday prayer.",
+      "timeline": [
+        {
+          "time": "Wake",
+          "title": "Fajr, then breakfast",
+          "detail": "Pray, freshen up, eat something substantial. No Instagram for 30 minutes."
+        },
+        {
+          "time": "09:00",
+          "title": "Office",
+          "detail": "Until 17:00."
+        },
+        {
+          "time": "Midday",
+          "title": "Midday prayer practice",
+          "detail": "Zohr + Asr at work, then the lunch you packed."
+        },
+        {
+          "time": "18:00",
+          "title": "Cook dinner + tomorrow's lunch",
+          "detail": "One main cooking window, done by 19:00. Shift it if you need to."
+        },
+        {
+          "time": "Sunset",
+          "title": "Maghrib + Isha",
+          "detail": "Follow the local Glasgow times."
+        },
+        {
+          "time": "Later",
+          "title": "Badminton, or a quiet evening",
+          "detail": "If your session is on another night, tonight is free."
+        },
+        {
+          "time": "Bed",
+          "title": "Set up tomorrow",
+          "detail": "Clothes and essentials out, phone away from the bed, enough sleep for Fajr."
+        }
+      ]
+    },
+    "wed": {
+      "tag": "Office",
+      "purpose": "Quran night.",
+      "timeline": [
+        {
+          "time": "Wake",
+          "title": "Fajr, then breakfast",
+          "detail": "Pray, freshen up, eat something substantial. No Instagram for 30 minutes."
+        },
+        {
+          "time": "09:00",
+          "title": "Office",
+          "detail": "Until 17:00."
+        },
+        {
+          "time": "Midday",
+          "title": "Zohr + Asr, then lunch",
+          "detail": "Eat what you packed last night."
+        },
+        {
+          "time": "18:00",
+          "title": "Cook dinner + tomorrow's lunch",
+          "detail": "One main cooking window, done by 19:00. Shift it if you need to."
+        },
+        {
+          "time": "Sunset",
+          "title": "Maghrib + Isha",
+          "detail": "Follow the local Glasgow times."
+        },
+        {
+          "time": "Later",
+          "title": "Quran, then leisure",
+          "detail": "Read first. The rest of the evening is yours."
+        },
+        {
+          "time": "Bed",
+          "title": "Set up tomorrow",
+          "detail": "Clothes and essentials out, phone away from the bed, enough sleep for Fajr."
+        }
+      ]
+    },
+    "thu": {
+      "tag": "Office",
+      "purpose": "Second learning session, if time permits.",
+      "timeline": [
+        {
+          "time": "Wake",
+          "title": "Fajr, then breakfast",
+          "detail": "Pray, freshen up, eat something substantial. No Instagram for 30 minutes."
+        },
+        {
+          "time": "09:00",
+          "title": "Office",
+          "detail": "Until 17:00. Learning in genuinely free time."
+        },
+        {
+          "time": "Midday",
+          "title": "Zohr + Asr, then lunch",
+          "detail": "Eat what you packed last night."
+        },
+        {
+          "time": "18:00",
+          "title": "Cook dinner + tomorrow's lunch",
+          "detail": "One main cooking window, done by 19:00. Shift it if you need to."
+        },
+        {
+          "time": "Sunset",
+          "title": "Maghrib + Isha",
+          "detail": "Follow the local Glasgow times."
+        },
+        {
+          "time": "Later",
+          "title": "Relaxed evening",
+          "detail": "Game, read, rest."
+        },
+        {
+          "time": "Bed",
+          "title": "Set up tomorrow",
+          "detail": "Clothes and essentials out, phone away from the bed, enough sleep for Fajr."
+        }
+      ]
+    },
+    "fri": {
+      "tag": "Work from home",
+      "purpose": "Clear the chores so the weekend is free.",
+      "timeline": [
+        {
+          "time": "Wake",
+          "title": "Fajr, then breakfast",
+          "detail": "Pray, freshen up, eat something substantial. No Instagram for 30 minutes."
+        },
+        {
+          "time": "09:00",
+          "title": "Work from home",
+          "detail": "Until 17:00. Laundry can run while you work."
+        },
+        {
+          "time": "Midday",
+          "title": "Zohr + Asr, then lunch"
+        },
+        {
+          "time": "17:00",
+          "title": "Laundry + room clean",
+          "detail": "One weekly reset."
+        },
+        {
+          "time": "18:00",
+          "title": "Cook dinner"
+        },
+        {
+          "time": "Sunset",
+          "title": "Maghrib + Isha",
+          "detail": "Follow the local Glasgow times."
+        },
+        {
+          "time": "Later",
+          "title": "Quran, then relax"
+        },
+        {
+          "time": "Bed",
+          "title": "Set up tomorrow",
+          "detail": "Clothes and essentials out, phone away from the bed, enough sleep for Fajr."
+        }
+      ]
+    },
+    "sat": {
+      "tag": "Gym day 1",
+      "purpose": "Train, shop on the way back, then you are off.",
+      "timeline": [
+        {
+          "time": "Wake",
+          "title": "Fajr, then breakfast",
+          "detail": "Pray, freshen up, eat something substantial. No Instagram for 30 minutes."
+        },
+        {
+          "time": "Gym",
+          "title": "Session 1",
+          "detail": "Log your weights. Beat last week by a little."
+        },
+        {
+          "time": "After",
+          "title": "Weekly groceries",
+          "detail": "On the way back, since you are already out."
+        },
+        {
+          "time": "Midday",
+          "title": "Zohr + Asr",
+          "detail": "Meal prep if you need it."
+        },
+        {
+          "time": "Later",
+          "title": "Free afternoon + evening"
+        },
+        {
+          "time": "Sunset",
+          "title": "Maghrib + Isha",
+          "detail": "Follow the local Glasgow times."
+        },
+        {
+          "time": "Bed",
+          "title": "Set up tomorrow",
+          "detail": "Clothes and essentials out, phone away from the bed, enough sleep for Fajr."
+        }
+      ]
+    },
+    "sun": {
+      "tag": "Gym day 2",
+      "purpose": "Train, tidy the loose ends, plan the week.",
+      "timeline": [
+        {
+          "time": "Wake",
+          "title": "Fajr, then breakfast",
+          "detail": "Pray, freshen up, eat something substantial. No Instagram for 30 minutes."
+        },
+        {
+          "time": "Gym",
+          "title": "Session 2",
+          "detail": "Missed Saturday? This one still counts."
+        },
+        {
+          "time": "Midday",
+          "title": "Zohr + Asr",
+          "detail": "Finish any leftover household tasks."
+        },
+        {
+          "time": "Before evening",
+          "title": "Plan the coming week",
+          "detail": "Then cook tomorrow's lunch."
+        },
+        {
+          "time": "Sunset",
+          "title": "Maghrib + Isha",
+          "detail": "Follow the local Glasgow times."
+        },
+        {
+          "time": "Later",
+          "title": "Free evening",
+          "detail": "Reset before Monday."
+        },
+        {
+          "time": "Bed",
+          "title": "Set up tomorrow",
+          "detail": "Clothes and essentials out, phone away from the bed, enough sleep for Fajr."
+        }
+      ]
+    }
+  },
+  "every_month": [
+    {
+      "id": "save",
+      "title": "Move £1,000 to savings",
+      "description": "Essential savings only. Trading money is separate.",
+      "target": 1,
+      "counts": "manual",
+      "xp": 50,
+      "builds": "wealth"
+    },
+    {
+      "id": "money_review",
+      "title": "End-of-month money review",
+      "description": "Spending, savings, where you stand. Log your balance on the Me tab.",
+      "target": 1,
+      "counts": "manual",
+      "xp": 50,
+      "builds": "wealth"
+    }
+  ],
+  "months": [
+    {
+      "month": 1,
+      "codename": "The foundation",
+      "focus": "Personal hygiene and grooming",
+      "steps": [
+        "Find out your skin, hair and starting point.",
+        "Get a small kit that suits you, within a budget.",
+        "Run a short morning and night routine until it is automatic.",
+        "Finish with a one-page guide you can follow for years."
+      ],
+      "success": "A routine you do without thinking, and a one-page guide with your products, prices and replacement dates.",
+      "level_up": "Prayer: one session a day. Any of the three.",
+      "prayers_per_day": 1,
+      "solid_day_percent": 60,
+      "arc": {
+        "title": "The Preparation",
+        "series": "Dark Souls",
+        "chapter": "The First Bonfire",
+        "quote": "A strong foundation makes everything that follows easier.",
+        "emoji": "🛡️",
+        "color": "#4E8FBF",
+        "scene": "bonfire"
+      },
+      "project": {
+        "title": "Look after yourself properly",
+        "builds": "discipline",
+        "daily": [
+          {
+            "id": "jan_brush",
+            "title": "Brush twice, two minutes each",
+            "short": "Brush twice",
+            "icon": "🪥",
+            "detail": "Morning and last thing at night. Spit, don't rinse, so the fluoride stays on.",
+            "xp": 5
+          },
+          {
+            "id": "jan_floss",
+            "title": "Clean between your teeth",
+            "short": "Floss",
+            "icon": "🦷",
+            "detail": "Floss or small brushes, before the night brush.",
+            "xp": 5
+          },
+          {
+            "id": "jan_skin",
+            "title": "Wash face and moisturise",
+            "short": "Skincare",
+            "icon": "🧴",
+            "detail": "Gentle cleanser and moisturiser at night. Moisturiser with SPF in the morning.",
+            "xp": 5
+          }
+        ],
+        "weekly": [
+          {
+            "id": "jan_groom",
+            "title": "Grooming session, 20 min",
+            "short": "Grooming",
+            "icon": "✂️",
+            "detail": "Trim nails, tidy beard and neckline, clean ears on the outside, check nose hair.",
+            "xp": 15,
+            "days": [
+              "sun"
+            ]
+          },
+          {
+            "id": "jan_linen",
+            "title": "Fresh towels and pillowcase",
+            "short": "Fresh linen",
+            "icon": "🛏️",
+            "detail": "In with Friday's laundry. Your skin is on that pillow eight hours a night.",
+            "xp": 10,
+            "days": [
+              "fri"
+            ]
+          }
+        ],
+        "weeks": [
+          {
+            "title": "Learn: find out where you stand",
+            "steps": [
+              {
+                "id": "jan_audit",
+                "title": "Lay out every product you own",
+                "detail": "Bathroom and gym bag. Bin anything expired or never used.",
+                "icon": "🧺",
+                "xp": 10
+              },
+              {
+                "id": "jan_photo",
+                "title": "Take honest before photos",
+                "detail": "Face, beard line, hair, nails. Only for you, to compare on the 31st.",
+                "icon": "📸",
+                "xp": 10
+              },
+              {
+                "id": "jan_skin_type",
+                "title": "Work out your skin type",
+                "detail": "Wash, wait an hour with nothing on. Shiny all over is oily, tight is dry, shiny nose and forehead only is combination.",
+                "icon": "🔍",
+                "xp": 10
+              },
+              {
+                "id": "jan_hair_type",
+                "title": "Work out your hair and scalp",
+                "detail": "Oily after a day, dry, or flaky? Write down how often it really needs washing.",
+                "icon": "💇",
+                "xp": 10
+              },
+              {
+                "id": "jan_budget",
+                "title": "Set a budget for the kit",
+                "detail": "Pick a number you are fine spending this month. £40 to £60 covers the basics.",
+                "icon": "💷",
+                "xp": 10
+              },
+              {
+                "id": "jan_dentist",
+                "title": "Book a dental check-up",
+                "detail": "Not registered? Ring local practices about NHS places, and join a waiting list if you have to.",
+                "icon": "📞",
+                "xp": 20
+              },
+              {
+                "id": "jan_court",
+                "title": "Book your first badminton session",
+                "detail": "Pick one that welcomes all levels and book it now, not later. Trainers with clean soles are enough to start.",
+                "icon": "🏸",
+                "xp": 20
+              }
+            ]
+          },
+          {
+            "title": "Research: teeth and skin",
+            "steps": [
+              {
+                "id": "jan_brush_video",
+                "title": "Watch one video on how to brush",
+                "detail": "A dentist's, five minutes. Small circles, 45 degrees to the gum. Then do it that way tonight.",
+                "icon": "🎬",
+                "xp": 10
+              },
+              {
+                "id": "jan_buy_teeth",
+                "title": "Buy the teeth kit",
+                "detail": "Soft brush or electric head, fluoride toothpaste, floss or small brushes. Mouthwash is optional.",
+                "icon": "🛒",
+                "xp": 15
+              },
+              {
+                "id": "jan_buy_skin",
+                "title": "Buy cleanser, moisturiser and SPF",
+                "detail": "Three products for your skin type. Fragrance-free if you are not sure.",
+                "icon": "🛒",
+                "xp": 15
+              },
+              {
+                "id": "jan_patch",
+                "title": "Patch test the new products",
+                "detail": "A little on your inner arm, leave it a day. No reaction, then use it on your face.",
+                "icon": "🧪",
+                "xp": 10
+              },
+              {
+                "id": "jan_order",
+                "title": "Write your two routines on a card",
+                "detail": "Morning: wash, moisturise, SPF. Night: floss, brush, wash, moisturise. Stick it by the mirror.",
+                "icon": "📝",
+                "xp": 10
+              }
+            ]
+          },
+          {
+            "title": "Practise: hair, beard and body",
+            "steps": [
+              {
+                "id": "jan_haircut",
+                "title": "Get a proper haircut",
+                "detail": "Show a photo, and ask the barber what suits your hair and how to keep it.",
+                "icon": "💈",
+                "xp": 20
+              },
+              {
+                "id": "jan_beard",
+                "title": "Learn your beard neckline",
+                "detail": "Two fingers above the Adam's apple, curved to behind the ears. Set it once, then only maintain.",
+                "icon": "🧔",
+                "xp": 10
+              },
+              {
+                "id": "jan_shampoo",
+                "title": "Choose a shampoo for your scalp",
+                "detail": "Match what you found in week 1. Conditioner on the ends only.",
+                "icon": "🚿",
+                "xp": 10
+              },
+              {
+                "id": "jan_deo",
+                "title": "Sort deodorant and one scent",
+                "detail": "Antiperspirant for the gym, one fragrance you actually like. Two sprays is enough.",
+                "icon": "🌬️",
+                "xp": 10
+              },
+              {
+                "id": "jan_nails",
+                "title": "Get a nail kit and use it",
+                "detail": "Clippers and a file. Straight across for toes.",
+                "icon": "💅",
+                "xp": 10
+              },
+              {
+                "id": "jan_gym_bag",
+                "title": "Pack a gym wash bag",
+                "detail": "Travel deodorant, wipes, small towel, spare socks. It lives in the bag.",
+                "icon": "🎒",
+                "xp": 10
+              }
+            ]
+          },
+          {
+            "title": "Create: make it stick",
+            "steps": [
+              {
+                "id": "jan_place",
+                "title": "Give every product a fixed place",
+                "detail": "Morning things on one side, night things on the other. Easy to see is easy to do.",
+                "icon": "🗄️",
+                "xp": 10
+              },
+              {
+                "id": "jan_restock",
+                "title": "List when each thing runs out",
+                "detail": "Brush head every 3 months, the rest by size. Put reminders in your calendar.",
+                "icon": "🗓️",
+                "xp": 10
+              },
+              {
+                "id": "jan_cut",
+                "title": "Drop whatever you never used",
+                "detail": "If you skipped it for two weeks, you don't need it. Keep the routine short.",
+                "icon": "✂️",
+                "xp": 10
+              },
+              {
+                "id": "jan_guide",
+                "title": "Write your one-page guide",
+                "detail": "Daily routine, products, prices, when to replace. This is what you keep from January.",
+                "icon": "📖",
+                "xp": 20
+              },
+              {
+                "id": "jan_after",
+                "title": "Take the after photos",
+                "detail": "Same spots, same light. Put them next to the first ones.",
+                "icon": "📸",
+                "xp": 10
+              }
+            ]
+          }
+        ]
+      },
+      "missions": [
+        {
+          "id": "solid",
+          "title": "20 solid days",
+          "description": "Most of the day's list completed, including at least one prayer session. Consistency matters more than perfection.",
+          "target": 20,
+          "counts": "solid_days",
+          "xp": 200,
+          "builds": "discipline"
+        },
+        {
+          "id": "insta",
+          "title": "Instagram under 30 min, 20 days",
+          "description": "Use Instagram intentionally. Catch yourself when you open it out of boredom.",
+          "target": 20,
+          "counts": "item",
+          "item": "insta_limit",
+          "xp": 200,
+          "builds": "discipline"
+        },
+        {
+          "id": "bed",
+          "title": "Phone out of bed, 20 nights",
+          "description": "Charge your phone away from your bed and avoid late-night scrolling.",
+          "target": 20,
+          "counts": "item",
+          "item": "phone_bed",
+          "xp": 200,
+          "builds": "discipline"
+        },
+        {
+          "id": "gym",
+          "title": "8 gym sessions",
+          "description": "Saturday and Sunday, four weekends. Log your workouts.",
+          "target": 8,
+          "counts": "item",
+          "item": "gym",
+          "xp": 200,
+          "builds": "strength"
+        },
+        {
+          "id": "project",
+          "title": "Finish 18 of the 23 steps",
+          "description": "The scoreboard for the month's project. The tasks themselves are above.",
+          "target": 18,
+          "counts": "steps",
+          "xp": 250,
+          "builds": "discipline"
+        },
+        {
+          "id": "badminton",
+          "title": "Play badminton 3 times",
+          "description": "Turning up is the whole mission. The people part comes from being there again next week.",
+          "target": 3,
+          "counts": "item",
+          "item": "badminton",
+          "xp": 200,
+          "builds": "life_exp"
+        }
+      ],
+      "side_quest": {
+        "title": "An afternoon at Kelvingrove, looking sharp",
+        "description": "Fresh haircut, clean clothes, one scent. Free museum, warm building, phone in your pocket.",
+        "story": "The first month was about how you carry yourself. Go and be seen.",
+        "hike": false,
+        "builds": "life_exp"
+      }
+    },
+    {
+      "month": 2,
+      "codename": "The inner game",
+      "focus": "Psychology, emotional intelligence and mindset",
+      "steps": [
+        "Learn how emotions, habits and cravings actually work.",
+        "Find your own patterns, without judging them.",
+        "Use Ramadan as the training ground for patience and self-control.",
+        "Come out with a page that explains you to you."
+      ],
+      "success": "Better judgement under pressure, and a personal manual: your triggers, what helps, and how you want to respond.",
+      "level_up": "Prayer: 1 → 2 sessions a day. Ramadan carries you the rest of the way.",
+      "prayers_per_day": 2,
+      "solid_day_percent": 60,
+      "arc": {
+        "title": "Butterfly Estate",
+        "series": "Demon Slayer",
+        "chapter": "Total Concentration Breathing",
+        "quote": "Shinobu pushes you past failure. Every rep counts.",
+        "emoji": "🦋",
+        "color": "#9C27B0",
+        "scene": "butterflies"
+      },
+      "project": {
+        "title": "Understand your own mind",
+        "builds": "discipline",
+        "daily": [
+          {
+            "id": "feb_feel",
+            "title": "Name one feeling, and why",
+            "short": "Name a feeling",
+            "icon": "💭",
+            "detail": "One line before bed. \"Restless, because I stayed in all day.\" Naming it takes some of its power.",
+            "xp": 5
+          }
+        ],
+        "weekly": [
+          {
+            "id": "feb_review",
+            "title": "Look back at the week, 20 min",
+            "short": "Week in review",
+            "icon": "🪞",
+            "detail": "What set you off, what you handled well, what you would do again. In your notebook.",
+            "xp": 15,
+            "days": [
+              "sat"
+            ]
+          }
+        ],
+        "weeks": [
+          {
+            "title": "Learn: how a mind works",
+            "steps": [
+              {
+                "id": "feb_book",
+                "title": "Pick one book and start it",
+                "detail": "Atomic Habits, The Chimp Paradox or Emotional Intelligence. One, not three.",
+                "icon": "📚",
+                "xp": 10
+              },
+              {
+                "id": "feb_habit_loop",
+                "title": "Learn the habit loop",
+                "detail": "Cue, craving, response, reward. Draw it for one habit you like and one you don't.",
+                "icon": "🔁",
+                "xp": 10
+              },
+              {
+                "id": "feb_emotions",
+                "title": "Learn more words for feelings",
+                "detail": "Look up an emotion wheel and save it. \"Bad\" is not a feeling. Lonely, embarrassed and tired are.",
+                "icon": "🎡",
+                "xp": 10
+              },
+              {
+                "id": "feb_delay",
+                "title": "Read about delayed gratification",
+                "detail": "What it is, and why removing temptation works better than resisting it.",
+                "icon": "⏳",
+                "xp": 10
+              },
+              {
+                "id": "feb_ramadan",
+                "title": "Set your intention for Ramadan",
+                "detail": "It starts around the 8th, check your community's calendar. Write one thing to give up and one to build.",
+                "icon": "🌙",
+                "xp": 15
+              }
+            ]
+          },
+          {
+            "title": "Research: your own patterns",
+            "steps": [
+              {
+                "id": "feb_slips",
+                "title": "Read through what you logged in January",
+                "detail": "Which triggers come up most: bored, lonely, stressed, late at night? Count them.",
+                "icon": "🔍",
+                "xp": 10
+              },
+              {
+                "id": "feb_map",
+                "title": "Map one compulsive habit",
+                "detail": "When, where, what came just before, what you were really after. Facts only.",
+                "icon": "🗺️",
+                "xp": 15
+              },
+              {
+                "id": "feb_stress",
+                "title": "List your five biggest stressors",
+                "detail": "Next to each: can change, can prepare for, or have to accept.",
+                "icon": "📋",
+                "xp": 10
+              },
+              {
+                "id": "feb_rejection",
+                "title": "Write about one rejection that stayed",
+                "detail": "What happened, what you told yourself it meant, and what is just as likely to be true.",
+                "icon": "✍️",
+                "xp": 15
+              },
+              {
+                "id": "feb_lonely",
+                "title": "Notice when loneliness hits",
+                "detail": "Three days, just the time and place. Often it is hunger, tiredness or an empty evening.",
+                "icon": "🌆",
+                "xp": 10
+              }
+            ]
+          },
+          {
+            "title": "Practise: while fasting",
+            "steps": [
+              {
+                "id": "feb_pause",
+                "title": "Pause ten seconds before reacting, five times",
+                "detail": "Messages, work, family. Breathe out slowly, then answer.",
+                "icon": "🫁",
+                "xp": 10
+              },
+              {
+                "id": "feb_swap",
+                "title": "Give one bad habit a replacement",
+                "detail": "Same cue, different response. Bored in bed means a book within reach, phone across the room.",
+                "icon": "🔄",
+                "xp": 15
+              },
+              {
+                "id": "feb_breathe",
+                "title": "Learn one way to calm down fast",
+                "detail": "In for 4, out for 6, two minutes. Try it before you need it.",
+                "icon": "🌬️",
+                "xp": 10
+              },
+              {
+                "id": "feb_uncomfortable",
+                "title": "Do one thing you have been avoiding",
+                "detail": "The call, the email, the conversation. Notice it was smaller than the dread.",
+                "icon": "🧗",
+                "xp": 20
+              },
+              {
+                "id": "feb_talk",
+                "title": "Tell someone how you are really doing",
+                "detail": "A friend or your dad. One honest sentence is enough.",
+                "icon": "💬",
+                "xp": 15
+              }
+            ]
+          },
+          {
+            "title": "Create: your own manual",
+            "steps": [
+              {
+                "id": "feb_triggers_page",
+                "title": "Write your triggers page",
+                "detail": "Your top three, how each one starts, and the first move that helps.",
+                "icon": "📝",
+                "xp": 15
+              },
+              {
+                "id": "feb_values",
+                "title": "Choose five things you stand for",
+                "detail": "Not what sounds good. What you would be ashamed to go against.",
+                "icon": "🧭",
+                "xp": 10
+              },
+              {
+                "id": "feb_talk_back",
+                "title": "Write three lines to tell yourself",
+                "detail": "For after a slip, after a rejection, and before something hard.",
+                "icon": "🗣️",
+                "xp": 10
+              },
+              {
+                "id": "feb_help",
+                "title": "Know who you would call",
+                "detail": "Two people, plus your GP and Samaritans on 116 123. Having the list is not weakness.",
+                "icon": "☎️",
+                "xp": 10
+              },
+              {
+                "id": "feb_manual",
+                "title": "Finish your personal manual",
+                "detail": "One page: triggers, what helps, values, your lines. This is what you keep from February.",
+                "icon": "📖",
+                "xp": 30
+              }
+            ]
+          }
+        ]
+      },
+      "missions": [
+        {
+          "id": "project",
+          "title": "Finish 16 of the 20 steps",
+          "description": "Not all of them. Enough that the month was real.",
+          "target": 16,
+          "counts": "steps",
+          "xp": 250,
+          "builds": "discipline"
+        },
+        {
+          "id": "pray1",
+          "title": "Pray one session, 26 days",
+          "description": "The habit January started. Never a day with none.",
+          "target": 26,
+          "counts": "prayers",
+          "sessions": 1,
+          "xp": 200,
+          "builds": "deen"
+        },
+        {
+          "id": "pray2",
+          "title": "Pray two sessions, 18 days",
+          "description": "Fasting makes this the easiest month of the year for it.",
+          "target": 18,
+          "counts": "prayers",
+          "sessions": 2,
+          "xp": 200,
+          "builds": "deen"
+        },
+        {
+          "id": "quran",
+          "title": "7 Quran sessions",
+          "description": "Wednesday and Friday, 15 minutes. More if Ramadan pulls you in.",
+          "target": 7,
+          "counts": "item",
+          "item": "quran",
+          "xp": 200,
+          "builds": "deen"
+        }
+      ],
+      "side_quest": {
+        "title": "Go to one Ramadan gathering",
+        "description": "An iftar, a majlis or prayers with the community. Turn up, even briefly.",
+        "story": "Easier to rebuild something when you are not the only one in the room.",
+        "hike": false,
+        "builds": "deen"
+      }
+    },
+    {
+      "month": 3,
+      "codename": "Presence",
+      "focus": "Clothing, style and presentation",
+      "steps": [
+        "Have your Eid outfit ready in the first week.",
+        "Learn fit, colour and what each occasion asks for.",
+        "Sort, repair and look after what you already own.",
+        "Fill the gaps slowly, with a list."
+      ],
+      "success": "A wardrobe that works for ordinary days, work, religious occasions and family events, and a list that stops bad buys.",
+      "level_up": "Prayer: 2 → 3 sessions a day. That is all five prayers.",
+      "prayers_per_day": 3,
+      "solid_day_percent": 60,
+      "arc": {
+        "title": "Survey Corps Training",
+        "series": "Attack on Titan",
+        "chapter": "104th Cadet Corps",
+        "quote": "Only the top 10 survive. Train like your life depends on it.",
+        "emoji": "⚔️",
+        "color": "#A8703F",
+        "scene": "great_wall"
+      },
+      "project": {
+        "title": "Dress like you mean it",
+        "builds": "life_exp",
+        "daily": [
+          {
+            "id": "mar_ready",
+            "title": "Lay out tomorrow's clothes",
+            "short": "Clothes out",
+            "icon": "👔",
+            "detail": "The whole outfit, down to socks. Two minutes at night, ten saved in the morning.",
+            "xp": 5
+          }
+        ],
+        "weekly": [
+          {
+            "id": "mar_press",
+            "title": "Iron and mend, 30 min",
+            "short": "Iron + mend",
+            "icon": "🧵",
+            "detail": "This week's shirts, a loose button, a quick shoe wipe.",
+            "xp": 15,
+            "days": [
+              "sun"
+            ]
+          }
+        ],
+        "weeks": [
+          {
+            "title": "Learn: fit first, Eid first",
+            "steps": [
+              {
+                "id": "mar_eid",
+                "title": "Get your Eid outfit ready",
+                "detail": "Eid is around the 8th to the 10th. Try it on now: saya kurta or shalwar kameez, topi, shoes. Clean, press or replace.",
+                "icon": "🕌",
+                "xp": 20
+              },
+              {
+                "id": "mar_fit",
+                "title": "Learn how clothes should fit",
+                "detail": "Shoulder seam on the shoulder bone, sleeve at the wrist, trousers barely breaking on the shoe.",
+                "icon": "📐",
+                "xp": 10
+              },
+              {
+                "id": "mar_colour",
+                "title": "Learn which colours suit you",
+                "detail": "Hold a warm and a cool shirt to your face in daylight. Keep navy, grey, white and olive as the base.",
+                "icon": "🎨",
+                "xp": 10
+              },
+              {
+                "id": "mar_codes",
+                "title": "Learn the dress codes",
+                "detail": "Casual, smart casual, business, formal, traditional. One line each on what it means for you.",
+                "icon": "🎩",
+                "xp": 10
+              },
+              {
+                "id": "mar_measure",
+                "title": "Take your measurements",
+                "detail": "Chest, waist, inside leg, collar, sleeve. Save them on your phone. You are gaining weight, so date it.",
+                "icon": "📏",
+                "xp": 10
+              }
+            ]
+          },
+          {
+            "title": "Research: what you have, what you need",
+            "steps": [
+              {
+                "id": "mar_empty",
+                "title": "Empty the whole wardrobe onto the bed",
+                "detail": "Keep, repair, donate. If it hasn't been worn in a year, it goes.",
+                "icon": "🧺",
+                "xp": 20
+              },
+              {
+                "id": "mar_donate",
+                "title": "Take the donate pile to a charity shop",
+                "detail": "This week, or it lives by your door until summer.",
+                "icon": "🛍️",
+                "xp": 10
+              },
+              {
+                "id": "mar_occasions",
+                "title": "List outfits by occasion",
+                "detail": "Work, weekend, gym, religious, wedding, interview. Mark the ones you can't cover.",
+                "icon": "📋",
+                "xp": 10
+              },
+              {
+                "id": "mar_gaps",
+                "title": "Write a list of at most six gaps",
+                "detail": "In order of how often you would wear it. This is the only list you buy from.",
+                "icon": "📝",
+                "xp": 10
+              },
+              {
+                "id": "mar_shops",
+                "title": "Compare three places for each big gap",
+                "detail": "High street, charity shop, Vinted. Check the fabric label and the returns policy.",
+                "icon": "🔎",
+                "xp": 10
+              }
+            ]
+          },
+          {
+            "title": "Practise: wear it, care for it",
+            "steps": [
+              {
+                "id": "mar_buy_one",
+                "title": "Buy the first thing on the list",
+                "detail": "Try it on, sit down in it, lift your arms. If it needs an excuse, leave it.",
+                "icon": "🛒",
+                "xp": 20
+              },
+              {
+                "id": "mar_iron",
+                "title": "Learn to iron a shirt properly",
+                "detail": "Collar, cuffs, sleeves, body. Watch one video, then do three.",
+                "icon": "👕",
+                "xp": 10
+              },
+              {
+                "id": "mar_shoes",
+                "title": "Clean and protect every pair",
+                "detail": "Brush, wipe, polish or suede spray. New laces cost a pound.",
+                "icon": "👞",
+                "xp": 10
+              },
+              {
+                "id": "mar_sew",
+                "title": "Sew on a button",
+                "detail": "Five minutes and a needle. You will use this for the rest of your life.",
+                "icon": "🪡",
+                "xp": 10
+              },
+              {
+                "id": "mar_labels",
+                "title": "Learn the laundry symbols",
+                "detail": "Then check the five things you care about most.",
+                "icon": "🏷️",
+                "xp": 10
+              },
+              {
+                "id": "mar_tailor",
+                "title": "Take one thing to be altered",
+                "detail": "Trousers taken up or a shirt taken in. A cheap thing that fits beats an expensive one that doesn't.",
+                "icon": "✂️",
+                "xp": 15
+              }
+            ]
+          },
+          {
+            "title": "Create: a wardrobe that works",
+            "steps": [
+              {
+                "id": "mar_combos",
+                "title": "Photograph five outfits that work",
+                "detail": "Whole outfits, shoes included. Look here on the mornings you can't think.",
+                "icon": "📸",
+                "xp": 15
+              },
+              {
+                "id": "mar_store",
+                "title": "Sort out how you store it",
+                "detail": "Knits folded, shirts hung, seasonal things boxed.",
+                "icon": "🗄️",
+                "xp": 10
+              },
+              {
+                "id": "mar_formal",
+                "title": "Decide your formal outfit",
+                "detail": "For weddings and big family events. What it is, what is missing, what it costs.",
+                "icon": "🤵",
+                "xp": 10
+              },
+              {
+                "id": "mar_guide",
+                "title": "Write your wardrobe guide",
+                "detail": "Measurements, colours, outfits by occasion, gap list, care rules. What you keep from March.",
+                "icon": "📖",
+                "xp": 30
+              }
+            ]
+          }
+        ]
+      },
+      "missions": [
+        {
+          "id": "project",
+          "title": "Finish 16 of the 20 steps",
+          "description": "Not all of them. Enough that the month was real.",
+          "target": 16,
+          "counts": "steps",
+          "xp": 250,
+          "builds": "life_exp"
+        },
+        {
+          "id": "pray2",
+          "title": "Pray two sessions, 24 days",
+          "description": "What Ramadan gave you, kept.",
+          "target": 24,
+          "counts": "prayers",
+          "sessions": 2,
+          "xp": 200,
+          "builds": "deen"
+        },
+        {
+          "id": "pray3",
+          "title": "Pray all three sessions, 14 days",
+          "description": "The full day, and it carries on after Eid.",
+          "target": 14,
+          "counts": "prayers",
+          "sessions": 3,
+          "xp": 200,
+          "builds": "deen"
+        },
+        {
+          "id": "ready",
+          "title": "Clothes out the night before, 20 nights",
+          "description": "The small habit that makes the rest visible.",
+          "target": 20,
+          "counts": "item",
+          "item": "mar_ready",
+          "xp": 200,
+          "builds": "life_exp"
+        }
+      ],
+      "side_quest": {
+        "title": "Hike 1 of 4: Conic Hill",
+        "description": "Short and steep above Balmaha, with Loch Lomond below. Any proper hike counts. Check the weather first.",
+        "story": "First hill of the year. Three to go.",
+        "hike": true,
+        "builds": "life_exp"
+      }
+    },
+    {
+      "month": 4,
+      "codename": "Fuel",
+      "focus": "Nutrition and understanding food",
+      "steps": [
+        "Learn what your body needs, in real numbers.",
+        "Learn to read a label in ten seconds.",
+        "Build meals you like that hit the numbers cheaply.",
+        "Put weight on at a steady, healthy pace."
+      ],
+      "success": "You can plan a healthy, affordable week of food without anyone telling you what to eat.",
+      "level_up": "Food: veg and protein daily, plus a Saturday weigh-in.",
+      "prayers_per_day": 3,
+      "solid_day_percent": 70,
+      "arc": {
+        "title": "Butterfly Estate II",
+        "series": "Demon Slayer",
+        "chapter": "Final Selection Arc",
+        "quote": "The mountain does not care how tired you are. Move.",
+        "emoji": "🌸",
+        "color": "#E91E63",
+        "scene": "sakura"
+      },
+      "project": {
+        "title": "Learn to feed yourself",
+        "builds": "strength",
+        "daily": [
+          {
+            "id": "apr_protein",
+            "title": "Protein in every meal",
+            "short": "Protein each meal",
+            "icon": "🥚",
+            "detail": "Eggs, chicken, fish, lentils, yoghurt, milk. A palm-sized portion each time.",
+            "xp": 5
+          },
+          {
+            "id": "apr_water",
+            "title": "Two litres of water",
+            "short": "Water",
+            "icon": "💧",
+            "detail": "Fill one bottle in the morning and one at lunch.",
+            "xp": 5
+          }
+        ],
+        "weekly": [
+          {
+            "id": "apr_prep",
+            "title": "Prep food for the week, 60 min",
+            "short": "Meal prep",
+            "icon": "🍱",
+            "detail": "One protein, one carb, one veg, in boxes. Lunches for three days.",
+            "xp": 15,
+            "days": [
+              "sun"
+            ]
+          }
+        ],
+        "weeks": [
+          {
+            "title": "Learn: the basics",
+            "steps": [
+              {
+                "id": "apr_macros",
+                "title": "Learn what protein, carbs and fat do",
+                "detail": "One page of notes. Add fibre and why it matters.",
+                "icon": "📚",
+                "xp": 10
+              },
+              {
+                "id": "apr_calories",
+                "title": "Work out your daily calories",
+                "detail": "Use an online TDEE calculator, then add about 300 to gain slowly.",
+                "icon": "🔢",
+                "xp": 15
+              },
+              {
+                "id": "apr_target",
+                "title": "Work out your protein target",
+                "detail": "About 1.6 g for each kilo you weigh. Write the number down.",
+                "icon": "🎯",
+                "xp": 10
+              },
+              {
+                "id": "apr_vitamins",
+                "title": "Learn the ones people here run short of",
+                "detail": "Vitamin D in Scottish winters, iron, B12, calcium. What foods they come from.",
+                "icon": "☀️",
+                "xp": 10
+              },
+              {
+                "id": "apr_plate",
+                "title": "Learn the plate method",
+                "detail": "Half veg, a quarter protein, a quarter carbs. No scales needed.",
+                "icon": "🍽️",
+                "xp": 10
+              }
+            ]
+          },
+          {
+            "title": "Research: labels, prices, supplements",
+            "steps": [
+              {
+                "id": "apr_track",
+                "title": "Track everything you eat for three days",
+                "detail": "A free app, honestly, changing nothing. This is just your baseline.",
+                "icon": "📱",
+                "xp": 15
+              },
+              {
+                "id": "apr_labels",
+                "title": "Read ten labels in the shop",
+                "detail": "Per 100 g, not per portion. Protein, sugar, salt, and the first three ingredients.",
+                "icon": "🏷️",
+                "xp": 10
+              },
+              {
+                "id": "apr_cheap",
+                "title": "Find your five cheapest proteins",
+                "detail": "Price per 100 g of protein. Lentils, eggs, chicken thighs, tinned fish, milk.",
+                "icon": "💷",
+                "xp": 15
+              },
+              {
+                "id": "apr_supps",
+                "title": "Look up which supplements are worth it",
+                "detail": "Vitamin D and creatine have good evidence. Most of the rest is marketing. Check they are halal.",
+                "icon": "💊",
+                "xp": 10
+              },
+              {
+                "id": "apr_checkup",
+                "title": "Ask about a blood test if you feel run down",
+                "detail": "Always tired or often ill? Speak to your GP or pharmacist before buying pills.",
+                "icon": "🩺",
+                "xp": 10
+              }
+            ]
+          },
+          {
+            "title": "Practise: eat to the numbers",
+            "steps": [
+              {
+                "id": "apr_breakfast",
+                "title": "Find one breakfast with 30 g of protein",
+                "detail": "Eggs and yoghurt, or overnight oats with milk and whey. Make it three times.",
+                "icon": "🍳",
+                "xp": 10
+              },
+              {
+                "id": "apr_shake",
+                "title": "Make a cheap gaining shake",
+                "detail": "Milk, oats, banana, peanut butter. About 600 calories for around a pound.",
+                "icon": "🥤",
+                "xp": 10
+              },
+              {
+                "id": "apr_list",
+                "title": "Do one full shop from a written list",
+                "detail": "A week of meals first, then the list, then the shop. Eat before you go.",
+                "icon": "🛒",
+                "xp": 15
+              },
+              {
+                "id": "apr_veg",
+                "title": "Cook two vegetables you never buy",
+                "detail": "Roasted with oil and salt, almost anything is good.",
+                "icon": "🥦",
+                "xp": 10
+              },
+              {
+                "id": "apr_desi",
+                "title": "Make one Pakistani favourite hit your protein",
+                "detail": "Daal with extra lentils, keema, chicken karahi with less oil.",
+                "icon": "🍛",
+                "xp": 15
+              }
+            ]
+          },
+          {
+            "title": "Create: your food guide",
+            "steps": [
+              {
+                "id": "apr_meals",
+                "title": "Write down ten meals you will really eat",
+                "detail": "With rough protein and cost. Mix quick ones with proper ones.",
+                "icon": "📋",
+                "xp": 15
+              },
+              {
+                "id": "apr_week",
+                "title": "Plan a normal week and a lazy week",
+                "detail": "The lazy one is for when work is heavy. Frozen veg is allowed.",
+                "icon": "🗓️",
+                "xp": 10
+              },
+              {
+                "id": "apr_staples",
+                "title": "Write your always-in-the-house list",
+                "detail": "Rice, oats, eggs, lentils, tins, frozen veg, spices.",
+                "icon": "🏠",
+                "xp": 10
+              },
+              {
+                "id": "apr_check",
+                "title": "Track three days again",
+                "detail": "Compare with week 2. Where did it move?",
+                "icon": "📈",
+                "xp": 10
+              },
+              {
+                "id": "apr_guide",
+                "title": "Finish your nutrition guide",
+                "detail": "Your calories, protein, ten meals, staples and shopping list. What you keep from April.",
+                "icon": "📖",
+                "xp": 30
+              }
+            ]
+          }
+        ]
+      },
+      "missions": [
+        {
+          "id": "project",
+          "title": "Finish 16 of the 20 steps",
+          "description": "Not all of them. Enough that the month was real.",
+          "target": 16,
+          "counts": "steps",
+          "xp": 250,
+          "builds": "strength"
+        },
+        {
+          "id": "veg",
+          "title": "Veg + protein, 20 days",
+          "description": "Same cooking, better contents.",
+          "target": 20,
+          "counts": "item",
+          "item": "veg",
+          "xp": 200,
+          "builds": "strength"
+        },
+        {
+          "id": "weigh",
+          "title": "4 weekly weigh-ins",
+          "description": "Direction matters more than any single number.",
+          "target": 4,
+          "counts": "item",
+          "item": "weigh_in",
+          "xp": 200,
+          "builds": "strength"
+        },
+        {
+          "id": "pray3",
+          "title": "Pray all three sessions, 18 days",
+          "description": "More days than not.",
+          "target": 18,
+          "counts": "prayers",
+          "sessions": 3,
+          "xp": 200,
+          "builds": "deen"
+        }
+      ],
+      "side_quest": {
+        "title": "The Burrell and Pollok Park",
+        "description": "Walk the park, then the collection. Free, and a proper afternoon out.",
+        "story": "Spring. Go and look at it.",
+        "hike": false,
+        "builds": "life_exp"
+      }
+    },
+    {
+      "month": 5,
+      "codename": "Home",
+      "focus": "Cooking and household management",
+      "steps": [
+        "Learn techniques, not just recipes.",
+        "Store, freeze and use food so nothing is wasted.",
+        "Clean the kitchen and home on a simple system.",
+        "Learn the small repairs you would normally ignore."
+      ],
+      "success": "You could run a household on your own: food, cleaning, repairs and money for all of it.",
+      "level_up": "Nothing new on the daily list. The kitchen is this month's work.",
+      "prayers_per_day": 3,
+      "solid_day_percent": 70,
+      "arc": {
+        "title": "Lands Between",
+        "series": "Elden Ring",
+        "chapter": "Tarnished Rises",
+        "quote": "You are Tarnished: no grace, no guidance. Forge your own path.",
+        "emoji": "🌟",
+        "color": "#FF9800",
+        "scene": "golden_tree"
+      },
+      "project": {
+        "title": "Run a home properly",
+        "builds": "discipline",
+        "daily": [
+          {
+            "id": "may_reset",
+            "title": "Ten-minute kitchen reset",
+            "short": "Kitchen reset",
+            "icon": "🧽",
+            "detail": "Dishes, surfaces, hob, bin. Before you sit down for the evening.",
+            "xp": 5
+          }
+        ],
+        "weekly": [
+          {
+            "id": "may_dish",
+            "title": "Cook one thing you have never made",
+            "short": "New dish",
+            "icon": "👨‍🍳",
+            "detail": "Not a new recipe for the same dish. A new technique or a new cuisine.",
+            "xp": 15,
+            "days": [
+              "sat"
+            ]
+          }
+        ],
+        "weeks": [
+          {
+            "title": "Learn: technique",
+            "steps": [
+              {
+                "id": "may_knife",
+                "title": "Learn to hold and use a knife",
+                "detail": "Pinch grip, claw hand. Practise on two onions.",
+                "icon": "🔪",
+                "xp": 10
+              },
+              {
+                "id": "may_onion",
+                "title": "Brown onions properly",
+                "detail": "Medium heat, twenty minutes, don't rush. Half of desi cooking is this.",
+                "icon": "🧅",
+                "xp": 10
+              },
+              {
+                "id": "may_heat",
+                "title": "Learn when to fry, roast, simmer and steam",
+                "detail": "One line each, and what each does to the food.",
+                "icon": "🔥",
+                "xp": 10
+              },
+              {
+                "id": "may_season",
+                "title": "Learn to fix a dish",
+                "detail": "Flat needs salt, heavy needs lemon, sharp needs a little sugar. Taste as you go.",
+                "icon": "🧂",
+                "xp": 10
+              },
+              {
+                "id": "may_safety",
+                "title": "Learn the food safety basics",
+                "detail": "Raw meat at the bottom, chicken cooked through, rice in the fridge within the hour.",
+                "icon": "🌡️",
+                "xp": 10
+              }
+            ]
+          },
+          {
+            "title": "Research: stock, storage, spend",
+            "steps": [
+              {
+                "id": "may_spend",
+                "title": "Add up last month's food spending",
+                "detail": "Groceries, takeaways, snacks. Three numbers from your bank app.",
+                "icon": "💷",
+                "xp": 10
+              },
+              {
+                "id": "may_waste",
+                "title": "Write down what you throw away this week",
+                "detail": "And why: too much, forgotten, went off.",
+                "icon": "🗑️",
+                "xp": 10
+              },
+              {
+                "id": "may_freezer",
+                "title": "Learn what freezes well",
+                "detail": "Cooked daal, keema, rice, bread, chopped onions. Label it with the date.",
+                "icon": "🧊",
+                "xp": 10
+              },
+              {
+                "id": "may_clean_kit",
+                "title": "Learn which cleaner does what",
+                "detail": "Washing-up liquid, bleach, limescale remover, degreaser. Never mix bleach with anything.",
+                "icon": "🧴",
+                "xp": 10
+              },
+              {
+                "id": "may_tools",
+                "title": "List the kitchen tools you are missing",
+                "detail": "A sharp knife, a big pan and boxes with lids beat any gadget.",
+                "icon": "🍳",
+                "xp": 10
+              }
+            ]
+          },
+          {
+            "title": "Practise: do it all",
+            "steps": [
+              {
+                "id": "may_ammi",
+                "title": "Get one recipe from family",
+                "detail": "On a call, cooking along. Write it down the way they say it.",
+                "icon": "📞",
+                "xp": 20
+              },
+              {
+                "id": "may_batch",
+                "title": "Batch cook two things and freeze half",
+                "detail": "Four portions you will thank yourself for.",
+                "icon": "🍲",
+                "xp": 15
+              },
+              {
+                "id": "may_deep",
+                "title": "Deep clean the kitchen",
+                "detail": "Oven, fridge shelves, behind things. Music on.",
+                "icon": "✨",
+                "xp": 20
+              },
+              {
+                "id": "may_bathroom",
+                "title": "Deep clean the bathroom",
+                "detail": "Limescale, grout, drain, mirror.",
+                "icon": "🚿",
+                "xp": 15
+              },
+              {
+                "id": "may_repair",
+                "title": "Fix one thing that is broken",
+                "detail": "A dripping tap, a loose handle, a blown bulb. Find the video, do it.",
+                "icon": "🔧",
+                "xp": 20
+              },
+              {
+                "id": "may_stopcock",
+                "title": "Find your stopcock, fuse box and meters",
+                "detail": "In an emergency you want to know, not search.",
+                "icon": "🚰",
+                "xp": 10
+              }
+            ]
+          },
+          {
+            "title": "Create: your house system",
+            "steps": [
+              {
+                "id": "may_host",
+                "title": "Cook a full meal for someone",
+                "detail": "A main, a side and rice. The real test.",
+                "icon": "🍛",
+                "xp": 30
+              },
+              {
+                "id": "may_rota",
+                "title": "Write a cleaning rota that takes 20 minutes a day",
+                "detail": "Daily, weekly, monthly. Short enough to actually follow.",
+                "icon": "🗓️",
+                "xp": 15
+              },
+              {
+                "id": "may_budget",
+                "title": "Set a monthly food budget",
+                "detail": "From your real numbers. Aim to cut waste, not quality.",
+                "icon": "🧮",
+                "xp": 10
+              },
+              {
+                "id": "may_manual",
+                "title": "Finish your household manual",
+                "detail": "Recipes, rota, products, budget, who to call when something breaks. What you keep from May.",
+                "icon": "📖",
+                "xp": 30
+              }
+            ]
+          }
+        ]
+      },
+      "missions": [
+        {
+          "id": "project",
+          "title": "Finish 16 of the 20 steps",
+          "description": "Not all of them. Enough that the month was real.",
+          "target": 16,
+          "counts": "steps",
+          "xp": 250,
+          "builds": "discipline"
+        },
+        {
+          "id": "reset",
+          "title": "Kitchen reset, 22 nights",
+          "description": "Waking up to a clean kitchen changes the morning.",
+          "target": 22,
+          "counts": "item",
+          "item": "may_reset",
+          "xp": 200,
+          "builds": "discipline"
+        },
+        {
+          "id": "dish",
+          "title": "4 new dishes",
+          "description": "One a week.",
+          "target": 4,
+          "counts": "item",
+          "item": "may_dish",
+          "xp": 200,
+          "builds": "discipline"
+        },
+        {
+          "id": "meals",
+          "title": "Three proper meals, 22 days",
+          "description": "You are the one cooking them now.",
+          "target": 22,
+          "counts": "item",
+          "item": "meals",
+          "xp": 200,
+          "builds": "strength"
+        }
+      ],
+      "side_quest": {
+        "title": "Hike 2 of 4: The Whangie",
+        "description": "Easy walk north of Glasgow to a strange split in the rock. Any proper hike counts.",
+        "story": "Halfway through the hikes before the year is.",
+        "hike": true,
+        "builds": "life_exp"
+      }
+    },
+    {
+      "month": 6,
+      "codename": "Money",
+      "focus": "Personal finance and financial literacy",
+      "steps": [
+        "Understand your payslip, tax and pension.",
+        "Know exactly where your money goes.",
+        "Learn investing and halal finance before putting money in.",
+        "Write a plan you can follow on autopilot."
+      ],
+      "success": "You can explain your own finances to someone else, and every pound has a job.",
+      "level_up": "Learning: 30 → 45 minutes a session.",
+      "prayers_per_day": 3,
+      "solid_day_percent": 70,
+      "arc": {
+        "title": "Post-Timeskip",
+        "series": "One Piece",
+        "chapter": "New World Ascent",
+        "quote": "Two years of training for this moment. You are ready for the New World.",
+        "emoji": "🏴‍☠️",
+        "color": "#2196F3",
+        "scene": "ocean"
+      },
+      "project": {
+        "title": "How money really works",
+        "builds": "wealth",
+        "daily": [
+          {
+            "id": "jun_spend",
+            "title": "Write down what you spent",
+            "short": "Log spending",
+            "icon": "🧾",
+            "detail": "Thirty seconds at night. Looking is most of the work.",
+            "xp": 5
+          }
+        ],
+        "weekly": [
+          {
+            "id": "jun_study",
+            "title": "Money reading, 40 min",
+            "short": "Money reading",
+            "icon": "📗",
+            "detail": "One topic at a time. MoneySavingExpert, MoneyHelper and gov.uk before any influencer.",
+            "xp": 15,
+            "days": [
+              "fri"
+            ]
+          }
+        ],
+        "weeks": [
+          {
+            "title": "Learn: the system you live in",
+            "steps": [
+              {
+                "id": "jun_payslip",
+                "title": "Read your payslip line by line",
+                "detail": "Gross, tax code, National Insurance, pension, net. Look up anything you can't explain.",
+                "icon": "📄",
+                "xp": 15
+              },
+              {
+                "id": "jun_tax",
+                "title": "Learn how income tax works in Scotland",
+                "detail": "The bands are different here. Work out what you pay on your next £1,000.",
+                "icon": "🏴󠁧󠁢󠁳󠁣󠁴󠁿",
+                "xp": 10
+              },
+              {
+                "id": "jun_ni",
+                "title": "Check your National Insurance record",
+                "detail": "On gov.uk. Two minutes, and it matters for your State Pension.",
+                "icon": "🖥️",
+                "xp": 10
+              },
+              {
+                "id": "jun_pension",
+                "title": "Find out what your pension really is",
+                "detail": "Your share, your employer's share, where it is invested, and if there is a halal fund.",
+                "icon": "👴",
+                "xp": 15
+              },
+              {
+                "id": "jun_interest",
+                "title": "Learn compound growth",
+                "detail": "Work out £200 a month for 30 years at 5%. Then see why starting now matters.",
+                "icon": "📈",
+                "xp": 10
+              }
+            ]
+          },
+          {
+            "title": "Research: your numbers and options",
+            "steps": [
+              {
+                "id": "jun_networth",
+                "title": "Work out what you are worth",
+                "detail": "Everything you own minus everything you owe. One number, dated.",
+                "icon": "🧮",
+                "xp": 15
+              },
+              {
+                "id": "jun_cats",
+                "title": "Sort three months of spending",
+                "detail": "Rent, food, transport, family, fun, subscriptions. Find the one that surprises you.",
+                "icon": "📊",
+                "xp": 15
+              },
+              {
+                "id": "jun_subs",
+                "title": "Cancel what you don't use",
+                "detail": "Every subscription, one by one. Phone and broadband too if you are out of contract.",
+                "icon": "✂️",
+                "xp": 10
+              },
+              {
+                "id": "jun_halal",
+                "title": "Learn the rules of halal finance",
+                "detail": "Riba, screening, zakat. Ask someone knowledgeable in your community, not only YouTube.",
+                "icon": "🕌",
+                "xp": 15
+              },
+              {
+                "id": "jun_funds",
+                "title": "Compare three halal funds or ETFs",
+                "detail": "Fees, what is inside, how they are screened. Compare only, don't buy yet.",
+                "icon": "🔎",
+                "xp": 10
+              },
+              {
+                "id": "jun_home",
+                "title": "Learn what buying a home really costs",
+                "detail": "Deposit, legal fees, tax, repairs, and how halal home finance differs from a mortgage.",
+                "icon": "🏡",
+                "xp": 10
+              }
+            ]
+          },
+          {
+            "title": "Practise: move the money",
+            "steps": [
+              {
+                "id": "jun_auto",
+                "title": "Automate your saving",
+                "detail": "£1,000 leaves the day after payday, before you see it.",
+                "icon": "🤖",
+                "xp": 20
+              },
+              {
+                "id": "jun_fund",
+                "title": "Separate your emergency fund",
+                "detail": "Its own account, own name. Never trading money.",
+                "icon": "🛟",
+                "xp": 15
+              },
+              {
+                "id": "jun_scam",
+                "title": "Learn the five common scams",
+                "detail": "Fake bank calls, HMRC texts, crypto mentors, job offers, rent deposits. Tell one person.",
+                "icon": "🚨",
+                "xp": 10
+              },
+              {
+                "id": "jun_trading",
+                "title": "Review your trading honestly",
+                "detail": "Total in, total out, hours spent. Against your written risk rules, or write them now.",
+                "icon": "📉",
+                "xp": 15
+              },
+              {
+                "id": "jun_insure",
+                "title": "Check which insurance you need",
+                "detail": "Contents, travel, phone, income. What you have already, what is worth having.",
+                "icon": "☂️",
+                "xp": 10
+              }
+            ]
+          },
+          {
+            "title": "Create: a plan that runs itself",
+            "steps": [
+              {
+                "id": "jun_budget",
+                "title": "Write next month's budget",
+                "detail": "Needs, saving, family, fun. Real numbers from week 2.",
+                "icon": "📋",
+                "xp": 15
+              },
+              {
+                "id": "jun_goals",
+                "title": "Put a date on three money goals",
+                "detail": "£18,000, a house deposit, and one for family. How much a month each takes.",
+                "icon": "🎯",
+                "xp": 10
+              },
+              {
+                "id": "jun_invest",
+                "title": "Decide your first investing step",
+                "detail": "How much, into what, when, and what would make you stop. Written before you act.",
+                "icon": "🌱",
+                "xp": 10
+              },
+              {
+                "id": "jun_plan",
+                "title": "Finish your one-page money plan",
+                "detail": "Income, budget, saving, investing, goals, review date. What you keep from June.",
+                "icon": "📖",
+                "xp": 30
+              }
+            ]
+          }
+        ]
+      },
+      "missions": [
+        {
+          "id": "project",
+          "title": "Finish 16 of the 20 steps",
+          "description": "Not all of them. Enough that the month was real.",
+          "target": 16,
+          "counts": "steps",
+          "xp": 250,
+          "builds": "wealth"
+        },
+        {
+          "id": "spend",
+          "title": "Log spending, 22 days",
+          "description": "You can't steer what you don't look at.",
+          "target": 22,
+          "counts": "item",
+          "item": "jun_spend",
+          "xp": 200,
+          "builds": "wealth"
+        },
+        {
+          "id": "learning",
+          "title": "7 career learning sessions",
+          "description": "C++, CUDA, papers or the portfolio. The other job doesn't stop.",
+          "target": 7,
+          "counts": "item",
+          "item": "learning",
+          "xp": 200,
+          "builds": "intellect"
+        }
+      ],
+      "side_quest": {
+        "title": "Falls of Clyde day trip",
+        "description": "New Lanark and the walk up the river to the waterfalls. Long daylight, use it.",
+        "story": "Work was the focus this month. It was not the whole month.",
+        "hike": false,
+        "builds": "life_exp"
+      }
+    },
+    {
+      "month": 7,
+      "codename": "Outside",
+      "focus": "Outdoor skills and independence",
+      "steps": [
+        "Learn to read a map and a mountain forecast.",
+        "Get first aid basics that could save someone.",
+        "Pack and plan like someone who has done it before.",
+        "Use it: get out most weekends."
+      ],
+      "success": "You could plan a day in the hills, lead a friend through it, and handle it if something went wrong.",
+      "level_up": "Instagram: 30 → 20 minutes a day.",
+      "prayers_per_day": 3,
+      "solid_day_percent": 75,
+      "arc": {
+        "title": "Chunin Exams",
+        "series": "Naruto",
+        "chapter": "Naruto Training Arc",
+        "quote": "The dead last becomes the strongest. Believe it.",
+        "emoji": "🍥",
+        "color": "#FF5722",
+        "scene": "leaf_storm"
+      },
+      "project": {
+        "title": "Capable outdoors",
+        "builds": "life_exp",
+        "daily": [
+          {
+            "id": "jul_out",
+            "title": "Get outside for 20 minutes",
+            "short": "Outside",
+            "icon": "🌤️",
+            "detail": "Walk, sit, read. It is light until ten. Phone in your pocket.",
+            "xp": 5
+          }
+        ],
+        "weekly": [
+          {
+            "id": "jul_walk",
+            "title": "A walk longer than an hour",
+            "short": "Long walk",
+            "icon": "🥾",
+            "detail": "Somewhere new when you can. Practise finding your way without the blue dot.",
+            "xp": 15,
+            "days": [
+              "sun"
+            ]
+          }
+        ],
+        "weeks": [
+          {
+            "title": "Learn: the skills",
+            "steps": [
+              {
+                "id": "jul_map",
+                "title": "Learn to read an OS map",
+                "detail": "Contour lines, scale, paths. Find your own street, then the nearest hill.",
+                "icon": "🗺️",
+                "xp": 10
+              },
+              {
+                "id": "jul_compass",
+                "title": "Learn to take a bearing",
+                "detail": "One video, then try it in a park with a cheap compass.",
+                "icon": "🧭",
+                "xp": 15
+              },
+              {
+                "id": "jul_weather",
+                "title": "Learn to read a mountain forecast",
+                "detail": "MWIS and the Met Office mountain page. Wind and cloud base matter more than rain.",
+                "icon": "⛅",
+                "xp": 10
+              },
+              {
+                "id": "jul_cpr",
+                "title": "Do the free CPR course",
+                "detail": "RevivR from the British Heart Foundation. Fifteen minutes on your phone.",
+                "icon": "❤️",
+                "xp": 20
+              },
+              {
+                "id": "jul_aid",
+                "title": "Learn four first aid basics",
+                "detail": "Bleeding, sprains, hypothermia, the recovery position. St John Ambulance videos.",
+                "icon": "🩹",
+                "xp": 10
+              }
+            ]
+          },
+          {
+            "title": "Research: kit and routes",
+            "steps": [
+              {
+                "id": "jul_kit",
+                "title": "List your kit and the gaps",
+                "detail": "Boots, waterproof, layers, rucksack, headtorch, whistle, map, first aid.",
+                "icon": "🎒",
+                "xp": 10
+              },
+              {
+                "id": "jul_buy",
+                "title": "Buy only what keeps you safe",
+                "detail": "Waterproof and footwear first. Decathlon, sales and second-hand are fine.",
+                "icon": "🛒",
+                "xp": 15
+              },
+              {
+                "id": "jul_routes",
+                "title": "Shortlist three routes on Walkhighlands",
+                "detail": "Distance, ascent, time, how to get there without a car.",
+                "icon": "🥾",
+                "xp": 10
+              },
+              {
+                "id": "jul_travel",
+                "title": "Work out trains and buses to the hills",
+                "detail": "Last bus back, railcard, what happens if you miss it.",
+                "icon": "🚌",
+                "xp": 10
+              },
+              {
+                "id": "jul_code",
+                "title": "Read the Scottish Outdoor Access Code",
+                "detail": "Where you can walk and camp, and how to leave a place.",
+                "icon": "📜",
+                "xp": 10
+              }
+            ]
+          },
+          {
+            "title": "Practise: go",
+            "steps": [
+              {
+                "id": "jul_sos",
+                "title": "Set up your phone for emergencies",
+                "detail": "Emergency contacts, medical ID, and text \"register\" to 999 so you can text them.",
+                "icon": "🆘",
+                "xp": 15
+              },
+              {
+                "id": "jul_routecard",
+                "title": "Write a route card and send it to someone",
+                "detail": "Where, when, back by, and who to call if you are not.",
+                "icon": "📝",
+                "xp": 10
+              },
+              {
+                "id": "jul_nav",
+                "title": "Do one walk using only map and compass",
+                "detail": "Somewhere easy, with the phone as backup.",
+                "icon": "🧭",
+                "xp": 20
+              },
+              {
+                "id": "jul_pack",
+                "title": "Pack the bag the night before",
+                "detail": "Food, water, layers, torch, power bank. Weigh it. Take something out.",
+                "icon": "🎒",
+                "xp": 10
+              },
+              {
+                "id": "jul_solo",
+                "title": "Take one day trip alone",
+                "detail": "A town, an island, a glen. Plan it, go, eat somewhere by yourself.",
+                "icon": "🚆",
+                "xp": 30
+              }
+            ]
+          },
+          {
+            "title": "Create: ready to go any weekend",
+            "steps": [
+              {
+                "id": "jul_risk",
+                "title": "Learn to turn back",
+                "detail": "Write your own rules: what weather, what time, what feeling means home.",
+                "icon": "🔙",
+                "xp": 10
+              },
+              {
+                "id": "jul_checklist",
+                "title": "Write your packing checklists",
+                "detail": "Day walk, overnight, and city trip. On your phone.",
+                "icon": "✅",
+                "xp": 15
+              },
+              {
+                "id": "jul_bag",
+                "title": "Keep a grab bag ready",
+                "detail": "The safety kit lives in it, so leaving takes ten minutes.",
+                "icon": "👜",
+                "xp": 10
+              },
+              {
+                "id": "jul_guide",
+                "title": "Finish your outdoor guide",
+                "detail": "Checklists, routes, transport, safety rules, next three hikes. What you keep from July.",
+                "icon": "📖",
+                "xp": 30
+              }
+            ]
+          }
+        ]
+      },
+      "missions": [
+        {
+          "id": "project",
+          "title": "Finish 15 of the 19 steps",
+          "description": "Not all of them. Enough that the month was real.",
+          "target": 15,
+          "counts": "steps",
+          "xp": 250,
+          "builds": "life_exp"
+        },
+        {
+          "id": "hike",
+          "title": "The summer hike",
+          "description": "Ticks itself when you finish this month's side quest.",
+          "target": 1,
+          "counts": "side_quest",
+          "xp": 200,
+          "builds": "life_exp"
+        },
+        {
+          "id": "out",
+          "title": "Outside for 20 minutes, 22 days",
+          "description": "The easiest one, and it fixes more than it should.",
+          "target": 22,
+          "counts": "item",
+          "item": "jul_out",
+          "xp": 200,
+          "builds": "life_exp"
+        },
+        {
+          "id": "insta",
+          "title": "Instagram under 20 min, 22 days",
+          "description": "Go outside instead.",
+          "target": 22,
+          "counts": "item",
+          "item": "insta_limit",
+          "xp": 200,
+          "builds": "discipline"
+        }
+      ],
+      "side_quest": {
+        "title": "Hike 3 of 4: Ben A'an",
+        "description": "A small mountain with a big view over Loch Katrine. Any proper hike counts.",
+        "story": "The one you will remember from this summer.",
+        "hike": true,
+        "builds": "life_exp"
+      }
+    },
+    {
+      "month": 8,
+      "codename": "People",
+      "focus": "Social skills and communication",
+      "steps": [
+        "Learn to start a conversation and keep it alive.",
+        "Listen better than anyone in the room.",
+        "Go where the same people turn up every week.",
+        "Handle disagreement without running or exploding."
+      ],
+      "success": "You are comfortable meeting people, and at least one acquaintance is becoming a friend.",
+      "level_up": "Quran: 2 → 3 sessions a week. Sunday joins.",
+      "prayers_per_day": 3,
+      "solid_day_percent": 75,
+      "arc": {
+        "title": "Soul Society",
+        "series": "Bleach",
+        "chapter": "Ryoka Invasion",
+        "quote": "Break into the most fortified place alive. Alone if you have to.",
+        "emoji": "☠️",
+        "color": "#3D7EA6",
+        "scene": "moonlight"
+      },
+      "project": {
+        "title": "Good with people",
+        "builds": "life_exp",
+        "daily": [
+          {
+            "id": "aug_talk",
+            "title": "Start one conversation",
+            "short": "One conversation",
+            "icon": "👋",
+            "detail": "Colleague, barista, neighbour. One question more than you normally would.",
+            "xp": 5
+          }
+        ],
+        "weekly": [
+          {
+            "id": "aug_meet",
+            "title": "Something with other people",
+            "short": "See people",
+            "icon": "🏸",
+            "detail": "Off the court this time: food with someone from badminton, a meetup, chai. In person.",
+            "xp": 15,
+            "days": [
+              "wed"
+            ]
+          }
+        ],
+        "weeks": [
+          {
+            "title": "Learn: how conversation works",
+            "steps": [
+              {
+                "id": "aug_book",
+                "title": "Read a third of one good book",
+                "detail": "How to Win Friends, or Supercommunicators. Take three ideas, not thirty.",
+                "icon": "📚",
+                "xp": 10
+              },
+              {
+                "id": "aug_open",
+                "title": "Learn three ways to start talking",
+                "detail": "Something about the place, a real question, a small honest compliment. Write yours.",
+                "icon": "🗝️",
+                "xp": 10
+              },
+              {
+                "id": "aug_follow",
+                "title": "Learn the follow-up question",
+                "detail": "Listen for the word they care about, then ask about that word.",
+                "icon": "👂",
+                "xp": 10
+              },
+              {
+                "id": "aug_body",
+                "title": "Learn to read interest and discomfort",
+                "detail": "Feet, eye contact, short answers. And how to leave a chat kindly.",
+                "icon": "👀",
+                "xp": 10
+              },
+              {
+                "id": "aug_listen",
+                "title": "Learn to listen without fixing",
+                "detail": "Say back what you heard before you give advice.",
+                "icon": "🤝",
+                "xp": 10
+              }
+            ]
+          },
+          {
+            "title": "Research: where your people are",
+            "steps": [
+              {
+                "id": "aug_places",
+                "title": "Find five regular things near you",
+                "detail": "Besides badminton: climbing, a language exchange, volunteering, community events. Day, cost, address.",
+                "icon": "🔎",
+                "xp": 15
+              },
+              {
+                "id": "aug_sign",
+                "title": "Sign up for two of them",
+                "detail": "Pay if you have to. It gets you out of the door.",
+                "icon": "✍️",
+                "xp": 15
+              },
+              {
+                "id": "aug_people",
+                "title": "List ten people you would like closer",
+                "detail": "Old friends, colleagues, cousins. Circle three.",
+                "icon": "📋",
+                "xp": 10
+              },
+              {
+                "id": "aug_awkward",
+                "title": "Write down what makes you freeze",
+                "detail": "Groups, silence, small talk, strangers? One line on what you fear will happen.",
+                "icon": "🧊",
+                "xp": 10
+              },
+              {
+                "id": "aug_network",
+                "title": "Fix up your LinkedIn",
+                "detail": "Photo, headline, three lines about your work. It is where introductions start.",
+                "icon": "💼",
+                "xp": 10
+              }
+            ]
+          },
+          {
+            "title": "Practise: reps",
+            "steps": [
+              {
+                "id": "aug_three",
+                "title": "Message the three you circled",
+                "detail": "Not \"hey\". Something you remembered about them, and a day to meet.",
+                "icon": "💬",
+                "xp": 15
+              },
+              {
+                "id": "aug_alone",
+                "title": "Go to one event alone",
+                "detail": "Stay an hour. Talk to three people. Then you may leave.",
+                "icon": "🚪",
+                "xp": 20
+              },
+              {
+                "id": "aug_names",
+                "title": "Remember five new names",
+                "detail": "Use it once straight away. Write it down after, with one detail.",
+                "icon": "📛",
+                "xp": 10
+              },
+              {
+                "id": "aug_lunch",
+                "title": "Have lunch with a colleague you don't know",
+                "detail": "Ask how they got into the work.",
+                "icon": "🥪",
+                "xp": 15
+              },
+              {
+                "id": "aug_disagree",
+                "title": "Disagree with someone, calmly",
+                "detail": "Say what you agree with first, then \"I see it differently because\".",
+                "icon": "⚖️",
+                "xp": 20
+              },
+              {
+                "id": "aug_no",
+                "title": "Say no to one thing you don't want",
+                "detail": "Short, kind, no essay.",
+                "icon": "✋",
+                "xp": 15
+              }
+            ]
+          },
+          {
+            "title": "Create: people who stay",
+            "steps": [
+              {
+                "id": "aug_again",
+                "title": "See one new person a second time",
+                "detail": "You suggest it. Friendships are mostly repetition.",
+                "icon": "☕",
+                "xp": 20
+              },
+              {
+                "id": "aug_host",
+                "title": "Have two or more people over",
+                "detail": "Food you learned in May. Phones on the side.",
+                "icon": "🍽️",
+                "xp": 30
+              },
+              {
+                "id": "aug_dates",
+                "title": "Put birthdays and check-ins in your calendar",
+                "detail": "Ten people. A reminder is not fake, it is care with a system.",
+                "icon": "🎂",
+                "xp": 10
+              },
+              {
+                "id": "aug_guide",
+                "title": "Finish your people page",
+                "detail": "Openers that worked, places to go, people to keep up with, how often. What you keep from August.",
+                "icon": "📖",
+                "xp": 30
+              }
+            ]
+          }
+        ]
+      },
+      "missions": [
+        {
+          "id": "project",
+          "title": "Finish 16 of the 20 steps",
+          "description": "Not all of them. Enough that the month was real.",
+          "target": 16,
+          "counts": "steps",
+          "xp": 250,
+          "builds": "life_exp"
+        },
+        {
+          "id": "talk",
+          "title": "One conversation, 20 days",
+          "description": "Small, daily, slightly uncomfortable.",
+          "target": 20,
+          "counts": "item",
+          "item": "aug_talk",
+          "xp": 200,
+          "builds": "life_exp"
+        },
+        {
+          "id": "quran",
+          "title": "10 Quran sessions",
+          "description": "Three a week now.",
+          "target": 10,
+          "counts": "item",
+          "item": "quran",
+          "xp": 200,
+          "builds": "deen"
+        }
+      ],
+      "side_quest": {
+        "title": "Say yes to a day out with people",
+        "description": "A trip, a match, a festival, someone's wedding. Go for the whole thing, not the first hour.",
+        "story": "The best evenings of your life so far were probably not planned by you.",
+        "hike": false,
+        "builds": "life_exp"
+      }
+    },
+    {
+      "month": 9,
+      "codename": "Family",
+      "focus": "Relationships, marriage and family life",
+      "steps": [
+        "Learn what makes marriages last, from evidence and from people.",
+        "Be honest about what you want and what you bring.",
+        "Practise being dependable with the family you have.",
+        "Settle Pakistan and Abu's birthday early."
+      ],
+      "success": "A realistic picture of the husband, father and son you want to be, and one real step towards each.",
+      "level_up": "Quran: 3 → 4 sessions a week. Monday joins.",
+      "prayers_per_day": 3,
+      "solid_day_percent": 75,
+      "arc": {
+        "title": "Hyperbolic Time Chamber",
+        "series": "Dragon Ball Z",
+        "chapter": "Cell Games Prep",
+        "quote": "One year in one day. Push past every limit you think you have.",
+        "emoji": "🔥",
+        "color": "#FF9800",
+        "scene": "aura"
+      },
+      "project": {
+        "title": "Someone to rely on",
+        "builds": "life_exp",
+        "daily": [
+          {
+            "id": "sep_kind",
+            "title": "Do one thing for someone",
+            "short": "One kindness",
+            "icon": "🤲",
+            "detail": "A message, a favour, a dua. Without being asked.",
+            "xp": 5
+          }
+        ],
+        "weekly": [
+          {
+            "id": "sep_call",
+            "title": "A proper family call",
+            "short": "Family call",
+            "icon": "📞",
+            "detail": "Not while doing something else. Ask one question you don't know the answer to.",
+            "xp": 15,
+            "days": [
+              "sun"
+            ]
+          }
+        ],
+        "weeks": [
+          {
+            "title": "Learn: what makes it work",
+            "steps": [
+              {
+                "id": "sep_gottman",
+                "title": "Learn the four things that break marriages",
+                "detail": "Look up Gottman's four horsemen: criticism, contempt, defensiveness, stonewalling. And the fix for each.",
+                "icon": "📚",
+                "xp": 10
+              },
+              {
+                "id": "sep_rights",
+                "title": "Read about marriage in Islam",
+                "detail": "Rights and duties on both sides. From a source you trust, or ask an elder.",
+                "icon": "🕌",
+                "xp": 15
+              },
+              {
+                "id": "sep_attach",
+                "title": "Learn about attachment styles",
+                "detail": "Which one sounds like you when you feel someone pulling away?",
+                "icon": "🪢",
+                "xp": 10
+              },
+              {
+                "id": "sep_fight",
+                "title": "Learn how to argue well",
+                "detail": "One issue at a time, no \"always\" or \"never\", take a break when it gets hot.",
+                "icon": "🕊️",
+                "xp": 10
+              },
+              {
+                "id": "sep_child",
+                "title": "Learn the basics of raising a child",
+                "detail": "What a newborn, a toddler and a teenager each need most. One page.",
+                "icon": "👶",
+                "xp": 10
+              }
+            ]
+          },
+          {
+            "title": "Research: yourself and others",
+            "steps": [
+              {
+                "id": "sep_want",
+                "title": "Write what you need in a partner",
+                "detail": "Five must-haves, five nice-to-haves, three you won't accept.",
+                "icon": "📝",
+                "xp": 15
+              },
+              {
+                "id": "sep_bring",
+                "title": "Write what you bring, honestly",
+                "detail": "Strengths, and the two things that would be hard to live with.",
+                "icon": "🪞",
+                "xp": 15
+              },
+              {
+                "id": "sep_couple",
+                "title": "Ask a couple you admire how they do it",
+                "detail": "What was hardest, and what they wish they had known.",
+                "icon": "💑",
+                "xp": 20
+              },
+              {
+                "id": "sep_home",
+                "title": "Work out what running a home costs",
+                "detail": "Rent, food, bills, childcare in Glasgow. A real number, next to your June plan.",
+                "icon": "🧮",
+                "xp": 10
+              },
+              {
+                "id": "sep_load",
+                "title": "List everything a household needs done",
+                "detail": "Then mark who did each in your family growing up. Which would you share?",
+                "icon": "📋",
+                "xp": 10
+              }
+            ]
+          },
+          {
+            "title": "Practise: with the family you have",
+            "steps": [
+              {
+                "id": "sep_abu",
+                "title": "Ask Abu about his life at your age",
+                "detail": "What he wanted, what scared him. Mostly listen. Write it down after.",
+                "icon": "👨‍👦",
+                "xp": 20
+              },
+              {
+                "id": "sep_sorry",
+                "title": "Repair one thing",
+                "detail": "An apology, or a call you have been putting off. No \"but\" in it.",
+                "icon": "🩹",
+                "xp": 20
+              },
+              {
+                "id": "sep_thanks",
+                "title": "Tell someone what they did for you",
+                "detail": "Specific, and to their face or voice.",
+                "icon": "💌",
+                "xp": 15
+              },
+              {
+                "id": "sep_pakistan",
+                "title": "Settle Pakistan and Abu's birthday",
+                "detail": "Dates, budget, leave, flights. Decide it this week.",
+                "icon": "✈️",
+                "xp": 30
+              },
+              {
+                "id": "sep_help",
+                "title": "Take one thing off someone's plate",
+                "detail": "A bill, a form, a booking. Something they have been carrying.",
+                "icon": "🧺",
+                "xp": 10
+              }
+            ]
+          },
+          {
+            "title": "Create: the kind of man",
+            "steps": [
+              {
+                "id": "sep_talks",
+                "title": "Write ten questions to ask before marriage",
+                "detail": "Money, children, religion, parents, where to live, how you fight.",
+                "icon": "❓",
+                "xp": 15
+              },
+              {
+                "id": "sep_father",
+                "title": "Write what you would keep and change",
+                "detail": "From how you were raised. With kindness.",
+                "icon": "🌱",
+                "xp": 10
+              },
+              {
+                "id": "sep_ritual",
+                "title": "Start one family tradition",
+                "detail": "A weekly photo, a Friday message, a monthly call with everyone.",
+                "icon": "🔁",
+                "xp": 10
+              },
+              {
+                "id": "sep_letter",
+                "title": "Finish a page called \"the man I want to be\"",
+                "detail": "As a husband, a father and a son. What you keep from September.",
+                "icon": "📖",
+                "xp": 30
+              }
+            ]
+          }
+        ]
+      },
+      "missions": [
+        {
+          "id": "project",
+          "title": "Finish 15 of the 19 steps",
+          "description": "Not all of them. Enough that the month was real.",
+          "target": 15,
+          "counts": "steps",
+          "xp": 250,
+          "builds": "life_exp"
+        },
+        {
+          "id": "family",
+          "title": "4 proper family calls",
+          "description": "One a week, nothing else going on.",
+          "target": 4,
+          "counts": "item",
+          "item": "sep_call",
+          "xp": 200,
+          "builds": "life_exp"
+        },
+        {
+          "id": "quran",
+          "title": "14 Quran sessions",
+          "description": "Four a week now.",
+          "target": 14,
+          "counts": "item",
+          "item": "quran",
+          "xp": 200,
+          "builds": "deen"
+        },
+        {
+          "id": "kind",
+          "title": "One kindness, 20 days",
+          "description": "Dependable is a habit before it is a trait.",
+          "target": 20,
+          "counts": "item",
+          "item": "sep_kind",
+          "xp": 200,
+          "builds": "life_exp"
+        }
+      ],
+      "side_quest": {
+        "title": "Do something for turning 24",
+        "description": "Pick one thing you actually want to do. Not a purchase. A day.",
+        "story": "You will want to remember this one with something in it.",
+        "hike": false,
+        "builds": "life_exp"
+      }
+    },
+    {
+      "month": 10,
+      "codename": "Engineer",
+      "focus": "Technical development and career",
+      "steps": [
+        "Build one project you can show, and keep it small.",
+        "Go deeper on C++, CUDA and memory.",
+        "Measure everything: before, after, why.",
+        "Have the career conversation."
+      ],
+      "success": "One finished GPU project on GitHub, with benchmarks and a write-up you are proud of.",
+      "level_up": "Learning: 2 → 3 sessions a week, this month. Tuesday joins.",
+      "prayers_per_day": 3,
+      "solid_day_percent": 80,
+      "arc": {
+        "title": "Shibuya Incident",
+        "series": "Jujutsu Kaisen",
+        "chapter": "Culling Game",
+        "quote": "No takebacks. Every decision matters. Move with intent.",
+        "emoji": "👁️",
+        "color": "#673AB7",
+        "scene": "neon_rain"
+      },
+      "project": {
+        "title": "Ship one GPU project",
+        "builds": "intellect",
+        "daily": [
+          {
+            "id": "oct_code",
+            "title": "Write or read code for 15 minutes",
+            "short": "15 min of code",
+            "icon": "⌨️",
+            "detail": "Your own project, not work. Small enough for a bad day.",
+            "xp": 5
+          }
+        ],
+        "weekly": [
+          {
+            "id": "oct_build",
+            "title": "Project session, 90 min",
+            "short": "Project block",
+            "icon": "🛠️",
+            "detail": "Phone away, one goal written down before you start.",
+            "xp": 15,
+            "days": [
+              "sun"
+            ]
+          }
+        ],
+        "weeks": [
+          {
+            "title": "Learn: fill the gaps",
+            "steps": [
+              {
+                "id": "oct_scope",
+                "title": "Choose the project in one sentence",
+                "detail": "Something like \"a CUDA kernel for X, 10 times faster than my CPU version\". If it needs a paragraph, cut it.",
+                "icon": "🎯",
+                "xp": 20
+              },
+              {
+                "id": "oct_cpp",
+                "title": "Refresh modern C++",
+                "detail": "Smart pointers, move, RAII, templates. Write one tiny example of each.",
+                "icon": "📘",
+                "xp": 15
+              },
+              {
+                "id": "oct_gpu",
+                "title": "Learn the GPU memory hierarchy",
+                "detail": "Registers, shared, L2, global. Draw it with rough speeds next to each.",
+                "icon": "🧠",
+                "xp": 15
+              },
+              {
+                "id": "oct_hello",
+                "title": "Write and run a first kernel",
+                "detail": "Vector add, timed, on your machine or a cloud GPU.",
+                "icon": "🚀",
+                "xp": 15
+              },
+              {
+                "id": "oct_repo",
+                "title": "Set up the repo",
+                "detail": "README, build script, one test, licence. Push it on day one.",
+                "icon": "📦",
+                "xp": 10
+              }
+            ]
+          },
+          {
+            "title": "Research: how it is done well",
+            "steps": [
+              {
+                "id": "oct_baseline",
+                "title": "Write the simple CPU version",
+                "detail": "Correct and boring. Everything gets compared with this.",
+                "icon": "🐢",
+                "xp": 20
+              },
+              {
+                "id": "oct_paper",
+                "title": "Read one paper or post on your problem",
+                "detail": "Note the one trick that makes it fast.",
+                "icon": "📄",
+                "xp": 15
+              },
+              {
+                "id": "oct_profile",
+                "title": "Learn one profiler",
+                "detail": "Nsight Systems or Compute. Find where the time actually goes.",
+                "icon": "🔬",
+                "xp": 15
+              },
+              {
+                "id": "oct_plan",
+                "title": "Split the work into six small issues",
+                "detail": "Each one finishable in a single session.",
+                "icon": "🗂️",
+                "xp": 10
+              },
+              {
+                "id": "oct_roles",
+                "title": "Read five job adverts you would want",
+                "detail": "Highlight what repeats. That is your syllabus after October.",
+                "icon": "🔎",
+                "xp": 10
+              }
+            ]
+          },
+          {
+            "title": "Practise: build and measure",
+            "steps": [
+              {
+                "id": "oct_kernel",
+                "title": "Get the GPU version correct",
+                "detail": "Same output as the CPU, checked by a test. Speed comes after.",
+                "icon": "✅",
+                "xp": 20
+              },
+              {
+                "id": "oct_bench",
+                "title": "Benchmark it properly",
+                "detail": "Several sizes, several runs, warm-up excluded. Save the raw numbers.",
+                "icon": "⏱️",
+                "xp": 20
+              },
+              {
+                "id": "oct_opt",
+                "title": "Make one optimisation, and prove it",
+                "detail": "Memory layout, batching or less copying. Before, after, why.",
+                "icon": "⚡",
+                "xp": 20
+              },
+              {
+                "id": "oct_manager",
+                "title": "Talk to your manager about your future",
+                "detail": "The open-ended role, progression, sponsorship. Ask directly, note the answer.",
+                "icon": "🗣️",
+                "xp": 30
+              },
+              {
+                "id": "oct_review",
+                "title": "Get someone to read your code",
+                "detail": "A colleague or a friend. Fix two things they find.",
+                "icon": "👓",
+                "xp": 15
+              }
+            ]
+          },
+          {
+            "title": "Create: make it visible",
+            "steps": [
+              {
+                "id": "oct_readme",
+                "title": "Write the README like a story",
+                "detail": "Problem, approach, result, chart, how to run it.",
+                "icon": "📝",
+                "xp": 20
+              },
+              {
+                "id": "oct_post",
+                "title": "Write a short post about what you learned",
+                "detail": "One surprise, one chart. LinkedIn or a blog.",
+                "icon": "📣",
+                "xp": 20
+              },
+              {
+                "id": "oct_cv",
+                "title": "Update your CV and portfolio",
+                "detail": "The project, and your NMIS research engineering work, with numbers.",
+                "icon": "💼",
+                "xp": 20
+              },
+              {
+                "id": "oct_next",
+                "title": "Choose what comes after",
+                "detail": "One thing to deepen this winter. One, written down.",
+                "icon": "🧭",
+                "xp": 10
+              },
+              {
+                "id": "oct_ship",
+                "title": "Call it done",
+                "detail": "Tag version 1.0. Finished and imperfect beats perfect and private.",
+                "icon": "🏁",
+                "xp": 30
+              }
+            ]
+          }
+        ]
+      },
+      "missions": [
+        {
+          "id": "project",
+          "title": "Finish 16 of the 20 steps",
+          "description": "Not all of them. Enough that the month was real.",
+          "target": 16,
+          "counts": "steps",
+          "xp": 250,
+          "builds": "intellect"
+        },
+        {
+          "id": "learning",
+          "title": "11 learning sessions",
+          "description": "Three a week, this month only.",
+          "target": 11,
+          "counts": "item",
+          "item": "learning",
+          "xp": 200,
+          "builds": "intellect"
+        },
+        {
+          "id": "build",
+          "title": "4 project sessions",
+          "description": "Ninety minutes, one goal each.",
+          "target": 4,
+          "counts": "item",
+          "item": "oct_build",
+          "xp": 200,
+          "builds": "intellect"
+        }
+      ],
+      "side_quest": {
+        "title": "Hike 4 of 4: Dumgoyne",
+        "description": "The steep little hill at the end of the Campsies, in autumn colour. Any proper hike counts.",
+        "story": "Four hikes. You said you would.",
+        "hike": true,
+        "builds": "life_exp"
+      }
+    },
+    {
+      "month": 11,
+      "codename": "The world",
+      "focus": "Travel, culture and general knowledge",
+      "steps": [
+        "Fill in the map: places, people, what happened there.",
+        "Learn how visas and travel papers work for you.",
+        "Learn to take a photo worth keeping.",
+        "Plan one real trip, start to finish."
+      ],
+      "success": "You know more about the world, and a full trip is planned, costed and ready to book.",
+      "level_up": "Quran: 4 → 5 sessions a week. Thursday joins.",
+      "prayers_per_day": 3,
+      "solid_day_percent": 80,
+      "arc": {
+        "title": "Kira Investigation",
+        "series": "Death Note",
+        "chapter": "L vs Kira",
+        "quote": "Every move calculated. Every hour deliberate. Be the smartest person in the room.",
+        "emoji": "📓",
+        "color": "#6C5FA8",
+        "scene": "falling_pages"
+      },
+      "project": {
+        "title": "Know the world",
+        "builds": "life_exp",
+        "daily": [
+          {
+            "id": "nov_fact",
+            "title": "Learn one thing about one country",
+            "short": "One country",
+            "icon": "🌐",
+            "detail": "Five minutes. Where it is, what it is known for, one thing that surprised you.",
+            "xp": 5
+          }
+        ],
+        "weekly": [
+          {
+            "id": "nov_film",
+            "title": "A film or documentary from elsewhere",
+            "short": "World film",
+            "icon": "🎬",
+            "detail": "A different country each week, in its own language.",
+            "xp": 15,
+            "days": [
+              "sat"
+            ]
+          }
+        ],
+        "weeks": [
+          {
+            "title": "Learn: the map",
+            "steps": [
+              {
+                "id": "nov_quiz",
+                "title": "Do a map quiz, note your score",
+                "detail": "Seterra or similar. Africa, Asia and Europe. You will do it again at the end.",
+                "icon": "🗺️",
+                "xp": 10
+              },
+              {
+                "id": "nov_history",
+                "title": "Learn the story of one place",
+                "detail": "An hour on the Mughals, the Ottomans, Al-Andalus or the Partition. Tell someone after.",
+                "icon": "📜",
+                "xp": 15
+              },
+              {
+                "id": "nov_bohra",
+                "title": "Learn your own community's history",
+                "detail": "Yemen, Gujarat, Karachi. Ask an elder what the books leave out.",
+                "icon": "🕌",
+                "xp": 15
+              },
+              {
+                "id": "nov_scot",
+                "title": "Learn five things about Scotland",
+                "detail": "You live here. The Clearances, the Union, Glasgow's ships.",
+                "icon": "🏴󠁧󠁢󠁳󠁣󠁴󠁿",
+                "xp": 10
+              },
+              {
+                "id": "nov_news",
+                "title": "Follow one story you don't understand",
+                "detail": "Read the background until you could explain both sides.",
+                "icon": "📰",
+                "xp": 10
+              }
+            ]
+          },
+          {
+            "title": "Research: how to travel",
+            "steps": [
+              {
+                "id": "nov_passport",
+                "title": "Check your passport and visa dates",
+                "detail": "Expiry, blank pages, how travel affects your UK status. Reminders six months before.",
+                "icon": "🛂",
+                "xp": 15
+              },
+              {
+                "id": "nov_visas",
+                "title": "List where you can go, and what it takes",
+                "detail": "Visa-free, on arrival, or apply first. For your passport, from official sites.",
+                "icon": "📋",
+                "xp": 15
+              },
+              {
+                "id": "nov_five",
+                "title": "Pick five places you want to see",
+                "detail": "One line each on why. Real reasons, not photos.",
+                "icon": "📍",
+                "xp": 10
+              },
+              {
+                "id": "nov_cheap",
+                "title": "Learn how to travel cheaply",
+                "detail": "Flight alerts, shoulder season, hostels, city passes, one-bag packing.",
+                "icon": "💷",
+                "xp": 10
+              },
+              {
+                "id": "nov_halal",
+                "title": "Check food and prayer for your top place",
+                "detail": "Halal food, mosques, local customs, how to dress.",
+                "icon": "🕋",
+                "xp": 10
+              }
+            ]
+          },
+          {
+            "title": "Practise: eyes open",
+            "steps": [
+              {
+                "id": "nov_photo",
+                "title": "Learn three photo rules",
+                "detail": "Light first, thirds, get closer. Take twenty photos of one ordinary thing.",
+                "icon": "📷",
+                "xp": 10
+              },
+              {
+                "id": "nov_museum",
+                "title": "Spend an afternoon in one museum",
+                "detail": "The Hunterian or the Riverside. One floor, slowly.",
+                "icon": "🏛️",
+                "xp": 15
+              },
+              {
+                "id": "nov_eat",
+                "title": "Eat something from a country you don't know",
+                "detail": "Glasgow has most of them. Ask what to order.",
+                "icon": "🍜",
+                "xp": 15
+              },
+              {
+                "id": "nov_phrase",
+                "title": "Learn ten phrases in a new language",
+                "detail": "Hello, thank you, sorry, how much, delicious. Say them out loud.",
+                "icon": "🗣️",
+                "xp": 10
+              },
+              {
+                "id": "nov_visitor",
+                "title": "Ask someone from elsewhere about home",
+                "detail": "What do people always get wrong about it?",
+                "icon": "💬",
+                "xp": 15
+              }
+            ]
+          },
+          {
+            "title": "Create: a trip that is ready",
+            "steps": [
+              {
+                "id": "nov_trip",
+                "title": "Plan one trip day by day",
+                "detail": "Travel, beds, three things to do, one empty afternoon.",
+                "icon": "🗓️",
+                "xp": 20
+              },
+              {
+                "id": "nov_cost",
+                "title": "Cost it properly",
+                "detail": "Everything, plus 15%. Then divide by the months until you go.",
+                "icon": "🧮",
+                "xp": 10
+              },
+              {
+                "id": "nov_album",
+                "title": "Make a small album of the year",
+                "detail": "Thirty photos from January to now. Print a few.",
+                "icon": "🖼️",
+                "xp": 15
+              },
+              {
+                "id": "nov_again",
+                "title": "Do the map quiz again",
+                "detail": "Compare with week 1.",
+                "icon": "🗺️",
+                "xp": 10
+              },
+              {
+                "id": "nov_file",
+                "title": "Finish your travel file",
+                "detail": "Documents, visa rules, packing list, the trip, the next four places. What you keep from November.",
+                "icon": "📖",
+                "xp": 30
+              }
+            ]
+          }
+        ]
+      },
+      "missions": [
+        {
+          "id": "project",
+          "title": "Finish 16 of the 20 steps",
+          "description": "Not all of them. Enough that the month was real.",
+          "target": 16,
+          "counts": "steps",
+          "xp": 250,
+          "builds": "life_exp"
+        },
+        {
+          "id": "fact",
+          "title": "One country, 20 days",
+          "description": "Twenty places that were only names before.",
+          "target": 20,
+          "counts": "item",
+          "item": "nov_fact",
+          "xp": 200,
+          "builds": "life_exp"
+        },
+        {
+          "id": "quran",
+          "title": "18 Quran sessions",
+          "description": "Five a week now.",
+          "target": 18,
+          "counts": "item",
+          "item": "quran",
+          "xp": 200,
+          "builds": "deen"
+        }
+      ],
+      "side_quest": {
+        "title": "Botanic Gardens in the rain",
+        "description": "Sit in the glasshouses for an hour. No laptop.",
+        "story": "It is dark by four. Find somewhere green.",
+        "hike": false,
+        "builds": "life_exp"
+      }
+    },
+    {
+      "month": 12,
+      "codename": "Order",
+      "focus": "Life administration and long-term planning",
+      "steps": [
+        "Put every document in one safe place.",
+        "Understand your status, contract and rights.",
+        "Be ready for the boring emergencies.",
+        "Review the year and plan the next ones."
+      ],
+      "success": "A life file someone else could use in an emergency, and a plan for the next five years.",
+      "level_up": "Quran: every day, 10 minutes. Learning drops back to 2 a week.",
+      "prayers_per_day": 3,
+      "solid_day_percent": 80,
+      "arc": {
+        "title": "Promised Day",
+        "series": "Fullmetal Alchemist",
+        "chapter": "Promised Day",
+        "quote": "Equivalent exchange. What you put in is what you get back.",
+        "emoji": "⚗️",
+        "color": "#F44336",
+        "scene": "alchemy"
+      },
+      "project": {
+        "title": "Your life, in order",
+        "builds": "discipline",
+        "daily": [
+          {
+            "id": "dec_one",
+            "title": "Clear one small thing",
+            "short": "One small thing",
+            "icon": "📥",
+            "detail": "An email, a form, a drawer. Five minutes, finished.",
+            "xp": 5
+          }
+        ],
+        "weekly": [
+          {
+            "id": "dec_admin",
+            "title": "Admin hour",
+            "short": "Admin hour",
+            "icon": "🗃️",
+            "detail": "Tea, music, the list. Stop after an hour.",
+            "xp": 15,
+            "days": [
+              "sun"
+            ]
+          }
+        ],
+        "weeks": [
+          {
+            "title": "Learn: what you should know",
+            "steps": [
+              {
+                "id": "dec_status",
+                "title": "Write down your immigration position",
+                "detail": "Visa type, expiry, conditions, what comes next and by when. From gov.uk and your own papers.",
+                "icon": "🛂",
+                "xp": 20
+              },
+              {
+                "id": "dec_route",
+                "title": "Write up one backup visa route",
+                "detail": "What it needs, which parts you already have. A proper adviser if it gets complicated.",
+                "icon": "🧭",
+                "xp": 20
+              },
+              {
+                "id": "dec_contract",
+                "title": "Read your employment contract",
+                "detail": "Notice, sick pay, holiday, overtime, who owns side projects.",
+                "icon": "📄",
+                "xp": 15
+              },
+              {
+                "id": "dec_rights",
+                "title": "Learn your consumer rights",
+                "detail": "Refunds, faulty goods, Section 75, cancelling online orders. Citizens Advice has it all.",
+                "icon": "⚖️",
+                "xp": 10
+              },
+              {
+                "id": "dec_tenant",
+                "title": "Learn your rights as a tenant",
+                "detail": "Deposit scheme, repairs, notice. Shelter Scotland explains it well.",
+                "icon": "🏠",
+                "xp": 10
+              }
+            ]
+          },
+          {
+            "title": "Research: find everything",
+            "steps": [
+              {
+                "id": "dec_docs",
+                "title": "Gather every important document",
+                "detail": "Passport, visa, birth certificate, degrees, contracts, tax, tenancy. One pile.",
+                "icon": "🗂️",
+                "xp": 20
+              },
+              {
+                "id": "dec_scan",
+                "title": "Scan them all",
+                "detail": "Clear names with dates, in a folder that is backed up and locked.",
+                "icon": "📱",
+                "xp": 15
+              },
+              {
+                "id": "dec_missing",
+                "title": "List what is missing or expiring",
+                "detail": "And the first step to fix each one.",
+                "icon": "🔎",
+                "xp": 10
+              },
+              {
+                "id": "dec_passwords",
+                "title": "Set up a password manager",
+                "detail": "Start with email and bank. Two-step login on both.",
+                "icon": "🔐",
+                "xp": 20
+              },
+              {
+                "id": "dec_insurance",
+                "title": "Check every policy you have",
+                "detail": "What it covers, when it ends, whether it is still worth it.",
+                "icon": "☂️",
+                "xp": 10
+              }
+            ]
+          },
+          {
+            "title": "Practise: close the loops",
+            "steps": [
+              {
+                "id": "dec_ice",
+                "title": "Write your emergency page",
+                "detail": "Contacts, medical details, landlord, bank numbers. One copy at home, one with someone you trust.",
+                "icon": "🆘",
+                "xp": 15
+              },
+              {
+                "id": "dec_kit",
+                "title": "Put together a home emergency kit",
+                "detail": "Torch, batteries, power bank, first aid, some cash, a little food.",
+                "icon": "🧰",
+                "xp": 10
+              },
+              {
+                "id": "dec_backup",
+                "title": "Back up your phone and laptop",
+                "detail": "Then try restoring one file, or it is only a hope.",
+                "icon": "💾",
+                "xp": 15
+              },
+              {
+                "id": "dec_inbox",
+                "title": "Empty your inbox and unsubscribe",
+                "detail": "Twenty minutes. Keep only what a person sent you.",
+                "icon": "📧",
+                "xp": 10
+              },
+              {
+                "id": "dec_board",
+                "title": "Go through the 2027 board",
+                "detail": "Tick what is true. Leave the rest without guilt.",
+                "icon": "📌",
+                "xp": 15
+              }
+            ]
+          },
+          {
+            "title": "Create: the next chapter",
+            "steps": [
+              {
+                "id": "dec_numbers",
+                "title": "Compare January with now",
+                "detail": "Savings, weight, lifts, prayers, Book of Self. Screenshot both.",
+                "icon": "📊",
+                "xp": 15
+              },
+              {
+                "id": "dec_worked",
+                "title": "Write what worked and what to drop",
+                "detail": "Of twelve subjects, which three changed you most?",
+                "icon": "✍️",
+                "xp": 15
+              },
+              {
+                "id": "dec_five",
+                "title": "Write where you want to be in five years",
+                "detail": "Work, home, family, deen, health. One paragraph each.",
+                "icon": "🔭",
+                "xp": 20
+              },
+              {
+                "id": "dec_next",
+                "title": "Choose 2028's twelve subjects",
+                "detail": "Or fewer. Build them in the app the same way.",
+                "icon": "🗓️",
+                "xp": 15
+              },
+              {
+                "id": "dec_file",
+                "title": "Finish your life file",
+                "detail": "Documents, emergency page, plan, and all twelve guides in one folder. What you keep from 2027.",
+                "icon": "📖",
+                "xp": 30
+              }
+            ]
+          }
+        ]
+      },
+      "missions": [
+        {
+          "id": "project",
+          "title": "Finish 16 of the 20 steps",
+          "description": "Not all of them. Enough that the month was real.",
+          "target": 16,
+          "counts": "steps",
+          "xp": 250,
+          "builds": "discipline"
+        },
+        {
+          "id": "quran",
+          "title": "Quran, 24 days",
+          "description": "Ten minutes. Every day is the aim, most days is the win.",
+          "target": 24,
+          "counts": "item",
+          "item": "quran",
+          "xp": 200,
+          "builds": "deen"
+        },
+        {
+          "id": "solid",
+          "title": "22 solid days",
+          "description": "Finish the year the way you mean to start the next.",
+          "target": 22,
+          "counts": "solid_days",
+          "xp": 200,
+          "builds": "discipline"
+        }
+      ],
+      "side_quest": {
+        "title": "Write to the you of 2028",
+        "description": "One page. What changed, what did not, what you are proud of. Seal it.",
+        "story": "You will be glad you were honest.",
+        "hike": false,
+        "builds": "life_exp"
+      }
+    }
+  ],
+  "goals": {
+    "pink": [
+      {
+        "group": "What defines the year",
+        "goals": [
+          {
+            "id": "p1",
+            "title": "Secure my career and UK future",
+            "builds": "wealth",
+            "detail": "Secure an open-ended NMIS position or another suitable AI engineering role, and establish a credible long-term UK immigration pathway."
+          },
+          {
+            "id": "p2",
+            "title": "Reach £18,000–£19,000 in savings",
+            "builds": "wealth",
+            "detail": "Save approximately £12,000 during 2027 while staying financially stable and keeping trading separate from essential savings.",
+            "counter": {
+              "of": "mission",
+              "id": "save",
+              "target": 12,
+              "unit": "months saved"
+            }
+          },
+          {
+            "id": "p3",
+            "title": "Build a stronger physique",
+            "builds": "strength",
+            "detail": "Around 100 gym sessions, training twice a week, improving strength and working towards 67–70 kg.",
+            "counter": {
+              "of": "item",
+              "id": "gym",
+              "target": 100,
+              "unit": "sessions"
+            }
+          },
+          {
+            "id": "p4",
+            "title": "Re-establish my religious practice",
+            "builds": "deen",
+            "detail": "A consistent five-daily-prayer routine, and a rebuilt connection with Quran and my religious community.",
+            "counter": {
+              "of": "all_prayers",
+              "unit": "days with all prayers"
+            }
+          },
+          {
+            "id": "p5",
+            "title": "Live a more fulfilling and adventurous life",
+            "builds": "life_exp",
+            "detail": "Visit Pakistan for my father's birthday if possible, at least four hikes, and more time for social and enjoyable experiences.",
+            "counter": {
+              "of": "hikes",
+              "target": 4,
+              "unit": "hikes"
+            }
+          }
+        ]
+      }
+    ],
+    "yellow": [
+      {
+        "group": "Career + immigration",
+        "goals": [
+          {
+            "id": "y1",
+            "title": "Secure the open-ended NMIS position or actively pursue suitable alternatives",
+            "builds": "wealth"
+          },
+          {
+            "id": "y2",
+            "title": "Have a career progression and immigration discussion with my manager",
+            "builds": "wealth"
+          },
+          {
+            "id": "y3",
+            "title": "Update CV, LinkedIn and portfolio with my NMIS research engineering experience",
+            "builds": "wealth"
+          },
+          {
+            "id": "y4",
+            "title": "Identify and prepare at least one viable alternative UK visa pathway",
+            "builds": "wealth"
+          }
+        ]
+      },
+      {
+        "group": "Technical",
+        "goals": [
+          {
+            "id": "y5",
+            "title": "Complete a structured C++ and CUDA learning programme",
+            "builds": "intellect"
+          },
+          {
+            "id": "y6",
+            "title": "Build and benchmark one substantial GPU computing project",
+            "builds": "intellect"
+          },
+          {
+            "id": "y7",
+            "title": "Document and publish one substantial AI engineering or research project on GitHub",
+            "builds": "intellect"
+          }
+        ]
+      },
+      {
+        "group": "Money",
+        "goals": [
+          {
+            "id": "y8",
+            "title": "Save £1,000 every month when employed",
+            "builds": "wealth",
+            "counter": {
+              "of": "mission",
+              "id": "save",
+              "target": 12,
+              "unit": "months saved"
+            }
+          },
+          {
+            "id": "y9",
+            "title": "Review spending, savings and financial position every month",
+            "builds": "wealth",
+            "counter": {
+              "of": "mission",
+              "id": "money_review",
+              "target": 12,
+              "unit": "reviews"
+            }
+          },
+          {
+            "id": "y10",
+            "title": "Maintain a separate emergency fund and a documented risk strategy for trading",
+            "builds": "wealth"
+          }
+        ]
+      },
+      {
+        "group": "Fitness",
+        "goals": [
+          {
+            "id": "y11",
+            "title": "Complete my Saturday gym session every week",
+            "builds": "strength",
+            "counter": {
+              "of": "item",
+              "id": "gym",
+              "day": "sat",
+              "target": 52,
+              "unit": "Saturdays"
+            }
+          },
+          {
+            "id": "y12",
+            "title": "Complete my Sunday gym session every week",
+            "builds": "strength",
+            "counter": {
+              "of": "item",
+              "id": "gym",
+              "day": "sun",
+              "target": 52,
+              "unit": "Sundays"
+            }
+          },
+          {
+            "id": "y13",
+            "title": "Record weight and strength progress every week, with consistent nutrition",
+            "builds": "strength",
+            "counter": {
+              "of": "item",
+              "id": "weigh_in",
+              "unit": "weigh-ins"
+            }
+          }
+        ]
+      },
+      {
+        "group": "Religion + spirituality",
+        "goals": [
+          {
+            "id": "y14",
+            "title": "Establish all five daily prayers as a consistent routine",
+            "builds": "deen",
+            "counter": {
+              "of": "all_prayers",
+              "unit": "days with all prayers"
+            }
+          },
+          {
+            "id": "y15",
+            "title": "Read Quran for at least 10 minutes every day",
+            "builds": "deen",
+            "counter": {
+              "of": "item",
+              "id": "quran",
+              "unit": "days read"
+            }
+          },
+          {
+            "id": "y16",
+            "title": "Plan religious events, community activities and annual leave in advance",
+            "builds": "deen"
+          }
+        ]
+      },
+      {
+        "group": "Lifestyle + experiences",
+        "goals": [
+          {
+            "id": "y17",
+            "title": "Complete at least four proper hiking trips",
+            "builds": "life_exp",
+            "counter": {
+              "of": "hikes",
+              "target": 4,
+              "unit": "hikes"
+            }
+          },
+          {
+            "id": "y18",
+            "title": "Plan and organise the Pakistan visit for my father's 50th birthday, subject to arrangements and budget",
+            "builds": "life_exp"
+          },
+          {
+            "id": "y19",
+            "title": "Try at least one regular recreational or social activity, such as badminton",
+            "builds": "life_exp"
+          }
+        ]
+      }
+    ],
+    "blue": [
+      {
+        "group": "Career + professional",
+        "goals": [
+          {
+            "id": "b1",
+            "title": "Become a specialist AI systems and GPU computing engineer",
+            "builds": "intellect"
+          },
+          {
+            "id": "b2",
+            "title": "Develop advanced C++ programming proficiency",
+            "builds": "intellect"
+          },
+          {
+            "id": "b3",
+            "title": "Become proficient in CUDA and GPU optimisation",
+            "builds": "intellect"
+          },
+          {
+            "id": "b4",
+            "title": "Understand GPU architecture, parallel computing and memory hierarchies",
+            "builds": "intellect"
+          },
+          {
+            "id": "b5",
+            "title": "Build a portfolio of substantial GPU engineering projects",
+            "builds": "intellect"
+          },
+          {
+            "id": "b6",
+            "title": "Become an established AI research engineer",
+            "builds": "intellect"
+          },
+          {
+            "id": "b7",
+            "title": "Contribute to meaningful research and open-source projects",
+            "builds": "intellect"
+          },
+          {
+            "id": "b8",
+            "title": "Progress towards a senior AI engineering or research engineering position",
+            "builds": "wealth"
+          }
+        ]
+      },
+      {
+        "group": "UK career + immigration",
+        "goals": [
+          {
+            "id": "b9",
+            "title": "Obtain a long-term UK work visa",
+            "builds": "wealth"
+          },
+          {
+            "id": "b10",
+            "title": "Qualify for the Global Talent Visa",
+            "builds": "wealth"
+          },
+          {
+            "id": "b11",
+            "title": "Establish a clear pathway towards UK settlement",
+            "builds": "wealth"
+          },
+          {
+            "id": "b12",
+            "title": "Progress into a higher-grade engineering position",
+            "builds": "wealth"
+          },
+          {
+            "id": "b13",
+            "title": "Build a strong professional network in the UK",
+            "builds": "wealth"
+          },
+          {
+            "id": "b14",
+            "title": "Establish a stable, long-term career in the UK",
+            "builds": "wealth"
+          }
+        ]
+      },
+      {
+        "group": "Financial independence",
+        "goals": [
+          {
+            "id": "b15",
+            "title": "Build a six-month emergency fund",
+            "builds": "wealth"
+          },
+          {
+            "id": "b16",
+            "title": "Accumulate a substantial halal investment portfolio",
+            "builds": "wealth"
+          },
+          {
+            "id": "b17",
+            "title": "Build a house deposit",
+            "builds": "wealth"
+          },
+          {
+            "id": "b18",
+            "title": "Purchase my first car",
+            "builds": "wealth"
+          },
+          {
+            "id": "b19",
+            "title": "Become financially independent without relying on family",
+            "builds": "wealth"
+          },
+          {
+            "id": "b20",
+            "title": "Build sufficient savings to support major family expenses",
+            "builds": "wealth"
+          },
+          {
+            "id": "b21",
+            "title": "Develop a sustainable long-term financial plan",
+            "builds": "wealth"
+          }
+        ]
+      },
+      {
+        "group": "Physical health",
+        "goals": [
+          {
+            "id": "b22",
+            "title": "Reach 68–70 kg with improved muscle development",
+            "builds": "strength"
+          },
+          {
+            "id": "b23",
+            "title": "Develop a strong and athletic physique",
+            "builds": "strength"
+          },
+          {
+            "id": "b24",
+            "title": "Build a consistent long-term gym routine",
+            "builds": "strength"
+          },
+          {
+            "id": "b25",
+            "title": "Progressively improve strength across major exercises",
+            "builds": "strength"
+          },
+          {
+            "id": "b26",
+            "title": "Establish a sustainable and nutritious diet",
+            "builds": "strength"
+          },
+          {
+            "id": "b27",
+            "title": "Become capable of completing challenging hikes and outdoor activities",
+            "builds": "strength"
+          }
+        ]
+      },
+      {
+        "group": "Religion + cultural identity",
+        "goals": [
+          {
+            "id": "b28",
+            "title": "Establish consistent five-daily-prayer habits",
+            "builds": "deen"
+          },
+          {
+            "id": "b29",
+            "title": "Develop a strong and lasting connection with the Quran",
+            "builds": "deen"
+          },
+          {
+            "id": "b30",
+            "title": "Resume and progress with Quran memorisation",
+            "builds": "deen"
+          },
+          {
+            "id": "b31",
+            "title": "Become more involved in the Dawoodi Bohra community",
+            "builds": "deen"
+          },
+          {
+            "id": "b32",
+            "title": "Attend important religious gatherings and events",
+            "builds": "deen"
+          },
+          {
+            "id": "b33",
+            "title": "Strengthen my understanding of Islam and religious knowledge",
+            "builds": "deen"
+          },
+          {
+            "id": "b34",
+            "title": "Maintain a stronger connection with my cultural identity",
+            "builds": "deen"
+          },
+          {
+            "id": "b35",
+            "title": "Build a lifestyle that accommodates my religious commitments",
+            "builds": "deen"
+          }
+        ]
+      },
+      {
+        "group": "Family + personal life",
+        "goals": [
+          {
+            "id": "b36",
+            "title": "Relocate Abu to Dubai",
+            "builds": "life_exp"
+          },
+          {
+            "id": "b37",
+            "title": "Build towards marriage and family life",
+            "builds": "life_exp"
+          },
+          {
+            "id": "b38",
+            "title": "Establish a comfortable home of my own",
+            "builds": "life_exp"
+          },
+          {
+            "id": "b39",
+            "title": "Build and maintain three close friendships",
+            "builds": "life_exp"
+          },
+          {
+            "id": "b40",
+            "title": "Develop a healthy romantic relationship",
+            "builds": "life_exp"
+          },
+          {
+            "id": "b41",
+            "title": "Maintain regular contact with family",
+            "builds": "life_exp"
+          },
+          {
+            "id": "b42",
+            "title": "Become financially capable of supporting my family",
+            "builds": "wealth"
+          },
+          {
+            "id": "b43",
+            "title": "Take at least one substantial nature-focused trip every year",
+            "builds": "life_exp"
+          },
+          {
+            "id": "b44",
+            "title": "Explore different countries and cultures",
+            "builds": "life_exp"
+          },
+          {
+            "id": "b45",
+            "title": "Develop a fulfilling lifestyle with meaningful experiences outside work",
+            "builds": "life_exp"
+          }
+        ]
+      }
+    ]
+  },
+  "book": [
+    {
+      "id": "deen",
+      "name": "Deen",
+      "icon": "🌙",
+      "color": "#C9A84C",
+      "start": 26,
+      "year_goal": 46,
+      "life_goal": 80,
+      "points_per_level": 900,
+      "tiers": [
+        {
+          "name": "Ghafil",
+          "subtitle": "The Heedless: disconnected from faith",
+          "from": 0,
+          "quests": [
+            {
+              "id": "deen_why",
+              "title": "Learn why salah matters",
+              "description": "Watch one video or read one article about why Muslims pray. The purpose before the practice."
+            },
+            {
+              "id": "deen_dua",
+              "title": "Say one dua before sleeping",
+              "description": "Just one. Ayatul Kursi, or even Bismillah. End the day with Allah."
+            }
+          ]
+        },
+        {
+          "name": "Mubtadi",
+          "subtitle": "The Beginner: faith by name only",
+          "from": 16,
+          "quests": [
+            {
+              "id": "deen_one_session",
+              "title": "Pray at least one session, 30 days",
+              "description": "Any of the three. Pick the one you can realistically protect.",
+              "counter": {
+                "of": "any_prayer",
+                "target": 30,
+                "unit": "days"
+              }
+            },
+            {
+              "id": "deen_quran_start",
+              "title": "10 Quran sessions",
+              "description": "You have the 30th juz memorised. Now read with meaning.",
+              "counter": {
+                "of": "item",
+                "id": "quran",
+                "target": 10,
+                "unit": "sessions"
+              }
+            },
+            {
+              "id": "deen_duas",
+              "title": "Learn the meaning of your daily duas",
+              "description": "Subhanallah, Alhamdulillah, Allahu Akbar. Know what you are saying when you say it."
+            }
+          ]
+        },
+        {
+          "name": "Mumtathil",
+          "subtitle": "The Compliant: bare minimum, Ramadan Muslim",
+          "from": 31,
+          "quests": [
+            {
+              "id": "deen_all_five",
+              "title": "All five prayers, 60 days",
+              "description": "Fajr, Zohr with Asr, Maghrib with Isha. This is where the foundation is built.",
+              "counter": {
+                "of": "all_prayers",
+                "target": 60,
+                "unit": "days"
+              }
+            },
+            {
+              "id": "deen_fajr",
+              "title": "Fajr, 60 mornings",
+              "description": "Won the night before, every time.",
+              "counter": {
+                "of": "item",
+                "id": "fajr",
+                "target": 60,
+                "unit": "mornings"
+              }
+            },
+            {
+              "id": "deen_quran_habit",
+              "title": "60 Quran sessions",
+              "description": "A page with its translation. Understand what is being said to you.",
+              "counter": {
+                "of": "item",
+                "id": "quran",
+                "target": 60,
+                "unit": "sessions"
+              }
+            },
+            {
+              "id": "deen_fast",
+              "title": "Fast one voluntary day",
+              "description": "Outside Ramadan. A Monday or a Thursday."
+            }
+          ]
+        },
+        {
+          "name": "Mustaqim",
+          "subtitle": "The Consistent: all 5 prayers, reads Quran",
+          "from": 46,
+          "quests": [
+            {
+              "id": "deen_200",
+              "title": "All five prayers, 200 days",
+              "description": "Past the point where it is a project. It is just what you do.",
+              "counter": {
+                "of": "all_prayers",
+                "target": 200,
+                "unit": "days"
+              }
+            },
+            {
+              "id": "deen_tahajjud",
+              "title": "Tahajjud once a week for a month",
+              "description": "Two rakah before Fajr, even ten minutes earlier."
+            },
+            {
+              "id": "deen_sadaqah",
+              "title": "Give sadaqah every week",
+              "description": "Even £1. Set up something recurring, so it does not depend on mood."
+            },
+            {
+              "id": "deen_surah",
+              "title": "Study one surah properly",
+              "description": "Yusuf, Kahf or Rahman. Read the tafsir, know the story."
+            }
+          ]
+        },
+        {
+          "name": "Muttaqi",
+          "subtitle": "The Mindful: prays with heart, gives charity",
+          "from": 61,
+          "quests": [
+            {
+              "id": "deen_hifz",
+              "title": "Memorise a new surah",
+              "description": "You have the 30th juz. Add Mulk or Waqiah, and use it in your prayers."
+            },
+            {
+              "id": "deen_book",
+              "title": "Read a book on Islamic thought",
+              "description": "Al-Ghazali, Ibn Arabi or Nahjul Balagha. Past ritual, into understanding."
+            },
+            {
+              "id": "deen_community",
+              "title": "Take a role in the community",
+              "description": "Not only attending. Something people rely on you for."
+            }
+          ]
+        },
+        {
+          "name": "Aabid",
+          "subtitle": "The Devoted: Tahajjud, deep knowledge, akhlaq",
+          "from": 75,
+          "quests": [
+            {
+              "id": "deen_nightly",
+              "title": "Make Tahajjud nightly",
+              "description": "Two rakah is enough. The regularity is the point."
+            },
+            {
+              "id": "deen_khatm",
+              "title": "Read the whole Quran with meaning",
+              "description": "Cover to cover, in translation as well."
+            }
+          ]
+        },
+        {
+          "name": "Wali",
+          "subtitle": "The Near One: rare, complete tawakkul",
+          "from": 88,
+          "quests": [
+            {
+              "id": "deen_deepen",
+              "title": "Keep going",
+              "description": "What brought you here is what keeps you here."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "strength",
+      "name": "Strength",
+      "icon": "⚔️",
+      "color": "#E05C3A",
+      "start": 22,
+      "year_goal": 42,
+      "life_goal": 72,
+      "points_per_level": 500,
+      "tiers": [
+        {
+          "name": "Frail",
+          "subtitle": "Body neglected, minimal capacity",
+          "from": 0,
+          "quests": [
+            {
+              "id": "str_meals",
+              "title": "Three proper meals, 7 days",
+              "description": "Fuel before exercise.",
+              "counter": {
+                "of": "item",
+                "id": "meals",
+                "target": 7,
+                "unit": "days"
+              }
+            },
+            {
+              "id": "str_first",
+              "title": "First 4 gym sessions",
+              "description": "Turning up is the whole task.",
+              "counter": {
+                "of": "item",
+                "id": "gym",
+                "target": 4,
+                "unit": "sessions"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Weak",
+          "subtitle": "Underweight, no foundation of strength",
+          "from": 16,
+          "quests": [
+            {
+              "id": "str_16",
+              "title": "16 gym sessions",
+              "description": "Two months without a gap. The habit comes before the numbers.",
+              "counter": {
+                "of": "item",
+                "id": "gym",
+                "target": 16,
+                "unit": "sessions"
+              }
+            },
+            {
+              "id": "str_eat",
+              "title": "Three proper meals, 40 days",
+              "description": "You cannot build muscle out of nothing.",
+              "counter": {
+                "of": "item",
+                "id": "meals",
+                "target": 40,
+                "unit": "days"
+              }
+            },
+            {
+              "id": "str_62",
+              "title": "Reach 62 kg",
+              "description": "Eat enough, weigh in weekly, let it take the weeks it takes.",
+              "counter": {
+                "of": "weight",
+                "target": 62,
+                "unit": "kg"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Developing",
+          "subtitle": "Building a baseline, doing the basics",
+          "from": 31,
+          "quests": [
+            {
+              "id": "str_60s",
+              "title": "60 gym sessions",
+              "description": "Same two days. Beat one lift every time.",
+              "counter": {
+                "of": "item",
+                "id": "gym",
+                "target": 60,
+                "unit": "sessions"
+              }
+            },
+            {
+              "id": "str_65",
+              "title": "Reach 65 kg",
+              "description": "Keep the surplus. A shake counts: banana, oats, peanut butter, milk.",
+              "counter": {
+                "of": "weight",
+                "target": 65,
+                "unit": "kg"
+              }
+            },
+            {
+              "id": "str_bench",
+              "title": "Bench press your bodyweight",
+              "description": "One clean rep."
+            },
+            {
+              "id": "str_hikes",
+              "title": "Two proper hikes",
+              "description": "Legs and lungs, outside.",
+              "counter": {
+                "of": "hikes",
+                "target": 2,
+                "unit": "hikes"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Capable",
+          "subtitle": "Healthy weight, consistent training",
+          "from": 46,
+          "quests": [
+            {
+              "id": "str_100",
+              "title": "100 gym sessions",
+              "description": "The number for the year.",
+              "counter": {
+                "of": "item",
+                "id": "gym",
+                "target": 100,
+                "unit": "sessions"
+              }
+            },
+            {
+              "id": "str_67",
+              "title": "Reach 67 kg",
+              "description": "The 2027 goal. A strong frame, built slowly.",
+              "counter": {
+                "of": "weight",
+                "target": 67,
+                "unit": "kg"
+              }
+            },
+            {
+              "id": "str_squat",
+              "title": "Squat 80 kg for reps",
+              "description": "Five of them, full depth."
+            },
+            {
+              "id": "str_run",
+              "title": "Run 5 km without stopping",
+              "description": "Start with walk-jog intervals and build."
+            }
+          ]
+        },
+        {
+          "name": "Conditioned",
+          "subtitle": "Visible fitness, above average strength",
+          "from": 61,
+          "quests": [
+            {
+              "id": "str_250",
+              "title": "250 gym sessions",
+              "description": "Years, not months.",
+              "counter": {
+                "of": "item",
+                "id": "gym",
+                "target": 250,
+                "unit": "sessions"
+              }
+            },
+            {
+              "id": "str_dead",
+              "title": "Deadlift 1.5 times your bodyweight",
+              "description": "With a back you would be happy to film."
+            },
+            {
+              "id": "str_dips",
+              "title": "20 dips unbroken",
+              "description": "Controlled and deep."
+            }
+          ]
+        },
+        {
+          "name": "Athletic",
+          "subtitle": "Top 15%: strong, fast, disciplined body",
+          "from": 75,
+          "quests": [
+            {
+              "id": "str_skill",
+              "title": "Learn one bodyweight skill",
+              "description": "L-sit, muscle-up or handstand. Pick one and own it."
+            },
+            {
+              "id": "str_munro",
+              "title": "Climb a Munro",
+              "description": "A real mountain day, start to finish."
+            }
+          ]
+        },
+        {
+          "name": "Formidable",
+          "subtitle": "Top 5%: elite conditioning, respected physique",
+          "from": 88,
+          "quests": [
+            {
+              "id": "str_help",
+              "title": "Help someone else start",
+              "description": "Pass it on."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "intellect",
+      "name": "Intellect",
+      "icon": "🧠",
+      "color": "#4A9EDB",
+      "start": 78,
+      "year_goal": 84,
+      "life_goal": 92,
+      "points_per_level": 900,
+      "tiers": [
+        {
+          "name": "Unschooled",
+          "subtitle": "Basic literacy and awareness",
+          "from": 0,
+          "quests": [
+            {
+              "id": "int_book0",
+              "title": "Finish one non-fiction book",
+              "description": "Cover to cover."
+            }
+          ]
+        },
+        {
+          "name": "Literate",
+          "subtitle": "General education, functional knowledge",
+          "from": 21,
+          "quests": [
+            {
+              "id": "int_course",
+              "title": "Finish an online course",
+              "description": "With the assignments, not just the videos."
+            }
+          ]
+        },
+        {
+          "name": "Educated",
+          "subtitle": "University level, can reason and learn",
+          "from": 39,
+          "quests": [
+            {
+              "id": "int_scratch",
+              "title": "Build something from scratch",
+              "description": "Your idea, your code, your bugs."
+            }
+          ]
+        },
+        {
+          "name": "Proficient",
+          "subtitle": "High achieving, mastery in a domain",
+          "from": 55,
+          "quests": [
+            {
+              "id": "int_compete",
+              "title": "Win something",
+              "description": "A hackathon or a competition. Built under pressure."
+            }
+          ]
+        },
+        {
+          "name": "Sharp",
+          "subtitle": "Top academic, first in class, prize winner",
+          "from": 69,
+          "quests": [
+            {
+              "id": "int_sessions",
+              "title": "40 learning sessions",
+              "description": "C++, CUDA, papers. Small and regular beats a lost weekend.",
+              "counter": {
+                "of": "item",
+                "id": "learning",
+                "target": 40,
+                "unit": "sessions"
+              }
+            },
+            {
+              "id": "int_gpu",
+              "title": "Finish one GPU project",
+              "description": "Built, benchmarked and documented on GitHub. One finished beats three started."
+            },
+            {
+              "id": "int_tech_book",
+              "title": "Read one technical book",
+              "description": "A book, not tutorials."
+            }
+          ]
+        },
+        {
+          "name": "Formidable",
+          "subtitle": "Deep expertise and real-world impact",
+          "from": 81,
+          "quests": [
+            {
+              "id": "int_100",
+              "title": "100 learning sessions",
+              "description": "The long version.",
+              "counter": {
+                "of": "item",
+                "id": "learning",
+                "target": 100,
+                "unit": "sessions"
+              }
+            },
+            {
+              "id": "int_lead",
+              "title": "Lead a technical project at work",
+              "description": "End to end: the design, the decisions, the delivery."
+            },
+            {
+              "id": "int_oss",
+              "title": "Contribute to open source that others use",
+              "description": "A merged change, a released tool, a published finding."
+            },
+            {
+              "id": "int_mentor",
+              "title": "Mentor someone junior",
+              "description": "Teaching forces mastery."
+            }
+          ]
+        },
+        {
+          "name": "Exceptional",
+          "subtitle": "Research-grade, original thinker, rare talent",
+          "from": 91,
+          "quests": [
+            {
+              "id": "int_original",
+              "title": "Make something original",
+              "description": "New research, or a system that changes how people work."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wealth",
+      "name": "Wealth",
+      "icon": "💷",
+      "color": "#2FA39A",
+      "start": 30,
+      "year_goal": 44,
+      "life_goal": 80,
+      "points_per_level": 400,
+      "tiers": [
+        {
+          "name": "Dependent",
+          "subtitle": "Living on other people's money",
+          "from": 0,
+          "quests": [
+            {
+              "id": "wea_income",
+              "title": "Earn your own living",
+              "description": "Rent and food, from your own pay."
+            }
+          ]
+        },
+        {
+          "name": "Earning",
+          "subtitle": "A job, and not much set aside yet",
+          "from": 16,
+          "quests": [
+            {
+              "id": "wea_3",
+              "title": "Save for 3 months running",
+              "description": "£1,000 each month, moved the day you are paid.",
+              "counter": {
+                "of": "mission",
+                "id": "save",
+                "target": 3,
+                "unit": "months"
+              }
+            },
+            {
+              "id": "wea_see",
+              "title": "3 money reviews",
+              "description": "You cannot steer what you do not look at.",
+              "counter": {
+                "of": "mission",
+                "id": "money_review",
+                "target": 3,
+                "unit": "reviews"
+              }
+            },
+            {
+              "id": "wea_talk",
+              "title": "Have the talk with your manager",
+              "description": "Open-ended position, progression, sponsorship. Ask directly."
+            }
+          ]
+        },
+        {
+          "name": "Saving",
+          "subtitle": "Money goes aside every month",
+          "from": 31,
+          "quests": [
+            {
+              "id": "wea_12k",
+              "title": "£12,000 saved",
+              "description": "Two thirds of the way to the 2027 goal.",
+              "counter": {
+                "of": "savings",
+                "target": 12000,
+                "unit": "saved"
+              }
+            },
+            {
+              "id": "wea_fund",
+              "title": "Separate the emergency fund",
+              "description": "Its own account, away from trading."
+            },
+            {
+              "id": "wea_visa",
+              "title": "Prepare a second visa route",
+              "description": "Written down, with what it needs and by when."
+            },
+            {
+              "id": "wea_role",
+              "title": "Secure the open-ended role",
+              "description": "NMIS or somewhere just as good."
+            }
+          ]
+        },
+        {
+          "name": "Stable",
+          "subtitle": "Savings behind you and a secure role",
+          "from": 46,
+          "quests": [
+            {
+              "id": "wea_18k",
+              "title": "£18,000 saved",
+              "description": "The 2027 goal.",
+              "counter": {
+                "of": "savings",
+                "target": 18000,
+                "unit": "saved"
+              }
+            },
+            {
+              "id": "wea_invest",
+              "title": "Start halal investing",
+              "description": "Small, regular, understood."
+            },
+            {
+              "id": "wea_six",
+              "title": "Six months of expenses in reserve",
+              "description": "The point where a bad month stops being scary."
+            }
+          ]
+        },
+        {
+          "name": "Secure",
+          "subtitle": "Settled in the UK, money growing on its own",
+          "from": 61,
+          "quests": [
+            {
+              "id": "wea_settle",
+              "title": "Reach settlement in the UK",
+              "description": "Your future here stops depending on a sponsor."
+            },
+            {
+              "id": "wea_deposit",
+              "title": "Build a house deposit",
+              "description": "A place of your own is a number now, not a dream."
+            }
+          ]
+        },
+        {
+          "name": "Free",
+          "subtitle": "Work is a choice",
+          "from": 75,
+          "quests": [
+            {
+              "id": "wea_family",
+              "title": "Carry a major family expense",
+              "description": "Without it hurting."
+            }
+          ]
+        },
+        {
+          "name": "Generous",
+          "subtitle": "Carries his family, gives freely",
+          "from": 88,
+          "quests": [
+            {
+              "id": "wea_abu",
+              "title": "Relocate Abu to Dubai",
+              "description": "What a lot of this was for."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "life_exp",
+      "name": "Life",
+      "icon": "🌍",
+      "color": "#52B788",
+      "start": 32,
+      "year_goal": 46,
+      "life_goal": 78,
+      "points_per_level": 670,
+      "tiers": [
+        {
+          "name": "Unseen",
+          "subtitle": "Small world, limited connections, few memories",
+          "from": 0,
+          "quests": [
+            {
+              "id": "life_out",
+              "title": "Leave your room every day for a week",
+              "description": "The world starts at your front door."
+            }
+          ]
+        },
+        {
+          "name": "Wanderer",
+          "subtitle": "Stepping out, first solo experiences",
+          "from": 19,
+          "quests": [
+            {
+              "id": "life_event",
+              "title": "Go to an event alone",
+              "description": "A meetup, a talk, a workshop. Stay longer than you planned."
+            },
+            {
+              "id": "life_solo",
+              "title": "Travel somewhere new alone",
+              "description": "Stirling, Oban, the Highlands. A day trip is enough."
+            }
+          ]
+        },
+        {
+          "name": "Experiencing",
+          "subtitle": "Building stories, meeting people, exploring",
+          "from": 33,
+          "quests": [
+            {
+              "id": "life_4_hikes",
+              "title": "Four proper hikes",
+              "description": "Conic Hill, The Whangie, Ben A'an, Dumgoyne. Or any four.",
+              "counter": {
+                "of": "hikes",
+                "target": 4,
+                "unit": "hikes"
+              }
+            },
+            {
+              "id": "life_friend",
+              "title": "Build one real friendship",
+              "description": "Someone you could call at 2am. It starts with honesty."
+            },
+            {
+              "id": "life_host",
+              "title": "Cook for people at your place",
+              "description": "Chai, biryani, whatever. Being the host changes things."
+            },
+            {
+              "id": "life_regular",
+              "title": "Join something weekly",
+              "description": "Badminton or anything else where the same faces turn up."
+            }
+          ]
+        },
+        {
+          "name": "Connected",
+          "subtitle": "Meaningful friendships, multiple places lived",
+          "from": 49,
+          "quests": [
+            {
+              "id": "life_three",
+              "title": "Keep three close friendships",
+              "description": "Check in, remember the details, show up."
+            },
+            {
+              "id": "life_pakistan",
+              "title": "Be there for Abu's 50th",
+              "description": "Book it early. This one does not come round again."
+            },
+            {
+              "id": "life_scare",
+              "title": "Do something that properly scares you",
+              "description": "Growth lives just past the fear line."
+            }
+          ]
+        },
+        {
+          "name": "Lived",
+          "subtitle": "Rich experiences, real bonds, depth of character",
+          "from": 64,
+          "quests": [
+            {
+              "id": "life_love",
+              "title": "Build a healthy relationship",
+              "description": "Honest, kind, going somewhere."
+            },
+            {
+              "id": "life_guide",
+              "title": "Guide someone younger",
+              "description": "Someone who is where you were a few years ago."
+            }
+          ]
+        },
+        {
+          "name": "Seasoned",
+          "subtitle": "Life has shaped you: culture, loss, love, growth",
+          "from": 77,
+          "quests": [
+            {
+              "id": "life_write",
+              "title": "Write your story down",
+              "description": "Karachi to Edinburgh to Glasgow to wherever you are by then."
+            }
+          ]
+        },
+        {
+          "name": "Full",
+          "subtitle": "A life worth writing about, no major regrets",
+          "from": 89,
+          "quests": [
+            {
+              "id": "life_keep",
+              "title": "Keep living fully",
+              "description": "The best stories have no last chapter."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "discipline",
+      "name": "Discipline",
+      "icon": "🛡️",
+      "color": "#8B6FD6",
+      "start": 28,
+      "year_goal": 46,
+      "life_goal": 85,
+      "points_per_level": 1050,
+      "tiers": [
+        {
+          "name": "Drifting",
+          "subtitle": "The day happens to you",
+          "from": 0,
+          "quests": [
+            {
+              "id": "dis_first",
+              "title": "Your first solid day",
+              "description": "Most of the list, once.",
+              "counter": {
+                "of": "solid_days",
+                "target": 1,
+                "unit": "days"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Restless",
+          "subtitle": "Good weeks, then long gaps",
+          "from": 16,
+          "quests": [
+            {
+              "id": "dis_30",
+              "title": "30 solid days",
+              "description": "They do not need to be in a row.",
+              "counter": {
+                "of": "solid_days",
+                "target": 30,
+                "unit": "days"
+              }
+            },
+            {
+              "id": "dis_phone",
+              "title": "Phone out of the bed, 30 nights",
+              "description": "Charge it across the room.",
+              "counter": {
+                "of": "item",
+                "id": "phone_bed",
+                "target": 30,
+                "unit": "nights"
+              }
+            },
+            {
+              "id": "dis_home",
+              "title": "Take Instagram off your home screen",
+              "description": "Make opening it a decision."
+            }
+          ]
+        },
+        {
+          "name": "Aware",
+          "subtitle": "You see the pull before you follow it",
+          "from": 31,
+          "quests": [
+            {
+              "id": "dis_100",
+              "title": "100 solid days",
+              "description": "A third of a year that went the way you meant it to.",
+              "counter": {
+                "of": "solid_days",
+                "target": 100,
+                "unit": "days"
+              }
+            },
+            {
+              "id": "dis_insta",
+              "title": "Instagram limit, 100 days",
+              "description": "On purpose or not at all.",
+              "counter": {
+                "of": "item",
+                "id": "insta_limit",
+                "target": 100,
+                "unit": "days"
+              }
+            },
+            {
+              "id": "dis_plan",
+              "title": "Plan the week, 20 Sundays",
+              "description": "Ten minutes that save the other six days.",
+              "counter": {
+                "of": "item",
+                "id": "reset",
+                "target": 20,
+                "unit": "Sundays"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Steady",
+          "subtitle": "The routine holds without a fight",
+          "from": 46,
+          "quests": [
+            {
+              "id": "dis_250",
+              "title": "250 solid days",
+              "description": "This is just how you live.",
+              "counter": {
+                "of": "solid_days",
+                "target": 250,
+                "unit": "days"
+              }
+            },
+            {
+              "id": "dis_bad",
+              "title": "Come back from a bad week in two days",
+              "description": "It will happen. The comeback is the skill."
+            }
+          ]
+        },
+        {
+          "name": "Disciplined",
+          "subtitle": "You do what you said you would",
+          "from": 61,
+          "quests": [
+            {
+              "id": "dis_500",
+              "title": "500 solid days",
+              "description": "",
+              "counter": {
+                "of": "solid_days",
+                "target": 500,
+                "unit": "days"
+              }
+            },
+            {
+              "id": "dis_urge",
+              "title": "A month without a slip you regret",
+              "description": "Not by force. By not needing it."
+            }
+          ]
+        },
+        {
+          "name": "Iron",
+          "subtitle": "Hard things are normal things",
+          "from": 75,
+          "quests": [
+            {
+              "id": "dis_year",
+              "title": "A full year without losing the routine",
+              "description": "Through travel, illness and boredom."
+            }
+          ]
+        },
+        {
+          "name": "Unshakeable",
+          "subtitle": "Nothing outside you runs your day",
+          "from": 88,
+          "quests": [
+            {
+              "id": "dis_teach",
+              "title": "Teach it to someone",
+              "description": "You will know it is yours when you can give it away."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

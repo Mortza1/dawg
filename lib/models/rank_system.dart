@@ -89,8 +89,8 @@ class RankSystem {
       title: 'CHAMPION',
       subtitle: 'Unstoppable force',
       xpRequired: 5500,
-      primaryColor: Color(0xFFFFD700),
-      secondaryColor: Color(0xFFFFA000),
+      primaryColor: Color(0xFFF5B301),
+      secondaryColor: Color(0xFFD97F00),
       icon: Icons.emoji_events_rounded,
       badge: '👑',
     ),
@@ -119,8 +119,8 @@ class RankSystem {
       title: 'IMMORTAL',
       subtitle: 'Discipline incarnate',
       xpRequired: 25000,
-      primaryColor: Color(0xFFFFFFFF),
-      secondaryColor: Color(0xFFB0BEC5),
+      primaryColor: Color(0xFF5C6BFF),
+      secondaryColor: Color(0xFF1D2142),
       icon: Icons.diamond_rounded,
       badge: '💎',
     ),
@@ -154,8 +154,10 @@ class RankSystem {
     return (progress / range).clamp(0.0, 1.0);
   }
 
-  static int xpForChallenge() => 15;
   static int xpForDayComplete() => 25;
-  static int xpForStreakBonus(int streak) => streak >= 7 ? 50 : streak >= 3 ? 20 : 0;
-  static int xpForMonthlyChallenge() => 200;
+
+  /// Paid at day 3 and then every seventh day, not daily: a daily bonus would
+  /// reach the top rank by spring.
+  static int xpForStreakBonus(int streak) =>
+      streak == 3 ? 20 : streak > 0 && streak % 7 == 0 ? 50 : 0;
 }
