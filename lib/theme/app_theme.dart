@@ -23,7 +23,7 @@ class AppTheme {
   static const Color pink = Color(0xFFFF5C93);
 
   /// Also the Android launch background, so the splash starts without a flash.
-  static const Color sky = Color(0xFFBFE4FF);
+  static const Color dawn = Color(0xFFFFD591);
 
   static ThemeData get lightTheme => ThemeData(
     useMaterial3: true,
@@ -78,6 +78,9 @@ class AppTheme {
   );
 
   // ── Colour helpers ────────────────────────────────────────────────────────
+
+  /// Beret colour for a rank: its own colour, taken down to something you'd wear.
+  static Color kit(Color rank) => Color.lerp(rank, textPrimary, 0.22)!;
 
   static Color hex(String hex) => Color(int.parse('FF${hex.replaceAll('#', '')}', radix: 16));
 

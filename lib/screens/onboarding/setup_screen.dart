@@ -27,7 +27,7 @@ class _SetupScreenState extends State<SetupScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppTheme.sky,
+      backgroundColor: AppTheme.dawn,
       body: SafeArea(
         child: Column(
           children: [
@@ -37,9 +37,9 @@ class _SetupScreenState extends State<SetupScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const DawgMascot(size: 120),
+                    const DawgMascot(size: 140),
                     const SizedBox(height: 16),
-                    Text('What should I call you?', style: AppTheme.headline(36)),
+                    Text('Name, soldier?', style: AppTheme.headline(36)),
                     const SizedBox(height: 24),
                     TextField(
                       controller: _nameController,
@@ -64,7 +64,7 @@ class _SetupScreenState extends State<SetupScreen> {
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(28, 12, 28, 24),
-              child: PrimaryButton('Start', onTap: _loading ? null : _finish),
+              child: PrimaryButton('Report for duty', onTap: _loading ? null : _finish),
             ),
           ],
         ),

@@ -605,7 +605,7 @@ class Plan2027 {
     ),
   ];
 
-  // ── What the dog says ───────────────────────────────────────────────────
+  // ── What the dawg says ───────────────────────────────────────────────────
 
   static const messages = [
     'Missed one? Return at the next opportunity.',

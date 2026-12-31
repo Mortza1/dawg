@@ -76,18 +76,18 @@ void main() {
     });
   }
 
-  testWidgets('ticking enough makes the day count and the dog happy', (tester) async {
+  testWidgets('ticking enough makes the day count and the dawg proud', (tester) async {
     final p = await pump(tester, MaterialApp(theme: AppTheme.lightTheme, home: const HomeShell()),
         DateTime(2027, 1, 5, 10), size: const Size(390, 3000));
     await settle(tester);
-    DawgMascot dog() => tester.widget(find.byType(DawgMascot).first);
-    expect(dog().happy, isFalse);
+    DawgMascot dawg() => tester.widget(find.byType(DawgMascot).first);
+    expect(dawg().proud, isFalse);
     for (final id in p.habits.map((h) => h.id).toList()) {
       await tester.tap(find.byKey(ValueKey(id)));
       await settle(tester);
     }
     expect(p.score.isSolid, isTrue);
-    expect(dog().happy, isTrue);
+    expect(dawg().proud, isTrue);
     expect(find.text('Today counts!'), findsOneWidget);
     expect(find.byType(RoutineTile), findsNWidgets(p.habits.length + p.missions.length));
     await tester.pump(const Duration(seconds: 3));
@@ -112,7 +112,7 @@ void main() {
       await settle(tester);
     }
     await tester.enterText(find.byType(TextField), 'Murtaza');
-    await tester.tap(find.text('Start'));
+    await tester.tap(find.text('Report for duty'));
     await settle(tester);
     expect(p.isOnboarded, isTrue);
     expect(find.textContaining('Murtaza'), findsOneWidget);

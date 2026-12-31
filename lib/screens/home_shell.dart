@@ -21,7 +21,7 @@ class _HomeShellState extends State<HomeShell> with SingleTickerProviderStateMix
     (Icons.calendar_view_week_rounded, 'Week', AppTheme.green),
     (Icons.local_fire_department_rounded, 'Month', AppTheme.violet),
     (Icons.dashboard_rounded, 'Board', AppTheme.pink),
-    (Icons.pets_rounded, 'Me', AppTheme.blue),
+    (Icons.military_tech_rounded, 'Me', AppTheme.blue),
   ];
 
   int _tab = 0;

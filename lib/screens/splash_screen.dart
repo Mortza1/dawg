@@ -6,7 +6,8 @@ import '../widgets/dawg_mascot.dart';
 import 'home_shell.dart';
 import 'onboarding/onboarding_screen.dart';
 
-/// The sun comes up, the dog pops up, the name lands letter by letter.
+/// The sun comes up, he steps up with his eyes shut, opens them, and the name
+/// is stamped down letter by letter.
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
 
@@ -44,18 +45,18 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
   Widget build(BuildContext context) {
     final width = MediaQuery.sizeOf(context).width;
     return Scaffold(
-      backgroundColor: AppTheme.sky,
+      backgroundColor: AppTheme.dawn,
       body: AnimatedBuilder(
         animation: _c,
         builder: (_, __) {
           final sun = _at(0, 0.45, Curves.easeOutCubic);
-          final dog = _at(0.12, 0.42, Curves.easeOutBack);
+          final rise = _at(0.1, 0.42, Curves.easeOutQuart);
           return Center(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 SizedBox(
-                  width: width, height: 250,
+                  width: width, height: 256,
                   child: ClipRect(
                     child: Stack(
                       alignment: Alignment.bottomCenter,
@@ -64,20 +65,21 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
                           bottom: -40 - 180 * (1 - sun),
                           child: Container(
                             width: 260, height: 260,
-                            decoration: const BoxDecoration(shape: BoxShape.circle, color: Color(0xFFFFE08A)),
+                            decoration: const BoxDecoration(shape: BoxShape.circle, color: Color(0xFFFF9F43)),
                           ),
                         ),
                         Positioned(
-                          bottom: -190 * (1 - dog),
+                          bottom: -200 * (1 - rise),
                           child: DawgMascot(
-                            size: 190, energy: _c.value < 0.4 ? 0 : 1, happy: _c.value > 0.72, paws: true),
+                            size: 200, energy: _c.value < 0.46 ? 0 : 1,
+                            beret: AppTheme.kit(context.read<AppProvider>().currentRank.primaryColor)),
                         ),
                       ],
                     ),
                   ),
                 ),
                 Container(
-                  width: 210, height: 10,
+                  width: 232, height: 10,
                   decoration: BoxDecoration(
                     color: AppTheme.textPrimary, borderRadius: BorderRadius.circular(8)),
                 ),
@@ -97,12 +99,12 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
   }
 
   Widget _letter(int i, String letter) {
-    final t = _at(0.34 + i * 0.05, 0.62 + i * 0.05, Curves.easeOutBack);
+    final t = _at(0.5 + i * 0.07, 0.6 + i * 0.07, Curves.easeInQuad);
     return Opacity(
-      opacity: t.clamp(0.0, 1.0),
-      child: Transform.translate(
-        offset: Offset(0, 36 * (1 - t)),
-        child: Text(letter, style: AppTheme.headline(64)),
+      opacity: t,
+      child: Transform.scale(
+        scale: 1 + 1.2 * (1 - t),
+        child: Text(letter, style: AppTheme.headline(68)),
       ),
     );
   }

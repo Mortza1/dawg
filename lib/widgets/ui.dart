@@ -330,7 +330,7 @@ class _ConfettiPainter extends CustomPainter {
   _ConfettiPainter(this.t) : super(repaint: t);
 
   static const _colors = [
-    AppTheme.accent, AppTheme.blue, AppTheme.green, AppTheme.gold, AppTheme.pink, AppTheme.violet,
+    AppTheme.accent, AppTheme.gold, Color(0xFF5E6B3A), AppTheme.textPrimary,
   ];
 
   @override

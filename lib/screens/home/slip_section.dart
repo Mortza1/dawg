@@ -217,7 +217,7 @@ class _DelaySheetState extends State<_DelaySheet> {
                 Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    DawgMascot(size: 92, happy: _finished),
+                    DawgMascot(size: 96, proud: _finished),
                     Text('$m:$s', style: AppTheme.headline(38).copyWith(
                         fontFeatures: const [FontFeature.tabularFigures()])),
                   ],

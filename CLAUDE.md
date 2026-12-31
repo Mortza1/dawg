@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What is DAWG
 
-DAWG is a personal self-discipline and focus Flutter app (Android-only), built for a single user. It runs a hardcoded 2027 routine: a weekly structure, one new habit layer per month, a weekly tracker and a 69-goal board, with a rank system, XP, and a dog that wakes up as the day fills in. There is no AI, no backend and no network use; fonts are bundled.
+DAWG is a personal self-discipline and focus Flutter app (Android-only), built for a single user. It runs a hardcoded 2027 routine: a weekly structure, one new habit layer per month, a weekly tracker and a 69-goal board, with a rank system, XP, and a scarred Doberman in a beret who locks on as the day fills in. There is no AI, no backend and no network use; fonts are bundled.
 
 ## Build & Run Commands
 
@@ -17,7 +17,7 @@ flutter test             # Run tests
 flutter test test/plan_2027_test.dart  # Run single test
 ```
 
-Launcher icon: drawn by the same painter as the in-app dog (`lib/widgets/dawg_mascot.dart`). After changing it:
+Launcher icon: drawn by the same painter as the in-app mascot (`lib/widgets/dawg_mascot.dart`). After changing it:
 ```bash
 flutter test tool/render_icon.dart && dart run flutter_launcher_icons
 ```
@@ -62,7 +62,7 @@ Light only. `AppTheme` holds colours and type; `widgets/ui.dart` holds the share
 
 - Type: Bricolage Grotesque for headings (`headline`), Figtree for everything else (`strong`, `body`). Sentence case, nothing under 13px. Data in capitals goes through `AppTheme.sentence`.
 - Coloured text goes through `AppTheme.readable`, which darkens it to 4.5:1. Never put a raw accent on white.
-- The Today header follows the time of day. The dog is asleep at 0%, awake as ticks come in, and happy once the day counts.
+- The Today header follows the time of day. The mascot has his eyes shut at 0%, locks on as ticks come in, and smirks once the day counts. His beret is the current rank's colour. He is a soldier, not a pet: keep him hard, never cute.
 - Motion answers a tap or introduces a screen, once. Anything that moves checks `reduceMotion(context)`.
 
 ## Important Notes

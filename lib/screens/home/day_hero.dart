@@ -6,7 +6,7 @@ import '../../theme/app_theme.dart';
 import '../../widgets/dawg_mascot.dart';
 import '../../widgets/ui.dart';
 
-/// Sky for the time of day, the dog, and how far along the day is.
+/// Sky for the time of day, the dawg, and how far along the day is.
 class DayHero extends StatelessWidget {
   final AppProvider provider;
   const DayHero({super.key, required this.provider});
@@ -47,7 +47,9 @@ class DayHero extends StatelessWidget {
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    DawgMascot(size: 142, energy: s.progress, happy: s.isSolid, paws: true),
+                    DawgMascot(
+                      size: 146, energy: s.progress, proud: s.isSolid,
+                      beret: AppTheme.kit(p.currentRank.primaryColor)),
                     const SizedBox(width: 6),
                     Expanded(
                       child: Padding(
@@ -57,7 +59,7 @@ class DayHero extends StatelessWidget {
                     ),
                   ],
                 ),
-                // The dog's paws rest on this.
+                // He stands behind this.
                 Container(
                   padding: const EdgeInsets.fromLTRB(20, 18, 20, 20),
                   decoration: BoxDecoration(

@@ -6,35 +6,36 @@ import 'package:dawg/widgets/dawg_mascot.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-const _sky = [Color(0xFFA9DDFF), Color(0xFF5DB7FF)];
+const _ground = [Color(0xFFFFC65C), Color(0xFFFF8A2B)];
 
 void main() {
   testWidgets('render launcher icons', (tester) async {
     await tester.runAsync(() async {
       // Full-bleed square for older launchers, transparent for adaptive ones.
       // Adaptive icons only guarantee the middle 66%.
-      await _render('assets/icon.png', dog: 0.74, rounded: true);
-      await _render('assets/icon_background.png', dog: 0);
-      await _render('assets/icon_foreground.png', dog: 0.52, sky: false);
+      await _render('assets/icon.png', dawg: 0.86, rounded: true);
+      await _render('assets/icon_background.png', dawg: 0);
+      await _render('assets/icon_foreground.png', dawg: 0.63, ground: false);
     });
   });
 }
 
-Future<void> _render(String path, {required double dog, bool sky = true, bool rounded = false}) async {
+Future<void> _render(String path, {required double dawg, bool ground = true, bool rounded = false}) async {
   const s = 1024.0;
   final recorder = ui.PictureRecorder();
   final canvas = Canvas(recorder);
-  if (sky) {
-    const rect = Rect.fromLTWH(0, 0, s, s);
+  const rect = Rect.fromLTWH(0, 0, s, s);
+  canvas.clipRRect(RRect.fromRectAndRadius(rect, Radius.circular(rounded ? 230 : 0)));
+  if (ground) {
     final paint = Paint()
       ..shader = const LinearGradient(
-        begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: _sky).createShader(rect);
-    canvas.drawRRect(RRect.fromRectAndRadius(rect, Radius.circular(rounded ? 230 : 0)), paint);
+        begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: _ground).createShader(rect);
+    canvas.drawRect(rect, paint);
   }
-  if (dog > 0) {
-    // The drawing sits a little low on its grid, so nudge it up to centre.
-    canvas.translate(s * (1 - dog) / 2, s * (1 - dog) / 2 + s * dog * 0.02);
-    const DawgPainter().paint(canvas, const Size.square(s) * dog);
+  if (dawg > 0) {
+    // Shoulders run off the bottom edge; ears stay inside a round mask.
+    canvas.translate(s * (1 - dawg) / 2, s * (rounded ? 0.13 : 0.225));
+    const DawgPainter(bleed: true).paint(canvas, const Size.square(s) * dawg);
   }
   final image = await recorder.endRecording().toImage(s.toInt(), s.toInt());
   final png = await image.toByteData(format: ui.ImageByteFormat.png);

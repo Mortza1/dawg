@@ -15,11 +15,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   final _controller = PageController();
   int _page = 0;
 
-  // One dog that wakes up as you swipe.
+  // One dawg who wakes up as you swipe.
   static const _pages = [
-    (Color(0xFFD9D4FF), 'Your 2027, already planned', 'Every day comes with its own short list. Open it, tick it, get on with your life.'),
-    (Color(0xFFFFDDB8), 'One new layer a month', 'January is easy on purpose. Each month turns up one thing and leaves the rest alone.'),
-    (AppTheme.sky, 'Solid beats perfect', 'Tick most of the list and the day counts. Miss one and your streak survives.'),
+    (Color(0xFFD5DEEA), 'Your orders for 2027', 'Every day comes with its own short list. Open it, clear it, get on with your life.'),
+    (Color(0xFFDDE5C6), 'Harder every month', 'January is basic training. Each month turns up one thing and leaves the rest alone.'),
+    (AppTheme.dawn, 'Solid beats perfect', 'Clear most of the list and the day counts. Miss one day and your streak survives.'),
   ];
 
   @override
@@ -50,7 +50,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
                   alignment: Alignment.bottomCenter,
-                  child: DawgMascot(size: 230, energy: _page / 2, happy: _page == 2),
+                  child: DawgMascot(size: 230, energy: _page / 2, proud: _page == 2),
                 ),
               ),
               Expanded(
