@@ -8,6 +8,7 @@ import '../../theme/app_theme.dart';
 import '../../widgets/rank_badge.dart';
 import '../../widgets/ui.dart';
 import '../attributes/attributes_screen.dart';
+import '../plan/plan_screen.dart';
 import '../ranks/ranks_screen.dart';
 import 'metric_card.dart';
 
@@ -56,6 +57,28 @@ class MeScreen extends StatelessWidget {
       ]),
       AppCard(
         margin: const EdgeInsets.fromLTRB(kGutter, 18, kGutter, 0),
+        color: AppTheme.tint(AppTheme.blue, 0.16),
+        onTap: () => open(PlanScreen(month: p.plan.month)),
+        child: Row(
+          children: [
+            const Text('🗺️', style: TextStyle(fontSize: 32)),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('Your plan', style: AppTheme.headline(20)),
+                  const SizedBox(height: 2),
+                  Text('Export it, change it with AI, import it back.', style: AppTheme.body(14.5)),
+                ],
+              ),
+            ),
+            const Icon(Icons.chevron_right_rounded),
+          ],
+        ),
+      ),
+      AppCard(
+        margin: const EdgeInsets.fromLTRB(kGutter, 12, kGutter, 0),
         color: const Color(0xFFE8E2FF),
         onTap: () => open(const AttributesScreen()),
         child: Row(
@@ -125,9 +148,9 @@ class MeScreen extends StatelessWidget {
       ('${p.streak}', 'day streak'),
       ('${p.longestStreak}', 'best streak'),
       (NumberFormat.decimalPattern().format(p.totalCompleted), 'things ticked'),
-      ('${p.yearCount('gym')}', 'of 100 gym sessions'),
-      ('${p.hikesDone}', 'of 4 hikes'),
-      ('${p.daysLeft}', 'days left in 2027'),
+      ('${p.yearCount('gym')}', 'gym sessions'),
+      ('${p.hikesDone}', 'of ${p.fullPlan.hikes} hikes'),
+      ('${p.daysLeft}', 'days left in ${p.fullPlan.year}'),
     ];
     return AppCard(
       margin: const EdgeInsets.fromLTRB(kGutter, 12, kGutter, 0),

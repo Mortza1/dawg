@@ -4,9 +4,10 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import '../../models/activity_entry.dart';
 import '../../models/rank_system.dart';
-import '../../models/routine_item.dart';
+import '../../models/plan.dart';
 import '../../providers/app_provider.dart';
 import '../../theme/app_theme.dart';
+import '../../widgets/arc_scene.dart';
 import '../../widgets/rank_badge.dart';
 import '../../widgets/routine_tile.dart';
 import '../../widgets/ui.dart';
@@ -60,9 +61,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       _streakAndRank(p),
       _focus(p),
       _timeline(p),
-      Column(children: [
-        SectionTitle('Prayers', color: AppTheme.gold, trailing: p.plan.prayerTarget == 0
-            ? 'Bonus this month' : '${p.prayersDone} of ${p.plan.prayerTarget}'),
+      if (p.prayers.isNotEmpty) Column(children: [
+        SectionTitle('Prayers', color: AppTheme.gold, trailing: p.prayerTarget == 0
+            ? 'Bonus this month' : '${p.prayersDone} of ${p.prayerTarget}'),
         _prayers(p),
       ]),
       Column(children: [
@@ -73,7 +74,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         else
           _list(p, p.missions),
       ]),
-      Column(children: [
+      if (p.habits.isNotEmpty) Column(children: [
         SectionTitle('Every day', color: AppTheme.green, trailing: '$habitsDone of ${p.habits.length}'),
         _list(p, p.habits),
       ]),
@@ -171,7 +172,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
   Widget _focus(AppProvider p) {
     final wait = p.daysUntilStart;
-    final color = AppTheme.hex(p.currentTheme.color);
+    final color = AppTheme.hex(p.plan.arc.color);
     return AppCard(
       margin: const EdgeInsets.fromLTRB(kGutter, 12, kGutter, 0),
       color: AppTheme.tint(color, 0.16),
@@ -185,7 +186,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                 Text(
                   wait > 0
                       ? 'Warm-up. Starts in $wait ${wait == 1 ? 'day' : 'days'}'
-                      : '${AppTheme.sentence(p.plan.name)}\'s focus',
+                      : '${p.plan.name}\'s focus',
                   style: AppTheme.strong(14, AppTheme.readable(color))),
                 const SizedBox(height: 4),
                 Text(p.plan.focus, style: AppTheme.headline(21)),
@@ -195,7 +196,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             ),
           ),
           const SizedBox(width: 12),
-          Text(p.currentTheme.emoji, style: const TextStyle(fontSize: 38)),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(18),
+            child: SizedBox(width: 84, height: 96, child: ArcScene(p.plan.arc.scene, moving: false)),
+          ),
         ],
       ),
     );
@@ -204,7 +208,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   Widget _timeline(AppProvider p) => Column(
     children: [
       _Toggle(
-        title: AppTheme.sentence(p.dayPlan.tag),
+        title: p.dayPlan.tag,
         subtitle: p.dayPlan.purpose,
         open: _timelineOpen,
         onTap: () => setState(() => _timelineOpen = !_timelineOpen),
@@ -213,23 +217,35 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     ],
   );
 
-  Widget _prayers(AppProvider p) => Padding(
-    padding: const EdgeInsets.symmetric(horizontal: kGutter),
-    child: IntrinsicHeight(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+  /// Rows of up to three, however many the plan has.
+  Widget _prayers(AppProvider p) {
+    final all = p.prayers;
+    final perRow = all.length == 4 ? 2 : 3;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: kGutter),
+      child: Column(
         children: [
-          for (final (i, item) in p.prayers.indexed) ...[
-            if (i > 0) const SizedBox(width: 10),
-            Expanded(
-              child: PrayerTile(
-                item: item, done: p.isDone(p.today, item.id), onTap: () => _toggle(p, item.id)),
+          for (var from = 0; from < all.length; from += perRow) ...[
+            if (from > 0) const SizedBox(height: 10),
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (final (i, item) in all.skip(from).take(perRow).indexed) ...[
+                    if (i > 0) const SizedBox(width: 10),
+                    Expanded(
+                      child: PrayerTile(
+                        item: item, done: p.isDone(p.today, item.id), onTap: () => _toggle(p, item.id)),
+                    ),
+                  ],
+                ],
+              ),
             ),
           ],
         ],
       ),
-    ),
-  );
+    );
+  }
 
   Widget _list(AppProvider p, List<RoutineItem> items) => AppCard(
     padding: const EdgeInsets.symmetric(vertical: 7),

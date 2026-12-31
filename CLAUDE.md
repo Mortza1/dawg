@@ -14,7 +14,7 @@ flutter run              # Run on connected device/emulator
 flutter build apk        # Build release APK
 flutter analyze          # Run static analysis (uses flutter_lints)
 flutter test             # Run tests
-flutter test test/plan_2027_test.dart  # Run single test
+flutter test test/plan_test.dart  # Run single test
 ```
 
 Launcher icon: drawn by the same painter as the in-app mascot (`lib/widgets/dawg_mascot.dart`). After changing it:
@@ -24,13 +24,15 @@ flutter test tool/render_icon.dart && dart run flutter_launcher_icons
 
 ## Architecture
 
-**The plan is data.** `lib/data/plan_2027.dart` holds the weekday plans, the twelve `MonthPlan`s (focus, missions, side quest, and the exact level of each habit) and XP per item. `lib/data/goals_2027.dart` holds the board: 5 pink, 19 yellow, 45 blue. To change the routine, edit these files.
+**The plan is one JSON file.** `assets/plan.json` is the plan the app ships with: `routine` (everything tickable, with `months`, `by_month` and `by_day` for what varies), `week`, `every_month`, `months` (focus, missions, side quest, arc) and `goals` (the board: 5 pink, 19 yellow, 45 blue). `lib/models/plan.dart` is its typed form. The user can export it as JSON (year, one month, or the routine), edit it with an AI, and import it back, so never hardcode routine content in Dart.
 
-**The engine is pure.** `RoutineEngine` turns a date into prayers, daily habits, missions, catch-ups, a day score and week rows. No storage, clock or network. Dates before 2027 preview January; later dates hold at December.
+**Reading and importing.** `PlanReader` never throws on bad content; it collects errors worded for whoever fixes the file. `PlanFile` holds the exports, the AI prompt, the import merge and the plain-English diff. Importing a month changes that month only. A new field needs: the model, `PlanReader`, the prompt, and the round-trip test. Don't rename fields: users have exported files.
+
+**The engine is pure.** `RoutineEngine(plan)` turns a date into prayers, daily habits, missions, catch-ups, a day score and week rows. No storage, clock or network. Dates before the plan's year preview January; later dates hold at December.
 
 **State:** a single `AppProvider` (ChangeNotifier) via `provider`. It takes an injectable `clock` for tests. It only tracks what has been done; wording always comes from the plan.
 
-**Persistence:** `StorageService` wraps `SharedPreferences`. Ticks are lists of item ids under `done_yyyy-MM-dd`. **Item ids are therefore permanent**: renaming one orphans its history.
+**Persistence:** `StorageService` wraps `SharedPreferences`. Ticks are lists of item ids under `done_yyyy-MM-dd`, with the XP each one paid under `paid_…`. **Item ids are therefore permanent**: renaming one orphans its history. An imported plan is stored under `plan`, the one before it under `plan_previous`.
 
 ## Rules the code protects
 
@@ -44,7 +46,7 @@ flutter test tool/render_icon.dart && dart run flutter_launcher_icons
 
 ## XP Economy
 
-- Each tick: 5-30 XP (`Plan2027.xp`)
+- Each tick: 5-30 XP (set per item in the plan)
 - Solid day: +25 XP
 - Streak bonus: +20 XP at day 3, +50 XP every 7th day
 - Monthly focus mission: 200 XP; standing money missions: 50 XP
@@ -54,7 +56,7 @@ flutter test tool/render_icon.dart && dart run flutter_launcher_icons
 
 ## Screen Navigation
 
-No router. `SplashScreen` → `OnboardingScreen`/`SetupScreen` (first run) or `HomeShell`. The shell has five tabs, built on first visit: Today (`HomeScreen`), Week, Month (missions, side quest, the year), Board (69 goals), Me (`MeScreen`: rank, status report, stats, weight and savings). A new rank opens `PromotionScreen` over whatever is showing, once per rank (`AppProvider.promotion`). `RanksScreen` and `AttributesScreen` (the Book of Self) are pushed from there.
+No router. `SplashScreen` → `OnboardingScreen`/`SetupScreen` (first run) or `HomeShell`. The shell has five tabs, built on first visit: Today (`HomeScreen`), Week, Month (the arc, missions, side quest, the year), Board (69 goals), Me (`MeScreen`: rank, status report, stats, weight and savings). A new rank opens `PromotionScreen` over whatever is showing, once per rank (`AppProvider.promotion`). `RanksScreen`, `PlanScreen` (export/import) and `AttributesScreen` (the Book of Self) are pushed from there.
 
 ## Theme / Design System
 
@@ -69,6 +71,6 @@ Light only. `AppTheme` holds colours and type; `widgets/ui.dart` holds the share
 
 - The app is portrait-only (locked in `main.dart`).
 - This app holds personal plans. Don't add analytics, and never commit API keys.
-- Monthly themes are anime/game arcs mapped 1:1 to calendar months (January = Dark Souls, February = Demon Slayer, etc.) in `MonthlyTheme._themes`.
+- Each month is an anime/game arc (January = Dark Souls, February = Demon Slayer, etc.) set in the plan. Its `scene` picks one of the twelve animated backdrops in `lib/widgets/arc_scene.dart`, painted in code; they suggest the series without copying its characters.
 - Life attributes have predefined starting levels and tier names (e.g., Deen tiers are Islamic terms). These are intentionally curated, not generic.
 - `test/screens_test.dart` walks every tab on a 340px phone at 1.0x and 1.3x text; an overflow fails it.

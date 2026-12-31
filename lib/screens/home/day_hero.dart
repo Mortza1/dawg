@@ -75,7 +75,7 @@ class DayHero extends StatelessWidget {
                               layoutBuilder: (child, previous) => Stack(
                                 alignment: Alignment.centerLeft, children: [...previous, if (child != null) child]),
                               child: Text(
-                                s.isSolid ? 'Today counts!' : '${s.toGo} more and today counts',
+                                s.isSolid ? 'Today counts!' : s.needed == 0 ? 'Nothing on the list' : '${s.toGo} more and today counts',
                                 key: ValueKey(s.isSolid ? -1 : s.toGo),
                                 style: AppTheme.headline(20)),
                             ),

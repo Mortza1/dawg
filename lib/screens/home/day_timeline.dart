@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../../data/plan_2027.dart';
+import '../../models/plan.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/ui.dart';
 
@@ -21,7 +21,7 @@ class DayTimeline extends StatelessWidget {
                 children: [
                   SizedBox(
                     width: 62,
-                    child: Text(AppTheme.sentence(b.time),
+                    child: Text(b.time,
                       style: AppTheme.strong(14, AppTheme.readable(AppTheme.blue))),
                   ),
                   SizedBox(

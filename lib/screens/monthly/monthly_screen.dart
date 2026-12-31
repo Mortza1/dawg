@@ -1,134 +1,157 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
-import '../../data/plan_2027.dart';
+import '../../models/plan.dart';
 import '../../providers/app_provider.dart';
 import '../../theme/app_theme.dart';
+import '../../widgets/arc_scene.dart';
 import '../../widgets/ui.dart';
+import '../plan/plan_screen.dart';
+import 'arc_hero.dart';
 
-/// This month's focus, missions and side quest, then the whole year.
+/// This month's arc, focus, missions and side quest, then the whole year.
 class MonthlyScreen extends StatelessWidget {
   const MonthlyScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
     final p = context.watch<AppProvider>();
-    final color = AppTheme.hex(p.currentTheme.color);
-    final missions = p.monthMissions;
-    final done = missions.where((m) => m.isCompleted).length;
     return ListView(
+      // A new month plays its opening again.
+      key: ValueKey('${p.plan.month} ${p.plan.arc.title} ${p.plan.arc.scene}'),
       padding: const EdgeInsets.only(bottom: 36),
       children: [
-        _ArcHero(provider: p, color: color),
-        Entrance(order: 1, child: _Focus(plan: p.plan, color: color)),
-        Entrance(
-          order: 2,
-          child: SectionTitle('Missions', trailing: '$done of ${missions.length}', color: color),
+        ..._month(p, p.plan, live: true),
+        const SectionTitle('The year in twelve arcs'),
+        for (final m in p.fullPlan.months)
+          _ArcCard(plan: m, current: p.plan.month, onTap: () => Navigator.push(
+              context, MaterialPageRoute(builder: (_) => ArcScreen(month: m.month)))),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(kGutter, 10, kGutter, 0),
+          child: PrimaryButton.soft('Change the plan', tone: AppTheme.blue, onTap: () => Navigator.push(
+              context, MaterialPageRoute(builder: (_) => PlanScreen(month: p.plan.month)))),
         ),
-        for (final (i, m) in missions.indexed)
-          Entrance(
-            order: i + 3,
-            child: _MissionCard(
-              progress: m, color: color, onBump: (by) => p.bumpMission(m.mission.id, by)),
-          ),
-        Entrance(order: 6, child: _SideQuest(provider: p)),
-        const SectionTitle('The year, one layer at a time'),
-        _YearLadder(current: p.plan.month),
       ],
     );
   }
 }
 
-class _ArcHero extends StatelessWidget {
-  final AppProvider provider;
-  final Color color;
-  const _ArcHero({required this.provider, required this.color});
+/// Any other month, opened from the year.
+class ArcScreen extends StatelessWidget {
+  final int month;
+  const ArcScreen({super.key, required this.month});
 
   @override
   Widget build(BuildContext context) {
-    final theme = provider.currentTheme;
-    return Container(
-      clipBehavior: Clip.antiAlias,
-      padding: EdgeInsets.fromLTRB(kGutter + 4, MediaQuery.paddingOf(context).top + 18, kGutter + 4, 26),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft, end: Alignment.bottomRight,
-          colors: [AppTheme.tint(color, 0.14), AppTheme.tint(color, 0.38)]),
-        borderRadius: const BorderRadius.vertical(bottom: Radius.circular(34)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text('${AppTheme.sentence(provider.plan.name)}: ${provider.plan.codename.toLowerCase()}',
-            style: AppTheme.strong(15)),
-          const SizedBox(height: 14),
-          Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(theme.title, style: AppTheme.headline(36)),
-                    const SizedBox(height: 4),
-                    Text('${theme.source}, ${theme.arc}', style: AppTheme.strong(15)),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 12),
-              _Float(child: Text(theme.emoji, style: const TextStyle(fontSize: 66))),
-            ],
-          ),
-          const SizedBox(height: 14),
-          Text(theme.description, style: AppTheme.body(16)),
-        ],
+    final p = context.watch<AppProvider>();
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: AppTheme.overlay,
+      child: Scaffold(
+        body: ListView(
+          padding: const EdgeInsets.only(bottom: 36),
+          children: [
+            ..._month(p, p.fullPlan.month(month), live: month == p.plan.month, canGoBack: true),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(kGutter, 24, kGutter, 0),
+              child: PrimaryButton.soft('Change this month', tone: AppTheme.blue, onTap: () => Navigator.push(
+                  context, MaterialPageRoute(builder: (_) => PlanScreen(month: month, monthOnly: true)))),
+            ),
+          ],
+        ),
       ),
     );
   }
 }
 
-/// Drops in with a bounce, then hangs in the air.
-class _Float extends StatefulWidget {
-  final Widget child;
-  const _Float({required this.child});
-
-  @override
-  State<_Float> createState() => _FloatState();
+List<Widget> _month(AppProvider p, MonthPlan plan, {required bool live, bool canGoBack = false}) {
+  final color = AppTheme.hex(plan.arc.color);
+  final missions = live ? p.monthMissions : p.missionsInMonth(plan.month);
+  final done = missions.where((m) => m.isCompleted).length;
+  return [
+    ArcHero(plan: plan, beret: AppTheme.kit(p.currentRank.primaryColor), canGoBack: canGoBack),
+    const SizedBox(height: 6),
+    Entrance(order: 3, child: _Focus(plan: plan, color: color)),
+    Entrance(
+      order: 4,
+      child: SectionTitle('Missions', trailing: '$done of ${missions.length}', color: color),
+    ),
+    for (final (i, m) in missions.indexed)
+      Entrance(
+        order: i + 5,
+        child: _MissionCard(
+          progress: m, color: color, onBump: live ? (by) => p.bumpMission(m.mission.id, by) : null),
+      ),
+    Entrance(order: 6, child: _SideQuest(provider: p, plan: plan, live: live)),
+  ];
 }
 
-class _FloatState extends State<_Float> with TickerProviderStateMixin {
-  late final _in = AnimationController(vsync: this, duration: const Duration(milliseconds: 900));
-  late final _bob = AnimationController(vsync: this, duration: const Duration(milliseconds: 2400));
+/// One month of the year, with a still of its scene.
+class _ArcCard extends StatelessWidget {
+  final MonthPlan plan;
+  final int current;
+  final VoidCallback onTap;
+  const _ArcCard({required this.plan, required this.current, required this.onTap});
 
   @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (reduceMotion(context)) {
-      _in.value = 1;
-      _bob.stop();
-    } else if (_in.isDismissed) {
-      _in.forward();
-      _bob.repeat(reverse: true);
-    }
-  }
-
-  @override
-  void dispose() {
-    _in.dispose();
-    _bob.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => RepaintBoundary(
-    child: AnimatedBuilder(
-      animation: Listenable.merge([_in, _bob]),
-      builder: (_, child) => Transform.translate(
-        offset: Offset(0, 5 * Curves.easeInOut.transform(_bob.value) - 2.5),
-        child: Transform.scale(scale: Curves.elasticOut.transform(_in.value), child: child),
+  Widget build(BuildContext context) {
+    final color = AppTheme.hex(plan.arc.color);
+    return AppCard(
+      margin: const EdgeInsets.fromLTRB(kGutter, 0, kGutter, 10),
+      padding: EdgeInsets.zero,
+      onTap: onTap,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(24),
+        child: IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              SizedBox(
+                width: 116,
+                child: ClipPath(clipper: const _SlantClipper(), child: ArcScene(plan.arc.scene, moving: false)),
+              ),
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(8, 14, 14, 14),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Expanded(child: Text(plan.name, style: AppTheme.strong(14, AppTheme.readable(color)))),
+                          if (plan.month == current)
+                            Text('Now', style: AppTheme.strong(14, AppTheme.readable(AppTheme.green)))
+                          else if (plan.month < current)
+                            const Icon(Icons.check_rounded, size: 18, color: AppTheme.green),
+                        ],
+                      ),
+                      const SizedBox(height: 2),
+                      Text(plan.arc.title, style: AppTheme.headline(19)),
+                      const SizedBox(height: 4),
+                      Text(plan.focus, style: AppTheme.body(14.5, AppTheme.textMuted)),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
-      child: widget.child,
-    ),
-  );
+    );
+  }
+}
+
+class _SlantClipper extends CustomClipper<Path> {
+  const _SlantClipper();
+
+  @override
+  Path getClip(Size s) => Path()
+    ..lineTo(s.width, 0)
+    ..lineTo(s.width - 22, s.height)
+    ..lineTo(0, s.height)
+    ..close();
+
+  @override
+  bool shouldReclip(_SlantClipper old) => false;
 }
 
 class _Focus extends StatelessWidget {
@@ -161,9 +184,9 @@ class _Focus extends StatelessWidget {
               ),
             ),
           const SizedBox(height: 8),
-          _note('What gets harder', plan.levelUp, AppTheme.accent),
-          const SizedBox(height: 8),
-          _note('It worked if', plan.success, AppTheme.green),
+          if (plan.levelUp.isNotEmpty) _note('What gets harder', plan.levelUp, AppTheme.accent),
+          if (plan.levelUp.isNotEmpty && plan.success.isNotEmpty) const SizedBox(height: 8),
+          if (plan.success.isNotEmpty) _note('It worked if', plan.success, AppTheme.green),
         ],
       ),
     );
@@ -187,7 +210,7 @@ class _Focus extends StatelessWidget {
 class _MissionCard extends StatelessWidget {
   final MissionProgress progress;
   final Color color;
-  final void Function(int by) onBump;
+  final void Function(int by)? onBump; // null when it isn't this month
   const _MissionCard({required this.progress, required this.color, required this.onBump});
 
   @override
@@ -216,13 +239,13 @@ class _MissionCard extends StatelessWidget {
               const SizedBox(width: 12),
               if (done)
                 const CheckDot(done: true, size: 34)
-              else if (!m.isAuto)
+              else if (!m.isAuto && onBump != null)
                 Tooltip(
                   message: 'Add one to ${m.title}',
                   child: Pressable(
                     onTap: () {
                       HapticFeedback.lightImpact();
-                      onBump(1);
+                      onBump!(1);
                     },
                     child: Container(
                       width: 48, height: 48,
@@ -246,9 +269,9 @@ class _MissionCard extends StatelessWidget {
                 child: Text(m.isAuto ? 'Counts itself, +${m.xp} XP' : '+${m.xp} XP',
                   style: AppTheme.strong(14, AppTheme.textMuted)),
               ),
-              if (!m.isAuto && progress.count > 0)
+              if (!m.isAuto && progress.count > 0 && onBump != null)
                 TextButton(
-                  onPressed: () => onBump(-1),
+                  onPressed: () => onBump!(-1),
                   child: Text('Undo one', style: AppTheme.strong(14, AppTheme.textMuted)),
                 ),
             ],
@@ -261,16 +284,18 @@ class _MissionCard extends StatelessWidget {
 
 class _SideQuest extends StatelessWidget {
   final AppProvider provider;
-  const _SideQuest({required this.provider});
+  final MonthPlan plan;
+  final bool live;
+  const _SideQuest({required this.provider, required this.plan, required this.live});
 
   @override
   Widget build(BuildContext context) {
-    final task = provider.sideQuest;
-    final done = provider.sideQuestDone;
+    final task = plan.sideQuest;
+    final done = provider.sideQuestDoneIn(plan.month);
     return Column(
       children: [
         SectionTitle('Side quest', color: AppTheme.accent,
-          trailing: task.isHike ? 'Hike ${provider.hikesDone} of 4' : 'Optional'),
+          trailing: task.isHike ? 'Hike, ${provider.hikesDone} of ${provider.fullPlan.hikes} done' : 'Optional'),
         AppCard(
           color: done ? AppTheme.tint(AppTheme.green, 0.16) : const Color(0xFFFFE8DA),
           child: Column(
@@ -281,20 +306,20 @@ class _SideQuest extends StatelessWidget {
               Text(task.description, style: AppTheme.body(16)),
               const SizedBox(height: 10),
               Text(task.story, style: AppTheme.body(15, AppTheme.textMuted)),
-              const SizedBox(height: 16),
+              if (done || live) const SizedBox(height: 16),
               if (done)
                 Row(
                   children: [
                     const CheckDot(done: true, size: 30),
                     const SizedBox(width: 12),
                     Expanded(child: Text('Done, +${AppProvider.sideQuestXP} XP', style: AppTheme.strong(16))),
-                    TextButton(
+                    if (live) TextButton(
                       onPressed: provider.toggleSideQuest,
                       child: Text('Undo', style: AppTheme.strong(15, AppTheme.textMuted)),
                     ),
                   ],
                 )
-              else
+              else if (live)
                 PrimaryButton('I did it, +${AppProvider.sideQuestXP} XP', onTap: () {
                   HapticFeedback.mediumImpact();
                   provider.toggleSideQuest();
@@ -303,60 +328,6 @@ class _SideQuest extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-class _YearLadder extends StatelessWidget {
-  final int current;
-  const _YearLadder({required this.current});
-
-  @override
-  Widget build(BuildContext context) {
-    return AppCard(
-      child: Column(
-        children: [
-          for (final m in Plan2027.months)
-            IntrinsicHeight(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  SizedBox(
-                    width: 46,
-                    child: Column(
-                      children: [
-                        Container(
-                          width: 46, height: 28, alignment: Alignment.center,
-                          decoration: BoxDecoration(
-                            color: m.month == current ? AppTheme.textPrimary
-                                : m.month < current ? AppTheme.tint(AppTheme.green, 0.25) : AppTheme.track,
-                            borderRadius: BorderRadius.circular(14)),
-                          child: Text(AppTheme.sentence(m.name.substring(0, 3)),
-                            textScaler: TextScaler.noScaling,
-                            style: AppTheme.strong(13, m.month == current ? Colors.white : AppTheme.textPrimary)),
-                        ),
-                        if (m.month < 12) Expanded(child: Container(width: 2, color: AppTheme.track)),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Padding(
-                      padding: EdgeInsets.only(top: 3, bottom: m.month < 12 ? 18 : 0),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(m.focus, style: AppTheme.strong(15.5)),
-                          Text(m.levelUp, style: AppTheme.body(14, AppTheme.textMuted)),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-        ],
-      ),
     );
   }
 }

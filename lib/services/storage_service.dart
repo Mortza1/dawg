@@ -75,6 +75,25 @@ class StorageService {
   Future<void> saveMissionsPaid(String monthKey, Set<String> ids) =>
       _setStrings('missions_paid_$monthKey', ids.toList());
 
+  // What each tick or mission actually paid, by date or month. An imported plan
+  // can change the prices, and undoing still has to give back the old one.
+  Map<String, int> getPaid(String key) {
+    final json = _prefs.getString('paid_$key');
+    return json == null ? {} : Map<String, int>.from(jsonDecode(json));
+  }
+
+  Future<void> savePaid(String key, Map<String, int> xp) => xp.isEmpty
+      ? _prefs.remove('paid_$key')
+      : _prefs.setString('paid_$key', jsonEncode(xp));
+
+  // The plan in use, if one was imported, and the one before it
+  String? get plan => _prefs.getString('plan');
+  String? get previousPlan => _prefs.getString('plan_previous');
+  Future<void> savePlan(String? json) =>
+      json == null ? _prefs.remove('plan') : _prefs.setString('plan', json);
+  Future<void> savePreviousPlan(String? json) =>
+      json == null ? _prefs.remove('plan_previous') : _prefs.setString('plan_previous', json);
+
   // Side quests, by month
   Set<String> get sideQuestsDone => _getStrings('side_quests').toSet();
   Future<void> saveSideQuestsDone(Set<String> monthKeys) =>

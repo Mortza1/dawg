@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
-import '../../data/plan_2027.dart';
 import '../../providers/app_provider.dart';
 import '../../services/routine_engine.dart';
 import '../../theme/app_theme.dart';
@@ -24,7 +23,7 @@ class _WeekScreenState extends State<WeekScreen> {
     final provider = context.watch<AppProvider>();
     final anchor = RoutineEngine.addDays(provider.today, -7 * _weeksBack);
     final days = RoutineEngine.weekOf(anchor);
-    final rows = RoutineEngine.weekRows(anchor);
+    final rows = provider.engine.weekRows(anchor);
     final counted = rows.where((r) => r.target > 0).toList();
     final complete = counted.where((r) => provider.weekCount(anchor, r) >= r.target).length;
     final fmt = DateFormat('d MMM');
@@ -86,8 +85,8 @@ class _WeekScreenState extends State<WeekScreen> {
           child: Text('Forgot to tick something? The last ${AppProvider.editableDays} days can still be fixed here.',
             style: AppTheme.body(14.5, AppTheme.textMuted)),
         ),
-        const SectionTitle('Three rules'),
-        for (final (i, rule) in Plan2027.rules.indexed)
+        const SectionTitle('Your rules'),
+        for (final (i, rule) in provider.fullPlan.rules.indexed)
           Entrance(
             order: i + 2,
             child: AppCard(

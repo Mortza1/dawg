@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
-import '../../data/goals_2027.dart';
+import '../../models/plan.dart';
 import '../../providers/app_provider.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/ui.dart';
@@ -15,7 +15,7 @@ class _Tier {
   const _Tier(this.tier, this.label, this.note, this.solid, this.about);
 }
 
-/// The 69-box board: 5 pink, 19 yellow, 45 blue.
+/// The board: pink milestones, yellow actions, blue ambitions.
 class GoalsScreen extends StatefulWidget {
   const GoalsScreen({super.key});
 
@@ -26,11 +26,11 @@ class GoalsScreen extends StatefulWidget {
 class _GoalsScreenState extends State<GoalsScreen> {
   static const _tiers = [
     _Tier(GoalTier.milestone, 'Pink', Color(0xFFFFDCE8), Color(0xFFFF6FA0),
-        'Five milestones. These decide whether 2027 was a success.'),
+        'The milestones. These decide whether the year was a success.'),
     _Tier(GoalTier.action, 'Yellow', Color(0xFFFFF0BF), Color(0xFFFFC933),
-        'Nineteen actions. For recurring ones, tick only once you\'ve kept it up all year.'),
+        'The actions. For recurring ones, tick only once you\'ve kept it up all year.'),
     _Tier(GoalTier.ambition, 'Blue', Color(0xFFD9ECFF), Color(0xFF5AAEFF),
-        'Forty-five destinations for the next few years. Not a to-do list for 2027.'),
+        'Destinations for the next few years. Not a to-do list for this one.'),
   ];
 
   final _confetti = GlobalKey<ConfettiState>();
@@ -48,16 +48,16 @@ class _GoalsScreenState extends State<GoalsScreen> {
           children: [
             Padding(
               padding: const EdgeInsets.only(left: 4),
-              child: Text('The 2027 board', style: AppTheme.headline(34)),
+              child: Text('The ${p.fullPlan.year} board', style: AppTheme.headline(34)),
             ),
             const SizedBox(height: 16),
-            AppCard(margin: EdgeInsets.zero, child: _miniBoard(done)),
+            AppCard(margin: EdgeInsets.zero, child: _miniBoard(p.fullPlan, done)),
             const SizedBox(height: 16),
             Row(
               children: [
                 for (final (i, tier) in _tiers.indexed) ...[
                   if (i > 0) const SizedBox(width: 8),
-                  Expanded(child: _tab(i, tier, done)),
+                  Expanded(child: _tab(i, tier, p.fullPlan, done)),
                 ],
               ],
             ),
@@ -71,7 +71,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
                     padding: const EdgeInsets.symmetric(horizontal: 4),
                     child: Text(t.about, style: AppTheme.body(16, AppTheme.textMuted)),
                   )),
-                  for (final (g, group) in Goals2027.groups(t.tier).indexed) ...[
+                  for (final (g, group) in p.fullPlan.goals[t.tier]!.indexed) ...[
                     Padding(
                       padding: const EdgeInsets.fromLTRB(4, 22, 4, 10),
                       child: Text(group.name, style: AppTheme.headline(20)),
@@ -100,8 +100,9 @@ class _GoalsScreenState extends State<GoalsScreen> {
     );
   }
 
-  /// All 69 at a glance, filling in over the year.
-  Widget _miniBoard(Set<String> done) {
+  /// Every goal at a glance, filling in over the year.
+  Widget _miniBoard(Plan plan, Set<String> done) {
+    final filled = [for (final t in GoalTier.values) ...plan.goalsIn(t)].where((g) => done.contains(g.id)).length;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -112,7 +113,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
             physics: const NeverScrollableScrollPhysics(),
             children: [
               for (final tier in _tiers)
-                for (final g in Goals2027.flat(tier.tier))
+                for (final g in plan.goalsIn(tier.tier))
                   AnimatedContainer(
                     duration: const Duration(milliseconds: 400),
                     decoration: BoxDecoration(
@@ -125,14 +126,14 @@ class _GoalsScreenState extends State<GoalsScreen> {
           ),
         ),
         const SizedBox(height: 12),
-        Text(done.isEmpty ? '69 boxes. None filled yet, and that\'s where everyone starts.'
-            : '${done.length} of 69 filled in', style: AppTheme.strong(15, AppTheme.textMuted)),
+        Text(filled == 0 ? '${plan.goalCount} boxes. None filled yet, and that\'s where everyone starts.'
+            : '$filled of ${plan.goalCount} filled in', style: AppTheme.strong(15, AppTheme.textMuted)),
       ],
     );
   }
 
-  Widget _tab(int i, _Tier tier, Set<String> done) {
-    final goals = Goals2027.flat(tier.tier);
+  Widget _tab(int i, _Tier tier, Plan plan, Set<String> done) {
+    final goals = plan.goalsIn(tier.tier);
     final selected = i == _open;
     return Semantics(
       selected: selected,

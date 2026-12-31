@@ -1,0 +1,1678 @@
+{
+  "format": "dawg-plan",
+  "version": 1,
+  "year": 2027,
+  "rules": [
+    "Don't add more habits just because you have free time.",
+    "Never let one bad day become a bad week.",
+    "Keep the routine stable while the monthly focus changes."
+  ],
+  "messages": [
+    "Missed one? Return at the next opportunity.",
+    "Consistency matters more than intensity.",
+    "Never let one bad day become a bad week.",
+    "Free time isn't wasted time. Enjoy it properly.",
+    "Open the phone on purpose, or don't open it.",
+    "More control, not a perfect record.",
+    "You don't need a perfect day. You need a solid one.",
+    "Tomorrow's Fajr is won tonight.",
+    "Don't add another habit. Keep the ones you have.",
+    "The months are layers. Keep the last one in place.",
+    "Eat properly. The gym can't do it alone."
+  ],
+  "routine": [
+    {
+      "id": "fajr",
+      "kind": "prayer",
+      "title": "Fajr",
+      "short": "Fajr",
+      "icon": "🌅",
+      "detail": "Up, pray, freshen up. No Instagram first.",
+      "xp": 10
+    },
+    {
+      "id": "midday",
+      "kind": "prayer",
+      "title": "Zohr + Asr",
+      "short": "Zohr + Asr",
+      "icon": "☀️",
+      "detail": "One session in the middle of the day.",
+      "xp": 10
+    },
+    {
+      "id": "evening",
+      "kind": "prayer",
+      "title": "Maghrib + Isha",
+      "short": "Maghrib + Isha",
+      "icon": "🌙",
+      "detail": "Together, around sunset. Check today's Glasgow times.",
+      "xp": 10
+    },
+    {
+      "id": "insta_limit",
+      "kind": "daily",
+      "title": "Instagram under 30 min",
+      "short": "Instagram limit",
+      "icon": "📵",
+      "detail": "None in the first 30 minutes of the day, none while eating.",
+      "xp": 5,
+      "by_month": {
+        "7-12": {
+          "title": "Instagram under 20 min"
+        }
+      }
+    },
+    {
+      "id": "meals",
+      "kind": "daily",
+      "title": "Three proper meals",
+      "short": "Proper meals",
+      "icon": "🍽️",
+      "detail": "Breakfast, packed lunch, cooked dinner.",
+      "xp": 5
+    },
+    {
+      "id": "veg",
+      "kind": "daily",
+      "title": "Veg + protein in your meals",
+      "short": "Veg + protein",
+      "icon": "🥦",
+      "detail": "Same cooking, better contents.",
+      "xp": 5,
+      "months": "5-12"
+    },
+    {
+      "id": "phone_bed",
+      "kind": "daily",
+      "title": "Phone away from bed",
+      "short": "Phone out of bed",
+      "icon": "🌙",
+      "detail": "Tomorrow's things ready, no scrolling in bed.",
+      "xp": 5,
+      "by_month": {
+        "4-12": {
+          "detail": "Tomorrow's things ready, asleep early enough for Fajr."
+        }
+      }
+    },
+    {
+      "id": "gym",
+      "kind": "weekly",
+      "title": "Gym: session 1",
+      "short": "Gym",
+      "icon": "🏋️",
+      "detail": "Log your lifts. Add a rep or a little weight on something.",
+      "xp": 30,
+      "days": [
+        "sat",
+        "sun"
+      ],
+      "by_day": {
+        "sun": {
+          "title": "Gym: session 2"
+        }
+      }
+    },
+    {
+      "id": "groceries",
+      "kind": "weekly",
+      "title": "Weekly groceries",
+      "short": "Groceries",
+      "icon": "🛒",
+      "detail": "On the way back from the gym.",
+      "xp": 10,
+      "days": [
+        "sat"
+      ]
+    },
+    {
+      "id": "weigh_in",
+      "kind": "weekly",
+      "title": "Weekly weigh-in",
+      "short": "Weigh-in",
+      "icon": "⚖️",
+      "detail": "Log the number on the Me tab and this ticks itself.",
+      "xp": 10,
+      "days": [
+        "sat"
+      ],
+      "months": "5-12"
+    },
+    {
+      "id": "learning",
+      "kind": "weekly",
+      "title": "Career learning, 30 min",
+      "short": "Learning",
+      "icon": "💻",
+      "detail": "C++, GPU programming, a paper or the portfolio. One of them.",
+      "xp": 20,
+      "days": [
+        "mon",
+        "thu"
+      ],
+      "by_month": {
+        "6-10,12": {
+          "title": "Career learning, 45 min"
+        },
+        "11": {
+          "title": "Career learning, 45 min",
+          "days": [
+            "mon",
+            "tue",
+            "thu"
+          ]
+        }
+      }
+    },
+    {
+      "id": "clean",
+      "kind": "weekly",
+      "title": "Laundry + room clean",
+      "short": "Laundry + clean",
+      "icon": "🧺",
+      "detail": "Do it today and the weekend stays free.",
+      "xp": 15,
+      "days": [
+        "fri"
+      ]
+    },
+    {
+      "id": "quran",
+      "kind": "weekly",
+      "title": "Quran, 15 min",
+      "short": "Quran",
+      "icon": "📖",
+      "detail": "Read first, then the rest of the evening is yours.",
+      "xp": 15,
+      "days": [
+        "wed",
+        "fri"
+      ],
+      "by_month": {
+        "8": {
+          "days": [
+            "wed",
+            "fri",
+            "sun"
+          ]
+        },
+        "9": {
+          "days": [
+            "mon",
+            "wed",
+            "fri",
+            "sun"
+          ]
+        },
+        "10-11": {
+          "days": [
+            "mon",
+            "wed",
+            "thu",
+            "fri",
+            "sun"
+          ]
+        },
+        "12": {
+          "title": "Quran, 10 min",
+          "days": [
+            "mon",
+            "tue",
+            "wed",
+            "thu",
+            "fri",
+            "sat",
+            "sun"
+          ]
+        }
+      }
+    },
+    {
+      "id": "reset",
+      "kind": "weekly",
+      "title": "Plan the coming week",
+      "short": "Plan the week",
+      "icon": "🗓️",
+      "detail": "Finish loose ends, look at the calendar, done.",
+      "xp": 15,
+      "days": [
+        "sun"
+      ]
+    }
+  ],
+  "week": {
+    "mon": {
+      "tag": "Work from home",
+      "purpose": "Start steady. Learn something. Play something.",
+      "timeline": [
+        {
+          "time": "Wake",
+          "title": "Fajr, then breakfast",
+          "detail": "Pray, freshen up, eat something substantial. No Instagram for 30 minutes."
+        },
+        {
+          "time": "09:00",
+          "title": "Work from home",
+          "detail": "Until 17:00. Learning session if work permits."
+        },
+        {
+          "time": "Midday",
+          "title": "Zohr + Asr, then lunch",
+          "detail": "Easiest at home. Use it."
+        },
+        {
+          "time": "18:00",
+          "title": "Cook dinner + tomorrow's lunch",
+          "detail": "One main cooking window, done by 19:00. Shift it if you need to."
+        },
+        {
+          "time": "Sunset",
+          "title": "Maghrib + Isha",
+          "detail": "Follow the local Glasgow times."
+        },
+        {
+          "time": "Later",
+          "title": "Genshin or another game",
+          "detail": "Actual leisure. You are allowed."
+        },
+        {
+          "time": "Bed",
+          "title": "Set up tomorrow",
+          "detail": "Clothes and essentials out, phone away from the bed, enough sleep for Fajr."
+        }
+      ]
+    },
+    "tue": {
+      "tag": "Office",
+      "purpose": "A normal workday. Practise the midday prayer.",
+      "timeline": [
+        {
+          "time": "Wake",
+          "title": "Fajr, then breakfast",
+          "detail": "Pray, freshen up, eat something substantial. No Instagram for 30 minutes."
+        },
+        {
+          "time": "09:00",
+          "title": "Office",
+          "detail": "Until 17:00."
+        },
+        {
+          "time": "Midday",
+          "title": "Midday prayer practice",
+          "detail": "Zohr + Asr at work, then the lunch you packed."
+        },
+        {
+          "time": "18:00",
+          "title": "Cook dinner + tomorrow's lunch",
+          "detail": "One main cooking window, done by 19:00. Shift it if you need to."
+        },
+        {
+          "time": "Sunset",
+          "title": "Maghrib + Isha",
+          "detail": "Follow the local Glasgow times."
+        },
+        {
+          "time": "Later",
+          "title": "Relaxed evening",
+          "detail": "Nothing scheduled, on purpose."
+        },
+        {
+          "time": "Bed",
+          "title": "Set up tomorrow",
+          "detail": "Clothes and essentials out, phone away from the bed, enough sleep for Fajr."
+        }
+      ]
+    },
+    "wed": {
+      "tag": "Office",
+      "purpose": "Quran night.",
+      "timeline": [
+        {
+          "time": "Wake",
+          "title": "Fajr, then breakfast",
+          "detail": "Pray, freshen up, eat something substantial. No Instagram for 30 minutes."
+        },
+        {
+          "time": "09:00",
+          "title": "Office",
+          "detail": "Until 17:00."
+        },
+        {
+          "time": "Midday",
+          "title": "Zohr + Asr, then lunch",
+          "detail": "Eat what you packed last night."
+        },
+        {
+          "time": "18:00",
+          "title": "Cook dinner + tomorrow's lunch",
+          "detail": "One main cooking window, done by 19:00. Shift it if you need to."
+        },
+        {
+          "time": "Sunset",
+          "title": "Maghrib + Isha",
+          "detail": "Follow the local Glasgow times."
+        },
+        {
+          "time": "Later",
+          "title": "Quran, then leisure",
+          "detail": "Read first. The rest of the evening is yours."
+        },
+        {
+          "time": "Bed",
+          "title": "Set up tomorrow",
+          "detail": "Clothes and essentials out, phone away from the bed, enough sleep for Fajr."
+        }
+      ]
+    },
+    "thu": {
+      "tag": "Office",
+      "purpose": "Second learning session, if time permits.",
+      "timeline": [
+        {
+          "time": "Wake",
+          "title": "Fajr, then breakfast",
+          "detail": "Pray, freshen up, eat something substantial. No Instagram for 30 minutes."
+        },
+        {
+          "time": "09:00",
+          "title": "Office",
+          "detail": "Until 17:00. Learning in genuinely free time."
+        },
+        {
+          "time": "Midday",
+          "title": "Zohr + Asr, then lunch",
+          "detail": "Eat what you packed last night."
+        },
+        {
+          "time": "18:00",
+          "title": "Cook dinner + tomorrow's lunch",
+          "detail": "One main cooking window, done by 19:00. Shift it if you need to."
+        },
+        {
+          "time": "Sunset",
+          "title": "Maghrib + Isha",
+          "detail": "Follow the local Glasgow times."
+        },
+        {
+          "time": "Later",
+          "title": "Relaxed evening",
+          "detail": "Game, read, rest."
+        },
+        {
+          "time": "Bed",
+          "title": "Set up tomorrow",
+          "detail": "Clothes and essentials out, phone away from the bed, enough sleep for Fajr."
+        }
+      ]
+    },
+    "fri": {
+      "tag": "Work from home",
+      "purpose": "Clear the chores so the weekend is free.",
+      "timeline": [
+        {
+          "time": "Wake",
+          "title": "Fajr, then breakfast",
+          "detail": "Pray, freshen up, eat something substantial. No Instagram for 30 minutes."
+        },
+        {
+          "time": "09:00",
+          "title": "Work from home",
+          "detail": "Until 17:00. Laundry can run while you work."
+        },
+        {
+          "time": "Midday",
+          "title": "Zohr + Asr, then lunch"
+        },
+        {
+          "time": "17:00",
+          "title": "Laundry + room clean",
+          "detail": "One weekly reset."
+        },
+        {
+          "time": "18:00",
+          "title": "Cook dinner"
+        },
+        {
+          "time": "Sunset",
+          "title": "Maghrib + Isha",
+          "detail": "Follow the local Glasgow times."
+        },
+        {
+          "time": "Later",
+          "title": "Quran, then relax"
+        },
+        {
+          "time": "Bed",
+          "title": "Set up tomorrow",
+          "detail": "Clothes and essentials out, phone away from the bed, enough sleep for Fajr."
+        }
+      ]
+    },
+    "sat": {
+      "tag": "Gym day 1",
+      "purpose": "Train, shop on the way back, then you are off.",
+      "timeline": [
+        {
+          "time": "Wake",
+          "title": "Fajr, then breakfast",
+          "detail": "Pray, freshen up, eat something substantial. No Instagram for 30 minutes."
+        },
+        {
+          "time": "Gym",
+          "title": "Session 1",
+          "detail": "Log your weights. Beat last week by a little."
+        },
+        {
+          "time": "After",
+          "title": "Weekly groceries",
+          "detail": "On the way back, since you are already out."
+        },
+        {
+          "time": "Midday",
+          "title": "Zohr + Asr",
+          "detail": "Meal prep if you need it."
+        },
+        {
+          "time": "Later",
+          "title": "Free afternoon + evening"
+        },
+        {
+          "time": "Sunset",
+          "title": "Maghrib + Isha",
+          "detail": "Follow the local Glasgow times."
+        },
+        {
+          "time": "Bed",
+          "title": "Set up tomorrow",
+          "detail": "Clothes and essentials out, phone away from the bed, enough sleep for Fajr."
+        }
+      ]
+    },
+    "sun": {
+      "tag": "Gym day 2",
+      "purpose": "Train, tidy the loose ends, plan the week.",
+      "timeline": [
+        {
+          "time": "Wake",
+          "title": "Fajr, then breakfast",
+          "detail": "Pray, freshen up, eat something substantial. No Instagram for 30 minutes."
+        },
+        {
+          "time": "Gym",
+          "title": "Session 2",
+          "detail": "Missed Saturday? This one still counts."
+        },
+        {
+          "time": "Midday",
+          "title": "Zohr + Asr",
+          "detail": "Finish any leftover household tasks."
+        },
+        {
+          "time": "Before evening",
+          "title": "Plan the coming week",
+          "detail": "Then cook tomorrow's lunch."
+        },
+        {
+          "time": "Sunset",
+          "title": "Maghrib + Isha",
+          "detail": "Follow the local Glasgow times."
+        },
+        {
+          "time": "Later",
+          "title": "Free evening",
+          "detail": "Reset before Monday."
+        },
+        {
+          "time": "Bed",
+          "title": "Set up tomorrow",
+          "detail": "Clothes and essentials out, phone away from the bed, enough sleep for Fajr."
+        }
+      ]
+    }
+  },
+  "every_month": [
+    {
+      "id": "save",
+      "title": "Move £1,000 to savings",
+      "description": "Essential savings only. Trading money is separate.",
+      "target": 1,
+      "counts": "manual",
+      "xp": 50
+    },
+    {
+      "id": "money_review",
+      "title": "End-of-month money review",
+      "description": "Spending, savings, where you stand. Log your balance on the Me tab.",
+      "target": 1,
+      "counts": "manual",
+      "xp": 50
+    }
+  ],
+  "months": [
+    {
+      "month": 1,
+      "codename": "Reset",
+      "focus": "Take control of your time",
+      "steps": [
+        "Establish the basic weekly routine.",
+        "Instagram limit, and no phone in bed.",
+        "Track unwanted habits without judging yourself.",
+        "Keep gym twice weekly."
+      ],
+      "success": "Four weeks with a consistent weekly structure.",
+      "level_up": "Baseline. Prayers are a bonus this month, not a requirement.",
+      "prayers_per_day": 0,
+      "solid_day_percent": 60,
+      "arc": {
+        "title": "Undead Asylum",
+        "series": "Dark Souls",
+        "chapter": "Prepare to Die",
+        "quote": "You start with nothing. Every death teaches you. Get up.",
+        "emoji": "💀",
+        "color": "#4E8FBF",
+        "scene": "bonfire"
+      },
+      "missions": [
+        {
+          "id": "solid",
+          "title": "20 solid days",
+          "description": "Most of the day's list done. Perfect is not the target.",
+          "target": 20,
+          "counts": "solid_days",
+          "xp": 200
+        },
+        {
+          "id": "insta",
+          "title": "Instagram under 30 min, 20 days",
+          "description": "Opening it on purpose is fine. Opening it because you are bored is the thing to catch.",
+          "target": 20,
+          "counts": "item",
+          "item": "insta_limit",
+          "xp": 200
+        },
+        {
+          "id": "bed",
+          "title": "Phone out of bed, 20 nights",
+          "description": "Charge it away from the bed.",
+          "target": 20,
+          "counts": "item",
+          "item": "phone_bed",
+          "xp": 200
+        },
+        {
+          "id": "gym",
+          "title": "8 gym sessions",
+          "description": "Saturday and Sunday, four weekends.",
+          "target": 8,
+          "counts": "item",
+          "item": "gym",
+          "xp": 200
+        }
+      ],
+      "side_quest": {
+        "title": "An afternoon at Kelvingrove",
+        "description": "Free museum, warm building, no phone. Find one thing that surprises you.",
+        "story": "The first month was about getting your time back. Spend some of it.",
+        "hike": false
+      }
+    },
+    {
+      "month": 2,
+      "codename": "First prayer",
+      "focus": "Rebuild your prayer routine",
+      "steps": [
+        "Aim for one of the three daily sessions, consistently.",
+        "Choose the session you can realistically protect.",
+        "Keep a simple record of whether you did it."
+      ],
+      "success": "One reliable daily prayer session.",
+      "level_up": "Prayer: 1 session a day. Any of the three.",
+      "prayers_per_day": 1,
+      "solid_day_percent": 60,
+      "arc": {
+        "title": "Butterfly Estate",
+        "series": "Demon Slayer",
+        "chapter": "Total Concentration Breathing",
+        "quote": "Shinobu pushes you past failure. Every rep counts.",
+        "emoji": "🦋",
+        "color": "#9C27B0",
+        "scene": "butterflies"
+      },
+      "missions": [
+        {
+          "id": "choose",
+          "title": "Choose the session you will protect",
+          "description": "Fajr, midday or evening. Pick the realistic one, not the impressive one.",
+          "target": 1,
+          "counts": "manual",
+          "xp": 200
+        },
+        {
+          "id": "pray1",
+          "title": "Pray one session, 22 days",
+          "description": "Missed one? Return at the next opportunity.",
+          "target": 22,
+          "counts": "prayers",
+          "sessions": 1,
+          "xp": 200
+        },
+        {
+          "id": "quran",
+          "title": "7 Quran sessions",
+          "description": "Wednesday and Friday, 15 minutes.",
+          "target": 7,
+          "counts": "item",
+          "item": "quran",
+          "xp": 200
+        }
+      ],
+      "side_quest": {
+        "title": "Go to one religious gathering",
+        "description": "Find one community event this month and turn up, even briefly.",
+        "story": "Easier to rebuild something when you are not the only one in the room.",
+        "hike": false
+      }
+    },
+    {
+      "month": 3,
+      "codename": "Second prayer",
+      "focus": "Expand religious consistency",
+      "steps": [
+        "Move towards two prayer sessions per day.",
+        "Keep your first session consistent.",
+        "Continue Quran twice weekly."
+      ],
+      "success": "Two prayer sessions becoming routine.",
+      "level_up": "Prayer: 1 → 2 sessions a day.",
+      "prayers_per_day": 2,
+      "solid_day_percent": 60,
+      "arc": {
+        "title": "Survey Corps Training",
+        "series": "Attack on Titan",
+        "chapter": "104th Cadet Corps",
+        "quote": "Only the top 10 survive. Train like your life depends on it.",
+        "emoji": "⚔️",
+        "color": "#A8703F",
+        "scene": "great_wall"
+      },
+      "missions": [
+        {
+          "id": "pray1",
+          "title": "Hold the first session, 26 days",
+          "description": "The one from February stays solid.",
+          "target": 26,
+          "counts": "prayers",
+          "sessions": 1,
+          "xp": 200
+        },
+        {
+          "id": "pray2",
+          "title": "Pray two sessions, 20 days",
+          "description": "Add the next easiest one.",
+          "target": 20,
+          "counts": "prayers",
+          "sessions": 2,
+          "xp": 200
+        },
+        {
+          "id": "quran",
+          "title": "7 Quran sessions",
+          "description": "Wednesday and Friday, 15 minutes.",
+          "target": 7,
+          "counts": "item",
+          "item": "quran",
+          "xp": 200
+        }
+      ],
+      "side_quest": {
+        "title": "Hike 1 of 4: Conic Hill",
+        "description": "Short and steep above Balmaha, with Loch Lomond below. Any proper hike counts. Check the weather first.",
+        "story": "First hill of the year. Three to go.",
+        "hike": true
+      }
+    },
+    {
+      "month": 4,
+      "codename": "All three",
+      "focus": "Make all three prayer sessions routine",
+      "steps": [
+        "Work towards Fajr, Zohr/Asr and Maghrib/Isha.",
+        "Adjust bedtime to support Fajr.",
+        "Continue Quran twice weekly."
+      ],
+      "success": "A sustainable routine for all three prayer windows.",
+      "level_up": "Prayer: 2 → 3 sessions a day. That is all five prayers.",
+      "prayers_per_day": 3,
+      "solid_day_percent": 70,
+      "arc": {
+        "title": "Butterfly Estate II",
+        "series": "Demon Slayer",
+        "chapter": "Final Selection Arc",
+        "quote": "The mountain does not care how tired you are. Move.",
+        "emoji": "🌸",
+        "color": "#E91E63",
+        "scene": "sakura"
+      },
+      "missions": [
+        {
+          "id": "pray3",
+          "title": "Pray all three sessions, 18 days",
+          "description": "The full day, more days than not.",
+          "target": 18,
+          "counts": "prayers",
+          "sessions": 3,
+          "xp": 200
+        },
+        {
+          "id": "fajr",
+          "title": "Fajr, 20 mornings",
+          "description": "Won the night before. Dawn gets earlier every week now.",
+          "target": 20,
+          "counts": "item",
+          "item": "fajr",
+          "xp": 200
+        },
+        {
+          "id": "bed",
+          "title": "Phone away at bedtime, 22 nights",
+          "description": "Move bedtime earlier until Fajr stops hurting.",
+          "target": 22,
+          "counts": "item",
+          "item": "phone_bed",
+          "xp": 200
+        }
+      ],
+      "side_quest": {
+        "title": "The Burrell and Pollok Park",
+        "description": "Walk the park, then the collection. Free, and a proper afternoon out.",
+        "story": "Spring. Go and look at it.",
+        "hike": false
+      }
+    },
+    {
+      "month": 5,
+      "codename": "Fuel",
+      "focus": "Improve nutrition",
+      "steps": [
+        "Add vegetables to your regular meals.",
+        "Eat enough to support muscle growth.",
+        "Keep protein sources in your meals.",
+        "Track weight once a week."
+      ],
+      "success": "Better eating habits without making cooking more complicated.",
+      "level_up": "Food: veg and protein daily, plus a Saturday weigh-in.",
+      "prayers_per_day": 3,
+      "solid_day_percent": 70,
+      "arc": {
+        "title": "Lands Between",
+        "series": "Elden Ring",
+        "chapter": "Tarnished Rises",
+        "quote": "You are Tarnished: no grace, no guidance. Forge your own path.",
+        "emoji": "🌟",
+        "color": "#FF9800",
+        "scene": "golden_tree"
+      },
+      "missions": [
+        {
+          "id": "veg",
+          "title": "Veg + protein, 20 days",
+          "description": "Same meals, better contents.",
+          "target": 20,
+          "counts": "item",
+          "item": "veg",
+          "xp": 200
+        },
+        {
+          "id": "meals",
+          "title": "Three proper meals, 22 days",
+          "description": "You cannot build muscle out of nothing.",
+          "target": 22,
+          "counts": "item",
+          "item": "meals",
+          "xp": 200
+        },
+        {
+          "id": "weigh",
+          "title": "4 weekly weigh-ins",
+          "description": "Log the number on the Me tab. Direction matters more than any single one.",
+          "target": 4,
+          "counts": "item",
+          "item": "weigh_in",
+          "xp": 200
+        }
+      ],
+      "side_quest": {
+        "title": "Hike 2 of 4: The Whangie",
+        "description": "Easy walk north of Glasgow to a strange split in the rock. Any proper hike counts.",
+        "story": "Halfway through the hikes before the year is.",
+        "hike": true
+      }
+    },
+    {
+      "month": 6,
+      "codename": "Career",
+      "focus": "Career development",
+      "steps": [
+        "Review your job situation and immigration plans.",
+        "Have a career discussion with your manager.",
+        "Complete a meaningful technical project or milestone."
+      ],
+      "success": "A concrete career next step and visible technical progress.",
+      "level_up": "Learning: 30 → 45 minutes a session.",
+      "prayers_per_day": 3,
+      "solid_day_percent": 70,
+      "arc": {
+        "title": "Post-Timeskip",
+        "series": "One Piece",
+        "chapter": "New World Ascent",
+        "quote": "Two years of training for this moment. You are ready for the New World.",
+        "emoji": "🏴‍☠️",
+        "color": "#2196F3",
+        "scene": "ocean"
+      },
+      "missions": [
+        {
+          "id": "review",
+          "title": "Review job + immigration position",
+          "description": "Write down where you stand and at least one viable alternative visa route.",
+          "target": 1,
+          "counts": "manual",
+          "xp": 200
+        },
+        {
+          "id": "manager",
+          "title": "Career talk with your manager",
+          "description": "Open-ended position, progression, sponsorship. Ask directly.",
+          "target": 1,
+          "counts": "manual",
+          "xp": 200
+        },
+        {
+          "id": "project",
+          "title": "Hit one technical milestone",
+          "description": "Something you can show, not something you started.",
+          "target": 1,
+          "counts": "manual",
+          "xp": 200
+        },
+        {
+          "id": "learning",
+          "title": "7 learning sessions",
+          "description": "C++, CUDA, papers or the portfolio.",
+          "target": 7,
+          "counts": "item",
+          "item": "learning",
+          "xp": 200
+        }
+      ],
+      "side_quest": {
+        "title": "Falls of Clyde day trip",
+        "description": "New Lanark and the walk up the river to the waterfalls. Long daylight, use it.",
+        "story": "Work was the focus this month. It was not the whole month.",
+        "hike": false
+      }
+    },
+    {
+      "month": 7,
+      "codename": "Outside",
+      "focus": "Get outside more",
+      "steps": [
+        "Complete a summer hike.",
+        "Explore somewhere new.",
+        "Spend less leisure time indoors scrolling."
+      ],
+      "success": "At least one proper outdoor trip.",
+      "level_up": "Instagram: 30 → 20 minutes a day.",
+      "prayers_per_day": 3,
+      "solid_day_percent": 75,
+      "arc": {
+        "title": "Chunin Exams",
+        "series": "Naruto",
+        "chapter": "Naruto Training Arc",
+        "quote": "The dead last becomes the strongest. Believe it.",
+        "emoji": "🍥",
+        "color": "#FF5722",
+        "scene": "leaf_storm"
+      },
+      "missions": [
+        {
+          "id": "hike",
+          "title": "The summer hike",
+          "description": "Ticks itself when you complete this month's weekend mission.",
+          "target": 1,
+          "counts": "side_quest",
+          "xp": 200
+        },
+        {
+          "id": "explore",
+          "title": "Explore somewhere new",
+          "description": "A town, an island, a part of Glasgow. Somewhere you have not been.",
+          "target": 1,
+          "counts": "manual",
+          "xp": 200
+        },
+        {
+          "id": "insta",
+          "title": "Instagram under 20 min, 22 days",
+          "description": "It is light until ten. Go outside.",
+          "target": 22,
+          "counts": "item",
+          "item": "insta_limit",
+          "xp": 200
+        }
+      ],
+      "side_quest": {
+        "title": "Hike 3 of 4: Ben A'an",
+        "description": "A small mountain with a big view over Loch Katrine. Any proper hike counts.",
+        "story": "The one you will remember from this summer.",
+        "hike": true
+      }
+    },
+    {
+      "month": 8,
+      "codename": "People",
+      "focus": "Build a social life",
+      "steps": [
+        "Try badminton or another regular activity.",
+        "Attend a community event.",
+        "Keep up with people you enjoy spending time with."
+      ],
+      "success": "Try at least one activity and give it a fair chance.",
+      "level_up": "Quran: 2 → 3 sessions a week. Sunday joins.",
+      "prayers_per_day": 3,
+      "solid_day_percent": 75,
+      "arc": {
+        "title": "Soul Society",
+        "series": "Bleach",
+        "chapter": "Ryoka Invasion",
+        "quote": "Break into the most fortified place alive. Alone if you have to.",
+        "emoji": "☠️",
+        "color": "#3D7EA6",
+        "scene": "moonlight"
+      },
+      "missions": [
+        {
+          "id": "activity",
+          "title": "Badminton or similar, 3 times",
+          "description": "Once is a trial. Three times is a fair chance.",
+          "target": 3,
+          "counts": "manual",
+          "xp": 200
+        },
+        {
+          "id": "event",
+          "title": "Attend a community event",
+          "description": "Stay longer than you planned to.",
+          "target": 1,
+          "counts": "manual",
+          "xp": 200
+        },
+        {
+          "id": "reach",
+          "title": "Reach out to someone, 4 times",
+          "description": "Once a week. A message counts, a plan is better.",
+          "target": 4,
+          "counts": "manual",
+          "xp": 200
+        }
+      ],
+      "side_quest": {
+        "title": "Cook for someone",
+        "description": "Invite one or two people over and make something from home.",
+        "story": "Being the host changes how a place feels.",
+        "hike": false
+      }
+    },
+    {
+      "month": 9,
+      "codename": "Money",
+      "focus": "Strengthen your finances",
+      "steps": [
+        "Review savings and expenses.",
+        "Check progress towards £18k–£19k.",
+        "Review trading separately from savings.",
+        "Turn 24 with a clear financial picture."
+      ],
+      "success": "A clear financial review and sustainable saving plan.",
+      "level_up": "Quran: 3 → 4 sessions a week. Monday joins.",
+      "prayers_per_day": 3,
+      "solid_day_percent": 75,
+      "arc": {
+        "title": "Hyperbolic Time Chamber",
+        "series": "Dragon Ball Z",
+        "chapter": "Cell Games Prep",
+        "quote": "One year in one day. Push past every limit you think you have.",
+        "emoji": "🔥",
+        "color": "#FF9800",
+        "scene": "aura"
+      },
+      "missions": [
+        {
+          "id": "position",
+          "title": "Check progress to £18k–£19k",
+          "description": "Real balance, real gap, months left.",
+          "target": 1,
+          "counts": "manual",
+          "xp": 200
+        },
+        {
+          "id": "trading",
+          "title": "Review trading on its own",
+          "description": "Against your written risk rules. Keep it apart from savings and the emergency fund.",
+          "target": 1,
+          "counts": "manual",
+          "xp": 200
+        },
+        {
+          "id": "plan",
+          "title": "Write the plan to December",
+          "description": "What goes in each month, and what you will stop paying for.",
+          "target": 1,
+          "counts": "manual",
+          "xp": 200
+        }
+      ],
+      "side_quest": {
+        "title": "Do something for turning 24",
+        "description": "Pick one thing you actually want to do. Not a purchase. A day.",
+        "story": "You will want to remember this one with something in it.",
+        "hike": false
+      }
+    },
+    {
+      "month": 10,
+      "codename": "Family",
+      "focus": "Family and cultural connection",
+      "steps": [
+        "Review plans for Pakistan and Abu's birthday.",
+        "Make time for family.",
+        "Look ahead at religious gatherings and important dates."
+      ],
+      "success": "Family plans organised rather than left until the last minute.",
+      "level_up": "Quran: 4 → 5 sessions a week. Thursday joins.",
+      "prayers_per_day": 3,
+      "solid_day_percent": 80,
+      "arc": {
+        "title": "Shibuya Incident",
+        "series": "Jujutsu Kaisen",
+        "chapter": "Culling Game",
+        "quote": "No takebacks. Every decision matters. Move with intent.",
+        "emoji": "👁️",
+        "color": "#673AB7",
+        "scene": "neon_rain"
+      },
+      "missions": [
+        {
+          "id": "pakistan",
+          "title": "Settle Pakistan + Abu's birthday",
+          "description": "Dates, budget, leave, flights. Decide it.",
+          "target": 1,
+          "counts": "manual",
+          "xp": 200
+        },
+        {
+          "id": "family",
+          "title": "4 proper family calls",
+          "description": "Once a week, not while doing something else.",
+          "target": 4,
+          "counts": "manual",
+          "xp": 200
+        },
+        {
+          "id": "dates",
+          "title": "Map the religious dates + leave",
+          "description": "Gatherings and events ahead, with annual leave booked around them.",
+          "target": 1,
+          "counts": "manual",
+          "xp": 200
+        }
+      ],
+      "side_quest": {
+        "title": "Hike 4 of 4: Dumgoyne",
+        "description": "The steep little hill at the end of the Campsies, in autumn colour. Any proper hike counts.",
+        "story": "Four hikes. You said you would.",
+        "hike": true
+      }
+    },
+    {
+      "month": 11,
+      "codename": "Build",
+      "focus": "Technical growth",
+      "steps": [
+        "Push forward with C++ and GPU programming.",
+        "Finish and document your project.",
+        "Update your CV and portfolio."
+      ],
+      "success": "One substantial piece of work you can demonstrate.",
+      "level_up": "Learning: 2 → 3 sessions a week. Tuesday joins.",
+      "prayers_per_day": 3,
+      "solid_day_percent": 80,
+      "arc": {
+        "title": "Kira Investigation",
+        "series": "Death Note",
+        "chapter": "L vs Kira",
+        "quote": "Every move calculated. Every hour deliberate. Be the smartest person in the room.",
+        "emoji": "📓",
+        "color": "#6C5FA8",
+        "scene": "falling_pages"
+      },
+      "missions": [
+        {
+          "id": "learning",
+          "title": "11 learning sessions",
+          "description": "C++ and CUDA. Three a week, this month only.",
+          "target": 11,
+          "counts": "item",
+          "item": "learning",
+          "xp": 200
+        },
+        {
+          "id": "ship",
+          "title": "Finish + document the project",
+          "description": "Benchmarks, README, on GitHub.",
+          "target": 1,
+          "counts": "manual",
+          "xp": 200
+        },
+        {
+          "id": "cv",
+          "title": "Update CV, LinkedIn, portfolio",
+          "description": "With the NMIS research engineering work on it.",
+          "target": 1,
+          "counts": "manual",
+          "xp": 200
+        }
+      ],
+      "side_quest": {
+        "title": "Botanic Gardens in the rain",
+        "description": "Sit in the glasshouses for an hour. No laptop.",
+        "story": "It is dark by four. Find somewhere green.",
+        "hike": false
+      }
+    },
+    {
+      "month": 12,
+      "codename": "Review",
+      "focus": "Review and consolidate",
+      "steps": [
+        "Review your year.",
+        "Check financial, career and fitness progress.",
+        "Assess your prayer consistency.",
+        "Identify what routines actually worked."
+      ],
+      "success": "Finish the year with evidence of progress, not just a list of intentions.",
+      "level_up": "Quran: every day, 10 minutes. Learning drops back to 2 a week.",
+      "prayers_per_day": 3,
+      "solid_day_percent": 80,
+      "arc": {
+        "title": "Promised Day",
+        "series": "Fullmetal Alchemist",
+        "chapter": "Promised Day",
+        "quote": "Equivalent exchange. What you put in is what you get back.",
+        "emoji": "⚗️",
+        "color": "#F44336",
+        "scene": "alchemy"
+      },
+      "missions": [
+        {
+          "id": "year",
+          "title": "Review the year",
+          "description": "Go through the 2027 board and tick what is true.",
+          "target": 1,
+          "counts": "manual",
+          "xp": 200
+        },
+        {
+          "id": "numbers",
+          "title": "Check money, career, fitness",
+          "description": "Savings, job, weight and lifts. January against now.",
+          "target": 1,
+          "counts": "manual",
+          "xp": 200
+        },
+        {
+          "id": "prayer",
+          "title": "Assess your prayer consistency",
+          "description": "The count is on the board. Decide what you want it to be next year.",
+          "target": 1,
+          "counts": "manual",
+          "xp": 200
+        },
+        {
+          "id": "worked",
+          "title": "Write down what actually worked",
+          "description": "Keep those. Drop the rest without guilt.",
+          "target": 1,
+          "counts": "manual",
+          "xp": 200
+        }
+      ],
+      "side_quest": {
+        "title": "Write to the you of 2028",
+        "description": "One page. What changed, what did not, what you are proud of. Seal it.",
+        "story": "You will be glad you were honest.",
+        "hike": false
+      }
+    }
+  ],
+  "goals": {
+    "pink": [
+      {
+        "group": "What defines the year",
+        "goals": [
+          {
+            "id": "p1",
+            "title": "Secure my career and UK future",
+            "detail": "Secure an open-ended NMIS position or another suitable AI engineering role, and establish a credible long-term UK immigration pathway."
+          },
+          {
+            "id": "p2",
+            "title": "Reach £18,000–£19,000 in savings",
+            "detail": "Save approximately £12,000 during 2027 while staying financially stable and keeping trading separate from essential savings.",
+            "counter": {
+              "of": "mission",
+              "id": "save",
+              "target": 12,
+              "unit": "months saved"
+            }
+          },
+          {
+            "id": "p3",
+            "title": "Build a stronger physique",
+            "detail": "Around 100 gym sessions, training twice a week, improving strength and working towards 67–70 kg.",
+            "counter": {
+              "of": "item",
+              "id": "gym",
+              "target": 100,
+              "unit": "sessions"
+            }
+          },
+          {
+            "id": "p4",
+            "title": "Re-establish my religious practice",
+            "detail": "A consistent five-daily-prayer routine, and a rebuilt connection with Quran and my religious community.",
+            "counter": {
+              "of": "all_prayers",
+              "unit": "days with all prayers"
+            }
+          },
+          {
+            "id": "p5",
+            "title": "Live a more fulfilling and adventurous life",
+            "detail": "Visit Pakistan for my father's birthday if possible, at least four hikes, and more time for social and enjoyable experiences.",
+            "counter": {
+              "of": "hikes",
+              "target": 4,
+              "unit": "hikes"
+            }
+          }
+        ]
+      }
+    ],
+    "yellow": [
+      {
+        "group": "Career + immigration",
+        "goals": [
+          {
+            "id": "y1",
+            "title": "Secure the open-ended NMIS position or actively pursue suitable alternatives"
+          },
+          {
+            "id": "y2",
+            "title": "Have a career progression and immigration discussion with my manager"
+          },
+          {
+            "id": "y3",
+            "title": "Update CV, LinkedIn and portfolio with my NMIS research engineering experience"
+          },
+          {
+            "id": "y4",
+            "title": "Identify and prepare at least one viable alternative UK visa pathway"
+          }
+        ]
+      },
+      {
+        "group": "Technical",
+        "goals": [
+          {
+            "id": "y5",
+            "title": "Complete a structured C++ and CUDA learning programme"
+          },
+          {
+            "id": "y6",
+            "title": "Build and benchmark one substantial GPU computing project"
+          },
+          {
+            "id": "y7",
+            "title": "Document and publish one substantial AI engineering or research project on GitHub"
+          }
+        ]
+      },
+      {
+        "group": "Money",
+        "goals": [
+          {
+            "id": "y8",
+            "title": "Save £1,000 every month when employed",
+            "counter": {
+              "of": "mission",
+              "id": "save",
+              "target": 12,
+              "unit": "months saved"
+            }
+          },
+          {
+            "id": "y9",
+            "title": "Review spending, savings and financial position every month",
+            "counter": {
+              "of": "mission",
+              "id": "money_review",
+              "target": 12,
+              "unit": "reviews"
+            }
+          },
+          {
+            "id": "y10",
+            "title": "Maintain a separate emergency fund and a documented risk strategy for trading"
+          }
+        ]
+      },
+      {
+        "group": "Fitness",
+        "goals": [
+          {
+            "id": "y11",
+            "title": "Complete my Saturday gym session every week",
+            "counter": {
+              "of": "item",
+              "id": "gym",
+              "day": "sat",
+              "target": 52,
+              "unit": "Saturdays"
+            }
+          },
+          {
+            "id": "y12",
+            "title": "Complete my Sunday gym session every week",
+            "counter": {
+              "of": "item",
+              "id": "gym",
+              "day": "sun",
+              "target": 52,
+              "unit": "Sundays"
+            }
+          },
+          {
+            "id": "y13",
+            "title": "Record weight and strength progress every week, with consistent nutrition",
+            "counter": {
+              "of": "item",
+              "id": "weigh_in",
+              "unit": "weigh-ins"
+            }
+          }
+        ]
+      },
+      {
+        "group": "Religion + spirituality",
+        "goals": [
+          {
+            "id": "y14",
+            "title": "Establish all five daily prayers as a consistent routine",
+            "counter": {
+              "of": "all_prayers",
+              "unit": "days with all prayers"
+            }
+          },
+          {
+            "id": "y15",
+            "title": "Read Quran for at least 10 minutes every day",
+            "counter": {
+              "of": "item",
+              "id": "quran",
+              "unit": "days read"
+            }
+          },
+          {
+            "id": "y16",
+            "title": "Plan religious events, community activities and annual leave in advance"
+          }
+        ]
+      },
+      {
+        "group": "Lifestyle + experiences",
+        "goals": [
+          {
+            "id": "y17",
+            "title": "Complete at least four proper hiking trips",
+            "counter": {
+              "of": "hikes",
+              "target": 4,
+              "unit": "hikes"
+            }
+          },
+          {
+            "id": "y18",
+            "title": "Plan and organise the Pakistan visit for my father's 50th birthday, subject to arrangements and budget"
+          },
+          {
+            "id": "y19",
+            "title": "Try at least one regular recreational or social activity, such as badminton"
+          }
+        ]
+      }
+    ],
+    "blue": [
+      {
+        "group": "Career + professional",
+        "goals": [
+          {
+            "id": "b1",
+            "title": "Become a specialist AI systems and GPU computing engineer"
+          },
+          {
+            "id": "b2",
+            "title": "Develop advanced C++ programming proficiency"
+          },
+          {
+            "id": "b3",
+            "title": "Become proficient in CUDA and GPU optimisation"
+          },
+          {
+            "id": "b4",
+            "title": "Understand GPU architecture, parallel computing and memory hierarchies"
+          },
+          {
+            "id": "b5",
+            "title": "Build a portfolio of substantial GPU engineering projects"
+          },
+          {
+            "id": "b6",
+            "title": "Become an established AI research engineer"
+          },
+          {
+            "id": "b7",
+            "title": "Contribute to meaningful research and open-source projects"
+          },
+          {
+            "id": "b8",
+            "title": "Progress towards a senior AI engineering or research engineering position"
+          }
+        ]
+      },
+      {
+        "group": "UK career + immigration",
+        "goals": [
+          {
+            "id": "b9",
+            "title": "Obtain a long-term UK work visa"
+          },
+          {
+            "id": "b10",
+            "title": "Qualify for the Global Talent Visa"
+          },
+          {
+            "id": "b11",
+            "title": "Establish a clear pathway towards UK settlement"
+          },
+          {
+            "id": "b12",
+            "title": "Progress into a higher-grade engineering position"
+          },
+          {
+            "id": "b13",
+            "title": "Build a strong professional network in the UK"
+          },
+          {
+            "id": "b14",
+            "title": "Establish a stable, long-term career in the UK"
+          }
+        ]
+      },
+      {
+        "group": "Financial independence",
+        "goals": [
+          {
+            "id": "b15",
+            "title": "Build a six-month emergency fund"
+          },
+          {
+            "id": "b16",
+            "title": "Accumulate a substantial halal investment portfolio"
+          },
+          {
+            "id": "b17",
+            "title": "Build a house deposit"
+          },
+          {
+            "id": "b18",
+            "title": "Purchase my first car"
+          },
+          {
+            "id": "b19",
+            "title": "Become financially independent without relying on family"
+          },
+          {
+            "id": "b20",
+            "title": "Build sufficient savings to support major family expenses"
+          },
+          {
+            "id": "b21",
+            "title": "Develop a sustainable long-term financial plan"
+          }
+        ]
+      },
+      {
+        "group": "Physical health",
+        "goals": [
+          {
+            "id": "b22",
+            "title": "Reach 68–70 kg with improved muscle development"
+          },
+          {
+            "id": "b23",
+            "title": "Develop a strong and athletic physique"
+          },
+          {
+            "id": "b24",
+            "title": "Build a consistent long-term gym routine"
+          },
+          {
+            "id": "b25",
+            "title": "Progressively improve strength across major exercises"
+          },
+          {
+            "id": "b26",
+            "title": "Establish a sustainable and nutritious diet"
+          },
+          {
+            "id": "b27",
+            "title": "Become capable of completing challenging hikes and outdoor activities"
+          }
+        ]
+      },
+      {
+        "group": "Religion + cultural identity",
+        "goals": [
+          {
+            "id": "b28",
+            "title": "Establish consistent five-daily-prayer habits"
+          },
+          {
+            "id": "b29",
+            "title": "Develop a strong and lasting connection with the Quran"
+          },
+          {
+            "id": "b30",
+            "title": "Resume and progress with Quran memorisation"
+          },
+          {
+            "id": "b31",
+            "title": "Become more involved in the Dawoodi Bohra community"
+          },
+          {
+            "id": "b32",
+            "title": "Attend important religious gatherings and events"
+          },
+          {
+            "id": "b33",
+            "title": "Strengthen my understanding of Islam and religious knowledge"
+          },
+          {
+            "id": "b34",
+            "title": "Maintain a stronger connection with my cultural identity"
+          },
+          {
+            "id": "b35",
+            "title": "Build a lifestyle that accommodates my religious commitments"
+          }
+        ]
+      },
+      {
+        "group": "Family + personal life",
+        "goals": [
+          {
+            "id": "b36",
+            "title": "Relocate Abu to Dubai"
+          },
+          {
+            "id": "b37",
+            "title": "Build towards marriage and family life"
+          },
+          {
+            "id": "b38",
+            "title": "Establish a comfortable home of my own"
+          },
+          {
+            "id": "b39",
+            "title": "Build and maintain three close friendships"
+          },
+          {
+            "id": "b40",
+            "title": "Develop a healthy romantic relationship"
+          },
+          {
+            "id": "b41",
+            "title": "Maintain regular contact with family"
+          },
+          {
+            "id": "b42",
+            "title": "Become financially capable of supporting my family"
+          },
+          {
+            "id": "b43",
+            "title": "Take at least one substantial nature-focused trip every year"
+          },
+          {
+            "id": "b44",
+            "title": "Explore different countries and cultures"
+          },
+          {
+            "id": "b45",
+            "title": "Develop a fulfilling lifestyle with meaningful experiences outside work"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -2,16 +2,13 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:intl/intl.dart';
 
-import '../data/goals_2027.dart';
-import '../data/plan_2027.dart';
 import '../models/activity_entry.dart';
 import '../models/life_attribute.dart';
-import '../models/monthly_theme.dart';
+import '../models/plan.dart';
 import '../models/rank_system.dart';
-import '../models/routine_item.dart';
 import '../models/slip.dart';
 import '../models/user_profile.dart';
-import '../models/wild_task.dart';
+import '../services/plan_file.dart';
 import '../services/routine_engine.dart';
 import '../services/storage_service.dart';
 
@@ -24,7 +21,7 @@ class MissionProgress {
   double get progress => (count / mission.target).clamp(0.0, 1.0);
 }
 
-/// The whole app's state. The routine itself comes from [Plan2027] through
+/// The whole app's state. The routine itself comes from the [Plan] through
 /// [RoutineEngine]; this class only tracks what has been done.
 class AppProvider extends ChangeNotifier {
   /// How far back a day can still be corrected.
@@ -41,9 +38,14 @@ class AppProvider extends ChangeNotifier {
   final Map<String, Set<String>> _done = {};
   Set<String> _activeDays = {};
 
-  AppProvider(SharedPreferences prefs, {DateTime Function()? clock})
+  /// The plan the app shipped with.
+  final Plan originalPlan;
+  late Plan _plan;
+
+  AppProvider(SharedPreferences prefs, {required this.originalPlan, DateTime Function()? clock})
       : _storage = StorageService(prefs),
         _clock = clock ?? DateTime.now {
+    _plan = _load(_storage.plan) ?? originalPlan;
     _today = RoutineEngine.dateOnly(_clock());
     _isOnboarded = _storage.isOnboarded;
     _userProfile = _storage.userProfile;
@@ -98,30 +100,65 @@ class AppProvider extends ChangeNotifier {
     await _storage.setOnboarded();
   }
 
+  // ── The plan ──────────────────────────────────────────────────────────────
+
+  /// The whole year. [plan] is just this month of it.
+  Plan get fullPlan => _plan;
+  RoutineEngine get engine => RoutineEngine(_plan);
+  bool get planIsOriginal => _storage.plan == null;
+  bool get canUndoImport => _storage.previousPlan != null;
+
+  Plan? _load(String? json) => json == null ? null : PlanFile.import(originalPlan, json).plan;
+
+  /// Swaps the plan. Ticks, XP and streaks stay; today is scored again.
+  Future<void> usePlan(Plan next) => _swapPlan(next, PlanFile.year(_plan));
+
+  Future<void> undoImport() async {
+    final before = _load(_storage.previousPlan);
+    if (before != null) await _swapPlan(before, null);
+  }
+
+  Future<void> restoreOriginalPlan() => _swapPlan(originalPlan, PlanFile.year(_plan));
+
+  Future<void> _swapPlan(Plan next, String? previous) async {
+    refreshDay();
+    _plan = next;
+    final json = PlanFile.year(next);
+    final writes = <Future<void>>[
+      _storage.savePlan(json == PlanFile.year(originalPlan) ? null : json),
+      _storage.savePreviousPlan(previous),
+      ..._syncDay(_today),
+      ..._syncMissions(_today),
+    ];
+    notifyListeners();
+    await Future.wait(writes);
+  }
+
   // ── Today ─────────────────────────────────────────────────────────────────
 
-  MonthPlan get plan => RoutineEngine.planFor(_today);
-  DayPlan get dayPlan => RoutineEngine.dayFor(_today);
-  MonthlyTheme get currentTheme => MonthlyTheme.forMonth(plan.month);
-  String get message => RoutineEngine.messageFor(_today);
+  MonthPlan get plan => engine.planFor(_today);
+  DayPlan get dayPlan => engine.dayFor(_today);
+  String get message => engine.messageFor(_today);
 
   /// Days until the plan starts; 0 once it has.
   int get daysUntilStart =>
-      RoutineEngine.daysBetween(_today, DateTime(Plan2027.year)).clamp(0, 99999);
+      RoutineEngine.daysBetween(_today, DateTime(_plan.year)).clamp(0, 99999);
   int get daysLeft =>
-      RoutineEngine.daysBetween(_today, DateTime(Plan2027.year, 12, 31)).clamp(0, 365);
+      RoutineEngine.daysBetween(_today, DateTime(_plan.year, 12, 31)).clamp(0, 365);
 
-  List<RoutineItem> get prayers => RoutineEngine.prayersFor(_today);
-  List<RoutineItem> get habits => RoutineEngine.habitsFor(_today);
+  List<RoutineItem> get prayers => engine.prayersFor(_today);
+  List<RoutineItem> get habits => engine.habitsFor(_today);
   List<RoutineItem> get missions => [
-    ...RoutineEngine.missionsFor(_today),
-    ...RoutineEngine.catchUpsFor(_today, isDone),
+    ...engine.missionsFor(_today),
+    ...engine.catchUpsFor(_today, isDone),
   ];
 
-  int get prayersDone => Plan2027.prayers.where((p) => isDone(_today, p.id)).length;
+  int get prayerTarget => engine.prayerTargetFor(_today);
+  int get prayersDone => _prayersOn(_today);
+  int _prayersOn(DateTime d) => engine.prayersFor(d).where((p) => isDone(d, p.id)).length;
   DayScore get score => scoreOf(_today);
 
-  DayScore scoreOf(DateTime d) => RoutineEngine.scoreFor(d, (id) => isDone(d, id));
+  DayScore scoreOf(DateTime d) => engine.scoreFor(d, (id) => isDone(d, id));
 
   Set<String> _doneOn(DateTime d) {
     final key = dateKeyOf(d);
@@ -139,10 +176,16 @@ class AppProvider extends ChangeNotifier {
     final adding = !done.contains(id);
     adding ? done.add(id) : done.remove(id);
 
+    final key = dateKeyOf(date);
+    final paid = _storage.getPaid(key);
+    final price = _plan.xpOf(id, engine.planFor(date).month);
+    final xp = adding ? paid[id] = price : -(paid.remove(id) ?? price);
+
     final writes = <Future<void>>[
+      _storage.savePaid(key, paid),
       _storage.saveDone(dateKeyOf(date), done),
       _storage.setTotalCompleted((totalCompleted + (adding ? 1 : -1)).clamp(0, 1 << 31)),
-      _addXP((Plan2027.xp[id] ?? 0) * (adding ? 1 : -1)),
+      _addXP(xp),
       ..._syncDay(date),
       ..._syncMissions(date),
     ];
@@ -203,8 +246,8 @@ class AppProvider extends ChangeNotifier {
   // ── Week ──────────────────────────────────────────────────────────────────
 
   bool _prayerTargetMet(DateTime d) {
-    final target = RoutineEngine.planFor(d).prayerTarget;
-    return target > 0 && Plan2027.prayers.where((p) => isDone(d, p.id)).length >= target;
+    final target = engine.prayerTargetFor(d);
+    return target > 0 && _prayersOn(d) >= target;
   }
 
   bool weekCell(DateTime d, WeekRow row) =>
@@ -217,10 +260,13 @@ class AppProvider extends ChangeNotifier {
 
   List<MissionProgress> get monthMissions => _missionsFor(_today);
 
+  /// The same count for another month of the plan's year, to look at only.
+  List<MissionProgress> missionsInMonth(int month) => _missionsFor(DateTime(_plan.year, month));
+
   List<MissionProgress> _missionsFor(DateTime inMonth) {
     final counts = _storage.getMissionCounts(monthKeyOf(inMonth));
     return [
-      for (final m in RoutineEngine.planFor(inMonth).missions)
+      for (final m in _plan.missionsIn(engine.planFor(inMonth).month))
         MissionProgress(m, _missionCount(m, inMonth, counts).clamp(0, m.target)),
     ];
   }
@@ -234,9 +280,9 @@ class AppProvider extends ChangeNotifier {
 
     return switch (m.source) {
       MissionSource.manual => counts[m.id] ?? 0,
-      MissionSource.itemDays => days((d) => isDone(d, m.itemId!)),
-      MissionSource.prayerDays => days(
-          (d) => Plan2027.prayers.where((p) => isDone(d, p.id)).length >= m.sessions),
+      MissionSource.item => days((d) => isDone(d, m.itemId!)),
+      MissionSource.prayers => days(
+          (d) => _prayersOn(d) >= m.sessions),
       MissionSource.solidDays => days(isSolid),
       MissionSource.sideQuest =>
         _storage.sideQuestsDone.contains(monthKeyOf(inMonth)) ? 1 : 0,
@@ -247,24 +293,27 @@ class AppProvider extends ChangeNotifier {
   List<Future<void>> _syncMissions(DateTime inMonth) {
     final key = monthKeyOf(inMonth);
     final paid = _storage.getMissionsPaid(key);
+    final prices = _storage.getPaid(key);
     var xp = 0;
     var changed = false;
     for (final p in _missionsFor(inMonth)) {
       if (p.isCompleted && paid.add(p.mission.id)) {
-        xp += p.mission.xp;
+        xp += prices[p.mission.id] = p.mission.xp;
         changed = true;
       } else if (!p.isCompleted && paid.remove(p.mission.id)) {
-        xp -= p.mission.xp;
+        xp -= prices.remove(p.mission.id) ?? p.mission.xp;
         changed = true;
       }
     }
-    return changed ? [_storage.saveMissionsPaid(key, paid), _addXP(xp)] : const [];
+    return changed
+        ? [_storage.saveMissionsPaid(key, paid), _storage.savePaid(key, prices), _addXP(xp)]
+        : const [];
   }
 
   /// Manual missions only; the rest count themselves from the daily ticks.
   Future<void> bumpMission(String id, int by) async {
     if (refreshDay()) return;
-    final mission = plan.missions.firstWhere((m) => m.id == id);
+    final mission = _plan.missionsIn(plan.month).firstWhere((m) => m.id == id);
     if (mission.isAuto) return;
     final counts = _storage.getMissionCounts(monthKey);
     counts[id] = ((counts[id] ?? 0) + by).clamp(0, mission.target);
@@ -280,7 +329,10 @@ class AppProvider extends ChangeNotifier {
 
   static const sideQuestXP = 100;
 
-  WildTask get sideQuest => plan.sideQuest;
+  SideQuest get sideQuest => plan.sideQuest;
+  bool sideQuestDoneIn(int month) => month == plan.month
+      ? sideQuestDone
+      : _storage.sideQuestsDone.contains(monthKeyOf(DateTime(_plan.year, month)));
   bool get sideQuestDone => _storage.sideQuestsDone.contains(monthKey);
   bool get isWeekend => _today.weekday >= DateTime.saturday;
 
@@ -298,7 +350,7 @@ class AppProvider extends ChangeNotifier {
     await Future.wait(writes);
   }
 
-  // ── 2027 board ────────────────────────────────────────────────────────────
+  // ── The board ────────────────────────────────────────────────────────────
 
   Set<String> get goalsDone => _storage.goalsDone;
 
@@ -306,45 +358,43 @@ class AppProvider extends ChangeNotifier {
     final done = _storage.goalsDone;
     final adding = done.add(id);
     if (!adding) done.remove(id);
-    final xp = Goals2027.xp[tier]!;
+    final xp = tier.xp;
     final writes = [_storage.saveGoalsDone(done), _addXP(adding ? xp : -xp)];
     notifyListeners();
     await Future.wait(writes);
   }
 
   Iterable<DateTime> get _yearSoFar sync* {
-    final end = _today.year > Plan2027.year ? DateTime(Plan2027.year, 12, 31) : _today;
-    for (var d = DateTime(Plan2027.year); !d.isAfter(end); d = RoutineEngine.addDays(d, 1)) {
+    final end = _today.year > _plan.year ? DateTime(_plan.year, 12, 31) : _today;
+    for (var d = DateTime(_plan.year); !d.isAfter(end); d = RoutineEngine.addDays(d, 1)) {
       yield d;
     }
   }
 
-  /// Days in 2027 with [id] ticked.
+  /// Days of the plan's year with [id] ticked.
   int yearCount(String id) => _yearSoFar.where((d) => isDone(d, id)).length;
 
   int _missionMonths(String id) => [
-    for (var m = 1; m <= 12; m++) monthKeyOf(DateTime(Plan2027.year, m)),
+    for (var m = 1; m <= 12; m++) monthKeyOf(DateTime(_plan.year, m)),
   ].where((k) => (_storage.getMissionCounts(k)[id] ?? 0) > 0).length;
 
-  int get hikesDone => Plan2027.months
+  int get hikesDone => _plan.months
       .where((m) => m.sideQuest.isHike &&
-          _storage.sideQuestsDone.contains(monthKeyOf(DateTime(Plan2027.year, m.month))))
+          _storage.sideQuestsDone.contains(monthKeyOf(DateTime(_plan.year, m.month))))
       .length;
 
-  String counterText(GoalCounter c) => switch (c) {
-    GoalCounter.gym => '${yearCount('gym')} / 100 sessions',
-    GoalCounter.satGym =>
-      '${_yearSoFar.where((d) => d.weekday == DateTime.saturday && isDone(d, 'gym')).length} / 52 Saturdays',
-    GoalCounter.sunGym =>
-      '${_yearSoFar.where((d) => d.weekday == DateTime.sunday && isDone(d, 'gym')).length} / 52 Sundays',
-    GoalCounter.weighIns => '${yearCount('weigh_in')} weigh-ins',
-    GoalCounter.fullPrayerDays =>
-      '${_yearSoFar.where((d) => Plan2027.prayers.every((p) => isDone(d, p.id))).length} days with all prayers',
-    GoalCounter.quranDays => '${yearCount('quran')} days read',
-    GoalCounter.hikes => '$hikesDone / 4 hikes',
-    GoalCounter.savedMonths => '${_missionMonths('save')} / 12 months saved',
-    GoalCounter.reviews => '${_missionMonths('money_review')} / 12 reviews',
-  };
+  String counterText(GoalCounter c) {
+    final n = switch (c.of) {
+      'item' => _yearSoFar.where((d) => (c.day == null || d.weekday == c.day) && isDone(d, c.id!)).length,
+      'mission' => _missionMonths(c.id!),
+      'all_prayers' => _yearSoFar.where((d) {
+          final prayers = engine.prayersFor(d);
+          return prayers.isNotEmpty && prayers.every((p) => isDone(d, p.id));
+        }).length,
+      _ => hikesDone,
+    };
+    return c.target == null ? '$n ${c.unit}' : '$n / ${c.target} ${c.unit}';
+  }
 
   // ── Slips ─────────────────────────────────────────────────────────────────
 
@@ -437,8 +487,8 @@ class AppProvider extends ChangeNotifier {
   List<String> get statusReport {
     if (daysUntilStart > 0) {
       return [
-        '2027 starts in $daysUntilStart ${daysUntilStart == 1 ? 'day' : 'days'}. What you see now is January\'s routine, so you can try it on.',
-        'Nothing you tick before then counts towards the 2027 totals.',
+        '${_plan.year} starts in $daysUntilStart ${daysUntilStart == 1 ? 'day' : 'days'}. What you see now is January\'s routine, so you can try it on.',
+        'Nothing you tick before then counts towards the ${_plan.year} totals.',
         'Take Instagram off your home screen today. That is the first move.',
       ];
     }
@@ -456,17 +506,19 @@ class AppProvider extends ChangeNotifier {
       next = 'Today already counts. Anything else is extra, including rest.';
     } else {
       final open = [
-        if (prayersDone < plan.prayerTarget) 'your next prayer',
-        for (final m in RoutineEngine.missionsFor(_today))
+        if (prayersDone < prayerTarget) 'your next prayer',
+        for (final m in engine.missionsFor(_today))
           if (!isDone(_today, m.id)) m.title.toLowerCase(),
         for (final h in habits)
           if (!isDone(_today, h.id)) h.title.toLowerCase(),
       ];
-      next = '${s.toGo} more and today counts. Start with ${open.first}.';
+      next = open.isEmpty
+          ? 'Nothing is on the list today. Take the day.'
+          : '${s.toGo} more and today counts. Start with ${open.first}.';
     }
 
     return [
-      '${plan.focus}. ${plan.levelUp} Missions done this month: $missionsDone of ${monthMissions.length}.',
+      '${plan.focus}. ${plan.levelUp}${plan.levelUp.isEmpty ? '' : ' '}Missions done this month: $missionsDone of ${monthMissions.length}.',
       '$momentum This week, $solid of ${week.length} ${week.length == 1 ? 'day' : 'days'} so far ${solid == 1 ? 'was' : 'were'} solid.',
       next,
     ];

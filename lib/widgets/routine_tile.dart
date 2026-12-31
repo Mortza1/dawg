@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import '../data/plan_2027.dart';
-import '../models/routine_item.dart';
+import '../models/plan.dart';
 import '../theme/app_theme.dart';
 import 'ui.dart';
 
@@ -21,7 +20,7 @@ mixin _Tick<T extends StatefulWidget> on State<T>, TickerProvider {
     super.dispose();
   }
 
-  Widget floatingXp(String id) => IgnorePointer(
+  Widget floatingXp(int xp) => IgnorePointer(
     child: AnimatedBuilder(
       animation: _pop,
       builder: (_, __) {
@@ -31,7 +30,7 @@ mixin _Tick<T extends StatefulWidget> on State<T>, TickerProvider {
           opacity: t < 0.6 ? 1 : (1 - t) / 0.4,
           child: Transform.translate(
             offset: Offset(0, -34 * Curves.easeOutCubic.transform(t)),
-            child: Text('+${Plan2027.xp[id] ?? 0} XP',
+            child: Text('+$xp XP',
               style: AppTheme.headline(17, AppTheme.readable(AppTheme.green))),
           ),
         );
@@ -115,7 +114,7 @@ class _RoutineTileState extends State<RoutineTile> with SingleTickerProviderStat
                   alignment: Alignment.center,
                   children: [
                     CheckDot(done: done),
-                    Positioned(right: 0, child: floatingXp(item.id)),
+                    Positioned(right: 0, child: floatingXp(item.xp)),
                   ],
                 ),
               ],
@@ -181,7 +180,7 @@ class _PrayerTileState extends State<PrayerTile> with SingleTickerProviderStateM
                   alignment: Alignment.center,
                   children: [
                     CheckDot(done: done, color: const Color(0xFFE09A00)),
-                    floatingXp(widget.item.id),
+                    floatingXp(widget.item.xp),
                   ],
                 ),
               ],

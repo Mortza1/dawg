@@ -1,6 +1,8 @@
 import 'package:dawg/main.dart';
 import 'package:dawg/providers/app_provider.dart';
 import 'package:dawg/screens/home_shell.dart';
+import 'package:dawg/screens/monthly/monthly_screen.dart';
+import 'package:dawg/screens/plan/plan_screen.dart';
 import 'package:dawg/screens/ranks/promotion_screen.dart';
 import 'package:dawg/theme/app_theme.dart';
 import 'package:dawg/widgets/dawg_mascot.dart';
@@ -10,6 +12,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'plan_fixture.dart';
 
 /// Real fonts, or every overflow check measures the wrong letters.
 Future<void> _loadFonts() async {
@@ -40,7 +43,8 @@ void main() {
       'onboarded': onboarded, 'total_xp': xp,
       if (onboarded) 'user_profile': '{"name":"Murtaza","areas":[],"createdAt":"2026-03-01T00:00:00.000"}',
     });
-    final provider = AppProvider(await SharedPreferences.getInstance(), clock: () => day);
+    final provider = AppProvider(await SharedPreferences.getInstance(),
+        originalPlan: originalPlan(), clock: () => day);
     await tester.pumpWidget(ChangeNotifierProvider.value(value: provider, child: app));
     return provider;
   }
@@ -69,6 +73,13 @@ void main() {
         await settle(tester);
         await scrollThrough(tester);
       }
+      await tester.tap(find.text('Your plan'));
+      await settle(tester);
+      await tester.tap(find.text('Month').last);
+      await settle(tester);
+      await scrollThrough(tester);
+      await tester.pageBack();
+      await settle(tester);
       await tester.tap(find.text('The Book of Self'));
       await settle(tester);
       await tester.tap(find.text('Deen'));
@@ -129,6 +140,53 @@ void main() {
     await settle(tester);
     expect(find.byType(PromotionScreen), findsOneWidget);
     await tester.pump(const Duration(seconds: 6));
+  });
+
+  testWidgets('every month\'s arc opens and lays out', (tester) async {
+    for (var m = 1; m <= 12; m++) {
+      await pump(tester, MaterialApp(theme: AppTheme.lightTheme, home: ArcScreen(key: ValueKey(m), month: m)),
+          DateTime(2027, 5, 8), textScale: 1.3);
+      await settle(tester);
+      for (var i = 0; i < 6; i++) {
+        await tester.dragFrom(const Offset(170, 420), const Offset(0, -380));
+        await tester.pump(const Duration(milliseconds: 400));
+      }
+    }
+  });
+
+  testWidgets('paste an AI answer, check it, load it', (tester) async {
+    var clipboard = '';
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+      if (call.method == 'Clipboard.setData') clipboard = call.arguments['text'];
+      return call.method == 'Clipboard.getData' ? {'text': clipboard} : null;
+    });
+    final p = await pump(tester, MaterialApp(theme: AppTheme.lightTheme, home: const PlanScreen(month: 5)),
+        DateTime(2027, 5, 8), size: const Size(390, 1500));
+    await settle(tester);
+    await tester.tap(find.text('Month').last);
+    await settle(tester);
+    await tester.tap(find.text('Copy for AI'));
+    await settle(tester);
+    expect(clipboard, contains('"codename": "Fuel"'));
+    expect(clipboard, contains('Reply with the full JSON'));
+
+    clipboard = 'Done!\n```json\n${clipboard.substring(clipboard.indexOf('\n{') + 1).replaceFirst('Improve nutrition', 'Eat like you mean it')}\n```';
+    await tester.tap(find.text('Paste the answer'));
+    await settle(tester);
+    expect(find.text('Changes months: May'), findsOneWidget);
+    expect(p.plan.focus, 'Improve nutrition');
+    await tester.tap(find.text('Load it'));
+    await settle(tester);
+    expect(p.plan.focus, 'Eat like you mean it');
+
+    clipboard = '{"months":[{"month":5,"prayers_per_day":12}]}';
+    await tester.tap(find.text('Paste the answer'));
+    await settle(tester);
+    expect(find.textContaining('prayers_per_day'), findsOneWidget);
+    await tester.tap(find.text('Copy the problems'));
+    await settle(tester);
+    expect(clipboard, contains('Fix these'));
+    await tester.pump(const Duration(seconds: 5));
   });
 
   testWidgets('back from another tab returns to Today before leaving', (tester) async {

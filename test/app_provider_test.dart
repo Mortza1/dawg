@@ -1,8 +1,9 @@
-import 'package:dawg/data/goals_2027.dart';
+import 'package:dawg/models/plan.dart';
 import 'package:dawg/models/user_profile.dart';
 import 'package:dawg/providers/app_provider.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'plan_fixture.dart';
 
 void main() {
   late DateTime now;
@@ -12,7 +13,7 @@ void main() {
     now = at;
     SharedPreferences.setMockInitialValues(stored);
     prefs = await SharedPreferences.getInstance();
-    return AppProvider(prefs, clock: () => now);
+    return AppProvider(prefs, originalPlan: originalPlan(), clock: () => now);
   }
 
   test('ticking and un-ticking a whole day returns XP and streak to where they were', () async {
@@ -89,7 +90,7 @@ void main() {
     await p.bumpMission('save', 1);
     await p.bumpMission('save', 1);
     expect(p.totalXP, 50);
-    expect(p.counterText(GoalCounter.savedMonths), '1 / 12 months saved');
+    expect(p.counterText(const GoalCounter(of: 'mission', id: 'save', target: 12, unit: 'months saved')), '1 / 12 months saved');
     await p.bumpMission('save', -1);
     expect(p.totalXP, 0);
     await p.bumpMission('insta', 1);
@@ -148,7 +149,7 @@ void main() {
     await fresh.completeOnboarding(me);
     expect(fresh.totalXP, 1555);
     expect(fresh.currentRank.title, 'VETERAN');
-    expect(AppProvider(prefs, clock: () => now).totalXP, 1555);
+    expect(AppProvider(prefs, originalPlan: originalPlan(), clock: () => now).totalXP, 1555);
 
     final existing = await start(DateTime(2027, 1, 1), {'total_xp': 40});
     await existing.completeOnboarding(me);

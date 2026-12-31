@@ -1,7 +1,7 @@
 name: dawg
 description: DAWG - Self Discipline & Focus App
 publish_to: 'none'
-version: 2.3.0+6
+version: 2.4.0+7
 
 environment:
   sdk: '>=3.0.0 <4.0.0'
@@ -12,6 +12,8 @@ dependencies:
   shared_preferences: ^2.2.2
   provider: ^6.1.1
   intl: ^0.19.0
+  share_plus: ^12.0.2
+  file_selector: ^1.0.4
 
 dev_dependencies:
   flutter_test:
@@ -21,6 +23,8 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  assets:
+    - assets/plan.json
   fonts:
     - family: Bricolage
       fonts:
