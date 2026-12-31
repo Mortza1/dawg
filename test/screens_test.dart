@@ -189,6 +189,63 @@ void main() {
     await tester.pump(const Duration(seconds: 5));
   });
 
+  // Finding a widget doesn't prove it can be seen, so this looks at the pixels.
+  testWidgets('going back never leaves a black screen', (tester) async {
+    await pump(tester, const DawgApp(), DateTime(2027, 5, 8), size: const Size(390, 844));
+    await tester.pump(const Duration(milliseconds: 2100));
+    await settle(tester);
+
+    Future<void> visible(String after) async {
+      final dark = await tester.runAsync(() async {
+        final image = await captureImage(tester.element(find.byType(MaterialApp)));
+        final bytes = (await image.toByteData())!.buffer.asUint8List();
+        var black = 0;
+        for (var i = 0; i < bytes.length; i += 4) {
+          if (bytes[i + 3] < 128 || bytes[i] + bytes[i + 1] + bytes[i + 2] < 12) black++;
+        }
+        return black / (bytes.length / 4);
+      });
+      expect(dark, lessThan(0.02), reason: 'after $after');
+    }
+
+    await visible('the splash');
+    Future<void> there(Finder tap, String name) async {
+      for (final system in [false, true]) {
+        for (var i = 0; i < 20 && tap.hitTestable().evaluate().isEmpty; i++) {
+          await tester.dragFrom(const Offset(195, 600), const Offset(0, -300));
+          await settle(tester);
+        }
+        await tester.tap(tap);
+        await settle(tester);
+        await visible('opening $name');
+        if (system) {
+          await tester.binding.handlePopRoute();
+        } else {
+          await tester.tap(find.byWidgetPredicate((w) => w is BackButton || (w is IconButton && w.tooltip == 'Back')).last);
+        }
+        await tester.pump();
+        for (var i = 0; i < 5; i++) {
+          await tester.pump(const Duration(milliseconds: 60));
+          await visible('leaving $name, frame $i');
+        }
+        await settle(tester);
+        await visible('leaving $name');
+      }
+    }
+
+    await there(find.text('Veteran'), 'Ranks');
+    await tester.tap(find.bySemanticsLabel('Me'));
+    await settle(tester);
+    await there(find.text('Your plan'), 'the plan');
+    await there(find.text('The Book of Self'), 'the Book of Self');
+    await tester.tap(find.bySemanticsLabel('Month'));
+    await settle(tester);
+    await there(find.text('Undead Asylum'), 'an arc');
+    await tester.binding.handlePopRoute();
+    await settle(tester);
+    await visible('returning to Today');
+  });
+
   testWidgets('back from another tab returns to Today before leaving', (tester) async {
     await pump(tester, MaterialApp(theme: AppTheme.lightTheme, home: const HomeShell()), DateTime(2027, 5, 8));
     await settle(tester);

@@ -36,8 +36,8 @@ class AppTheme {
       surface: surface,
       onSurface: textPrimary,
     ),
-    pageTransitionsTheme: const PageTransitionsTheme(builders: {
-      TargetPlatform.android: FadeForwardsPageTransitionsBuilder(),
+    pageTransitionsTheme: PageTransitionsTheme(builders: {
+      for (final p in TargetPlatform.values) p: const _SlideIn(),
     }),
     appBarTheme: AppBarTheme(
       backgroundColor: background,
@@ -100,4 +100,24 @@ class AppTheme {
   /// 'GYM DAY 1' in the data reads better as 'Gym day 1' on screen.
   static String sentence(String s) => s.isEmpty ? s : (s[0] + s.substring(1).toLowerCase())
       .replaceAllMapped(RegExp(r'\b(xp|uk)\b', caseSensitive: false), (m) => m[0]!.toUpperCase());
+}
+
+/// The new page slides and fades in over the old one, which stays put.
+///
+/// Flutter's own Android transitions also animate the page underneath. When that
+/// page was opened with a custom route, as the home screen is from the splash,
+/// they leave it invisible after going back: a black screen.
+class _SlideIn extends PageTransitionsBuilder {
+  const _SlideIn();
+
+  @override
+  Widget buildTransitions<T>(PageRoute<T> route, BuildContext context, Animation<double> animation,
+      Animation<double> secondaryAnimation, Widget child) {
+    final t = CurvedAnimation(parent: animation, curve: Curves.easeOutCubic, reverseCurve: Curves.easeInCubic);
+    return FadeTransition(
+      opacity: t,
+      child: SlideTransition(
+        position: Tween(begin: const Offset(0.12, 0), end: Offset.zero).animate(t), child: child),
+    );
+  }
 }
