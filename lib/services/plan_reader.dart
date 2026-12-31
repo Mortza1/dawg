@@ -165,8 +165,9 @@ class PlanReader {
     final at = monthNames[n - 1];
     _unknown(m, at, const [
       'month', 'codename', 'focus', 'steps', 'success', 'level_up', 'prayers_per_day',
-      'solid_day_percent', 'arc', 'missions', 'side_quest',
+      'solid_day_percent', 'arc', 'project', 'missions', 'side_quest',
     ]);
+    final project = m['project'] == null ? null : _project(m['project'], n, items);
     final a = _map(m['arc'], '$at, "arc"');
     _unknown(a, '$at, "arc"', const ['title', 'series', 'chapter', 'quote', 'emoji', 'color', 'scene']);
     final color = _color(a, '$at, "arc"');
@@ -190,7 +191,9 @@ class PlanReader {
         color: color,
         scene: _choice(a, 'scene', '$at, "arc"', Arc.scenes) ?? Arc.scenes.first,
       ),
-      missions: _missions(m['missions'], at, items, prayers),
+      project: project,
+      missions: _missions(m['missions'], at,
+          {...items, for (final i in project?.items ?? const <PlanItem>[]) i.id: i}, prayers),
       sideQuest: SideQuest(
         title: _text(q, 'title', '$at, "side_quest"') ?? '',
         description: _text(q, 'description', '$at, "side_quest"', or: '') ?? '',
@@ -199,6 +202,55 @@ class PlanReader {
         builds: _builds(q, '$at, "side_quest"'),
       ),
     );
+  }
+
+  MonthProject _project(Object? raw, int month, Map<String, PlanItem> routine) {
+    final at = '${monthNames[month - 1]}, "project"';
+    final j = _map(raw, at);
+    _unknown(j, at, const ['title', 'builds', 'daily', 'weekly', 'weeks']);
+    final title = _text(j, 'title', at) ?? '';
+    if (title.startsWith('<')) {
+      errors.add('$at still has the example in it. The AI should replace it with real tasks.');
+    }
+    final builds = _builds(j, at);
+    final ids = {...routine.keys, Plan.urgeDelayId, 'prayer_target'};
+    final items = <PlanItem>[
+      for (final kind in [ItemKind.daily, ItemKind.weekly])
+        for (final m in j[kind.name] == null ? const <Map<String, dynamic>>[] : _maps(j[kind.name], '$at, "${kind.name}"'))
+          () {
+            final id = _id(m, ids, '$at or the routine');
+            final spot = '$at, "$id"';
+            _unknown(m, spot, const ['id', 'title', 'short', 'icon', 'detail', 'xp', 'days']);
+            final name = _text(m, 'title', spot) ?? '';
+            return PlanItem(
+              id: id, kind: kind, title: name, short: _text(m, 'short', spot, or: name) ?? name,
+              icon: _text(m, 'icon', spot, or: '⭐') ?? '⭐', detail: _text(m, 'detail', spot, or: '') ?? '',
+              xp: _int(m, 'xp', spot, min: 0, max: 1000, or: kind == ItemKind.daily ? 5 : 15) ?? 5,
+              builds: builds, days: kind == ItemKind.weekly ? _days(m, spot) : const [],
+              months: {month}, byDay: const {}, byMonth: const {}, ofProject: true);
+          }(),
+    ];
+    final weeks = <ProjectWeek>[
+      for (final (i, w) in (j['weeks'] == null ? const <Map<String, dynamic>>[] : _maps(j['weeks'], '$at, "weeks"')).indexed)
+        () {
+          final spot = '$at, week ${i + 1}';
+          _unknown(w, spot, const ['title', 'steps']);
+          return ProjectWeek(_text(w, 'title', spot, or: 'Week ${i + 1}') ?? '', [
+            for (final s in _maps(w['steps'], '$spot, "steps"'))
+              () {
+                final id = _id(s, ids, '$at or the routine');
+                final here = '$at, step "$id"';
+                _unknown(s, here, const ['id', 'title', 'detail', 'icon', 'xp']);
+                return ProjectStep(
+                  id: id, title: _text(s, 'title', here) ?? '', detail: _text(s, 'detail', here, or: '') ?? '',
+                  icon: _text(s, 'icon', here, or: '📌') ?? '📌', xp: _int(s, 'xp', here, min: 0, max: 1000, or: 10) ?? 10);
+              }(),
+          ]);
+        }(),
+    ];
+    if (weeks.length > 5) errors.add('$at has ${weeks.length} weeks. A month fits 5 at most.');
+    if (items.isEmpty && weeks.every((w) => w.steps.isEmpty)) errors.add('$at has nothing to do in it.');
+    return MonthProject(title: title, builds: builds, items: items, weeks: weeks);
   }
 
   List<MonthMission> _missions(Object? raw, String where, Map<String, PlanItem> items, int prayers) {
@@ -339,16 +391,18 @@ class PlanReader {
       final days = DateTime(p.year, m.month + 1, 0).day;
       for (final x in p.missionsIn(m.month)) {
         var possible = x.source == MissionSource.manual || x.source == MissionSource.sideQuest ? x.target : days;
+        if (x.source == MissionSource.steps) possible = m.project?.steps.length ?? 0;
         if (x.source == MissionSource.item) {
-          final item = p.routine.firstWhere((i) => i.id == x.itemId).inMonth(m.month);
+          final item = [...p.itemsIn(m.month), ...p.routine].firstWhere((i) => i.id == x.itemId).inMonth(m.month);
           possible = !item.months.contains(m.month) ? 0
               : item.kind != ItemKind.weekly ? days
               : [for (var d = 1; d <= days; d++) DateTime(p.year, m.month, d).weekday]
                   .where(item.days.contains).length;
         }
         if (possible < x.target) {
+          final what = x.source == MissionSource.steps ? 'step' : 'day';
           notes.add('${m.name}, mission "${x.title}" wants ${x.target}, but only $possible '
-              '${possible == 1 ? 'day is' : 'days are'} possible that month.');
+              '${possible == 1 ? '$what is' : '${what}s are'} possible that month.');
         }
       }
     }

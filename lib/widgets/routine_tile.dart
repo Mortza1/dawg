@@ -42,7 +42,7 @@ mixin _Tick<T extends StatefulWidget> on State<T>, TickerProvider {
 class RoutineTile extends StatefulWidget {
   final RoutineItem item;
   final bool done;
-  final VoidCallback onTap;
+  final VoidCallback? onTap; // null to only show it
   const RoutineTile({super.key, required this.item, required this.done, required this.onTap});
 
   @override
@@ -66,9 +66,9 @@ class _RoutineTileState extends State<RoutineTile> with SingleTickerProviderStat
       child: Semantics(
         checked: done,
         child: Pressable(
-          onTap: () {
+          onTap: widget.onTap == null ? null : () {
             HapticFeedback.lightImpact();
-            widget.onTap();
+            widget.onTap!();
           },
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),

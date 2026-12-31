@@ -40,6 +40,49 @@ class PlanFile {
     ],
   });
 
+  /// One month without the everyday routine, for an AI to build tasks into. A
+  /// month with no project yet carries a blank one that shows the shape.
+  static String buildPrompt(Plan p, int month, String topic) {
+    final m = p.month(month).toJson()
+      ..putIfAbsent('project', () => {
+        'title': '<name of the project>', 'builds': '<a book page>',
+        'daily': [
+          {'id': '<new_id>', 'title': '<small daily habit>', 'short': '<2 words>', 'icon': '<emoji>', 'detail': '<how, in one line>', 'xp': 5},
+        ],
+        'weekly': [
+          {'id': '<new_id>', 'title': '<a set session>', 'short': '<2 words>', 'icon': '<emoji>', 'detail': '<how, in one line>', 'xp': 15, 'days': ['tue']},
+        ],
+        'weeks': [
+          {'title': '<theme of week 1>', 'steps': [
+            {'id': '<new_id>', 'title': '<one small task>', 'detail': '<exactly what to do>', 'icon': '<emoji>', 'xp': 10},
+          ]},
+        ],
+      });
+    final json = pretty({'format': Plan.format, 'version': Plan.version, 'months': [m]});
+    final name = monthNames[month - 1];
+    return '''
+Build my $name. My routine app imports this same JSON back.
+
+What $name is about: ${topic.trim()}
+
+Turn that into a project of small, specific tasks. Everything about the subject goes in "project":
+- "weeks" holds 4 weeks, each with a theme and 4 to 6 "steps". A step is done once, takes 10 to 40 minutes, and starts with a verb. Write "Buy floss and a soft toothbrush" or "Book a dental check-up", not "Learn dental care". Order them so each week builds on the last: find out, get what is needed, do it, make it stick.
+- "daily" holds 1 to 3 tiny habits that only run in $name, a few minutes each.
+- "weekly" holds 1 or 2 sessions with "days" from ${dayKeys.join(', ')}.
+- Each has its own new "id" in small_letters_like_this, an emoji "icon", and a "detail" that says exactly what to do. XP: daily 5, steps 10 to 20, weekly 15.
+- "builds" is the page of my life this feeds: ${[for (final b in p.book) '${b.id} (${b.name})', noPage].join(', ')}.
+
+The rest of the month:
+- Update "codename", "focus", "steps" (3 or 4 short lines that sum it up), "success", "level_up", "arc" and "side_quest" to fit the subject.
+- "missions" are only the scoreboard, 3 to 5 of them. Never put a task there. One should count the project: "counts": "steps" with a "target" of about 80% of the steps. Others can count days of a routine item ("counts": "item" with its id: ${[for (final i in p.itemsIn(month)) i.id].join(', ')}) or "solid_days".
+- Leave "month" and "prayers_per_day" as they are. I already have an everyday routine in the app (prayers, gym, meals, phone, chores), so don't repeat it here.
+- The arc's "scene" is one of: ${Arc.scenes.join(', ')}. "color" is a hex like "#4E8FBF".
+
+Reply with only the full JSON in one code block, every <placeholder> replaced.
+
+$json''';
+  }
+
   static List<Map<String, dynamic>> _routineIn(Plan p, int month) => [
     for (final i in p.routine)
       if (i.months.contains(month)) i.inMonth(month).toJson(varying: false),
@@ -71,7 +114,8 @@ Rules for the file:
 - Deleting something from a list deletes it from the app.
 - "kind" is prayer, daily or weekly. Weekly items need "days": ${dayKeys.join(', ')}.
 - "months": "5-12" limits an item to those months. "by_month" changes some of its fields in some months, "by_day" on some weekdays.
-- A mission's "counts" is manual (I tap it), item (days I ticked the routine "item"), prayers (days with at least "sessions" prayers), solid_days or side_quest.
+- A mission's "counts" is manual (I tap it), item (days I ticked the routine "item"), prayers (days with at least "sessions" prayers), solid_days, side_quest or steps (project steps done).
+- A month's own subject belongs in its "project": "weeks" of small one-off "steps", plus "daily" and "weekly" habits that only run that month. Don't squeeze it into one mission or swap out my everyday routine for it.
 - "prayers_per_day" is how many prayer items the day needs. "solid_day_percent" is how much of the list makes a day count.
 - An arc's "scene" is one of: ${Arc.scenes.join(', ')}. Its "color" is a hex like "#4E8FBF".
 - "builds" says which page of my Book of Self something feeds: the id of a "book" page, or "none". Every item, mission, side quest and goal has one.
@@ -205,6 +249,8 @@ $json''';
     for (final m in list(to['months'])) {
       final before = months[m['month']];
       match(before?['missions'], m['missions']);
+      final project = m['project'], had = before?['project'];
+      if (project is Map && !project.containsKey('builds') && had is Map) project['builds'] = had['builds'];
       final quest = m['side_quest'];
       if (quest is Map && !quest.containsKey('builds') && before != null) quest['builds'] = before['side_quest']['builds'];
     }
@@ -320,6 +366,18 @@ $json''';
     compare('months',
       {for (final m in a.months) '${m.month}': (m.name, m.toJson())},
       {for (final m in b.months) '${m.month}': (m.name, m.toJson())});
+    for (final (i, m) in b.months.indexed) {
+      final now = m.project, was = a.months[i].project;
+      if (same(now?.toJson(), was?.toJson())) continue;
+      if (now == null) {
+        out.add('Removes ${m.name}\'s project: ${was!.title}');
+        continue;
+      }
+      String s(int n, String one) => '$n $one${n == 1 ? '' : 's'}';
+      final daily = now.items.where((x) => x.kind == ItemKind.daily).length;
+      out.add('${was == null ? 'Adds' : 'Changes'} ${m.name}\'s project: ${now.title}, with '
+          '${s(now.steps.length, 'step')}, ${s(daily, 'daily habit')} and ${s(now.items.length - daily, 'weekly session')}');
+    }
     compare('monthly missions',
       {for (final m in a.everyMonth) m.id: (m.title, m.toJson())},
       {for (final m in b.everyMonth) m.id: (m.title, m.toJson())});

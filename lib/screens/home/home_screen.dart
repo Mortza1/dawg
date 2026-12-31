@@ -15,6 +15,7 @@ import '../../widgets/ui.dart';
 import '../gym/gym_screen.dart';
 import '../gym/routine_screen.dart';
 import '../gym/session_card.dart';
+import '../monthly/project_section.dart';
 import '../ranks/ranks_screen.dart';
 import 'day_hero.dart';
 import 'day_timeline.dart';
@@ -60,7 +61,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   @override
   Widget build(BuildContext context) {
     final p = context.watch<AppProvider>();
-    final habitsDone = p.habits.where((h) => p.isDone(p.today, h.id)).length;
+    final habits = p.habits.where((h) => !h.ofProject).toList();
+    final missions = p.missions.where((m) => !m.ofProject).toList();
+    final habitsDone = habits.where((h) => p.isDone(p.today, h.id)).length;
     final sections = <Widget>[
       _streakAndRank(p),
       _focus(p),
@@ -70,18 +73,19 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             ? 'Bonus this month' : '${p.prayersDone} of ${p.prayerTarget}'),
         _prayers(p),
       ]),
+      if (p.plan.project case final project?) _project(p, project),
       Column(children: [
         const SectionTitle('Just for today'),
-        if (p.missions.isEmpty)
+        if (missions.isEmpty)
           AppCard(child: SizedBox(width: double.infinity, child: Text(
             'Light day. No extra missions, and no need to invent any.', style: AppTheme.body(15, AppTheme.textMuted))))
         else
-          _list(p, p.missions),
-        if (p.missions.any((m) => m.id == 'gym' && !p.isDone(p.today, 'gym'))) _nextSession(context.watch<GymProvider>()),
+          _list(p, missions),
+        if (missions.any((m) => m.id == 'gym' && !p.isDone(p.today, 'gym'))) _nextSession(context.watch<GymProvider>()),
       ]),
-      if (p.habits.isNotEmpty) Column(children: [
-        SectionTitle('Every day', color: AppTheme.green, trailing: '$habitsDone of ${p.habits.length}'),
-        _list(p, p.habits),
+      if (habits.isNotEmpty) Column(children: [
+        SectionTitle('Every day', color: AppTheme.green, trailing: '$habitsDone of ${habits.length}'),
+        _list(p, habits),
       ]),
       _slips(),
       _log(p),
@@ -280,6 +284,48 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       ],
     ),
   );
+
+  /// The month's own tasks: today's habits first, then the next few steps.
+  Widget _project(AppProvider p, MonthProject project) {
+    final items = [...p.habits, ...p.missions].where((i) => i.ofProject);
+    final steps = p.stepsToday;
+    final done = p.stepsDoneIn(p.plan.month).length, all = project.steps.length;
+    return Column(
+      children: [
+        SectionTitle(project.title, color: AppTheme.hex(p.plan.arc.color),
+          trailing: all == 0 ? null : '$done of $all'),
+        AppCard(
+          padding: const EdgeInsets.symmetric(vertical: 7),
+          child: Column(
+            children: [
+              for (final i in items)
+                RoutineTile(
+                  key: ValueKey(i.id), item: i, done: p.isDone(p.today, i.id), onTap: () => _toggle(p, i.id)),
+              for (final s in steps) StepTile(key: ValueKey('step ${s.id}'), step: s, month: p.plan.month),
+              Pressable(
+                onTap: () => widget.openTab(2),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          all > 0 && done == all ? 'Every step done. That was the month.'
+                              : steps.isEmpty ? 'You\'re caught up. See what\'s ahead'
+                              : 'See the whole month',
+                          style: AppTheme.strong(15, AppTheme.textMuted)),
+                      ),
+                      const Icon(Icons.chevron_right_rounded, color: AppTheme.textMuted),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
 
   Widget _slips() => Column(
     children: [

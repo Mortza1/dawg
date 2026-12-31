@@ -124,7 +124,7 @@ class _BookPageScreenState extends State<BookPageScreen> {
   Widget _feeds(AppProvider p, PageState s, Color color) {
     final id = s.page.id, plan = p.fullPlan, month = p.plan.month;
     final items = [
-      for (final i in plan.routine) if (i.builds == id && i.months.contains(month)) i.inMonth(month),
+      for (final i in plan.itemsIn(month)) if (i.builds == id) i.inMonth(month),
     ];
     final missions = p.monthMissions.where((m) => m.mission.builds == id).toList();
     final goals = [for (final t in GoalTier.values) for (final g in plan.goalsIn(t)) if (g.builds == id) g];
@@ -147,6 +147,8 @@ class _BookPageScreenState extends State<BookPageScreen> {
         children: [
           for (final i in items) row(i.icon, i.short, '+${i.xp}'),
           if (id == 'discipline') row('✅', 'A day that counts', '+25'),
+          if (p.plan.project case final project? when project.builds == id && project.steps.isNotEmpty)
+            row('📌', '${project.title}, ${p.stepsDoneIn(month).length} of ${project.steps.length} steps', '+10 or more'),
           for (final m in missions) row('🎯', m.mission.title, '+${m.mission.xp}'),
           if (side) row('🎲', p.sideQuest.title, '+${AppProvider.sideQuestXP}'),
           if (goals.isNotEmpty) row('📌', 'Board goals, $done of ${goals.length} done', '+150 or more'),

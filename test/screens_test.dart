@@ -227,6 +227,52 @@ void main() {
     expect(find.text('Your week'), findsOneWidget);
   });
 
+  testWidgets('a month\'s project: on Today, in the Month tab, and how to build one', (tester) async {
+    var clipboard = '';
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+      if (call.method == 'Clipboard.setData') clipboard = call.arguments['text'];
+      return call.method == 'Clipboard.getData' ? {'text': clipboard} : null;
+    });
+    final p = await pump(tester, MaterialApp(theme: AppTheme.lightTheme, home: const HomeShell()),
+        DateTime(2027, 5, 8, 10), size: const Size(340, 6000), textScale: 1.3);
+    await settle(tester);
+    await tester.tap(find.bySemanticsLabel('Month'));
+    await settle(tester);
+    expect(find.text('No tasks of its own yet'), findsOneWidget);
+    await tester.tap(find.text('Build them with AI'));
+    await settle(tester);
+    await tester.enterText(find.byType(TextField), 'Learn to cook on £30 a week');
+    await tester.tap(find.text('Copy the prompt'));
+    await settle(tester);
+    expect(clipboard, contains('What May is about: Learn to cook on £30 a week'));
+
+    clipboard = '{"months":[{"month":5,"project":{"title":"Learn to cook","builds":"life_exp",'
+        '"daily":[{"id":"taste","title":"Taste as you go"}],"weekly":[{"id":"dish","title":"One new dish","days":["sat"]}],'
+        '"weeks":[{"title":"Basics","steps":[{"id":"knife","title":"Learn to hold a knife"}]},'
+        '{"title":"Heat","steps":[{"id":"onion","title":"Brown an onion slowly","detail":"Twenty minutes, low heat."}]}]}}]}';
+    await tester.tap(find.text('Paste the answer'));
+    await settle(tester);
+    expect(find.textContaining('Adds May\'s project: Learn to cook'), findsOneWidget);
+    await tester.tap(find.text('Load it'));
+    await settle(tester);
+    await settle(tester);
+    expect(find.text('Only in May'), findsOneWidget);
+    expect(find.text('Week 2, now'), findsOneWidget); // the 8th
+    await tester.tap(find.text('Brown an onion slowly'));
+    await settle(tester);
+    expect(p.stepsDoneIn(5).keys, ['onion']);
+
+    await tester.tap(find.bySemanticsLabel('Today'));
+    await settle(tester);
+    for (final t in ['Learn to cook', 'Taste as you go', 'One new dish', 'Learn to hold a knife', 'Brown an onion slowly']) {
+      expect(find.text(t).hitTestable(), findsOneWidget, reason: t);
+    }
+    await tester.tap(find.text('Learn to hold a knife'));
+    await settle(tester);
+    expect(find.text('Every step done. That was the month.'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 5));
+  });
+
   testWidgets('every page of the Book lays out, and a quest can turn a chapter', (tester) async {
     for (final page in originalPlan().book) {
       await pump(tester, MaterialApp(theme: AppTheme.lightTheme, home: BookPageScreen(key: ValueKey(page.id), id: page.id)),

@@ -28,7 +28,15 @@ class Plan {
   bool has(String itemId) => routine.any((i) => i.id == itemId);
   int xpOf(String itemId, int month) => itemId == urgeDelayId
       ? urgeDelayXP
-      : routine.where((i) => i.id == itemId).firstOrNull?.inMonth(month).xp ?? 0;
+      : itemsIn(month).where((i) => i.id == itemId).firstOrNull?.inMonth(month).xp
+          ?? routine.where((i) => i.id == itemId).firstOrNull?.inMonth(month).xp ?? 0;
+  /// Everything tickable in [month]: the year's routine, then what the month's
+  /// project adds.
+  List<PlanItem> itemsIn(int m) => [
+    for (final i in routine) if (i.months.contains(m)) i,
+    ...?month(m).project?.items,
+  ];
+
   List<MonthMission> missionsIn(int m) => [...month(m).missions, ...everyMonth];
   int get hikes => months.where((m) => m.sideQuest.isHike).length;
 
@@ -112,11 +120,12 @@ class PlanItem {
   final Set<int> months;
   final Map<int, Map<String, dynamic>> byDay;
   final Map<int, Map<String, dynamic>> byMonth;
+  final bool ofProject; // exists only for one month's project
 
   const PlanItem({
     required this.id, required this.kind, required this.title, required this.short,
     required this.icon, required this.detail, required this.xp, this.builds, required this.days,
-    required this.months, required this.byDay, required this.byMonth,
+    required this.months, required this.byDay, required this.byMonth, this.ofProject = false,
   });
 
   /// The fields [byMonth] may change.
@@ -126,7 +135,7 @@ class PlanItem {
     final o = byMonth[month];
     if (o == null) return this;
     return PlanItem(
-      id: id, kind: kind, builds: builds, months: months, byMonth: const {},
+      id: id, kind: kind, builds: builds, months: months, byMonth: const {}, ofProject: ofProject,
       title: o['title'] ?? title, short: o['short'] ?? short, icon: o['icon'] ?? icon,
       detail: o['detail'] ?? detail, xp: o['xp'] ?? xp,
       days: o['days'] == null ? days : [for (final d in o['days']) dayKeys.indexOf(d) + 1],
@@ -141,7 +150,7 @@ class PlanItem {
     final m = inMonth(month);
     final o = m.byDay[weekday] ?? const {};
     return RoutineItem(
-      id: id, kind: kind, xp: m.xp, icon: m.icon, short: m.short,
+      id: id, kind: kind, xp: m.xp, icon: m.icon, short: m.short, ofProject: ofProject,
       title: o['title'] ?? m.title, detail: o['detail'] ?? m.detail,
     );
   }
@@ -175,17 +184,20 @@ class RoutineItem {
   final ItemKind kind;
   final int xp;
 
+  /// Part of this month's project rather than the everyday routine.
+  final bool ofProject;
+
   /// Shown and rewarded, but never counted against the day.
   final bool bonus;
 
   const RoutineItem({
     required this.id, required this.title, required this.short, required this.detail,
-    required this.icon, required this.kind, required this.xp, this.bonus = false,
+    required this.icon, required this.kind, required this.xp, this.bonus = false, this.ofProject = false,
   });
 
   RoutineItem asBonus({String? detail}) => RoutineItem(
     id: id, title: title, short: short, detail: detail ?? this.detail,
-    icon: icon, kind: kind, xp: xp, bonus: true,
+    icon: icon, kind: kind, xp: xp, bonus: true, ofProject: ofProject,
   );
 }
 
@@ -230,7 +242,10 @@ enum MissionSource {
   solidDays('solid_days'),
 
   /// This month's side quest.
-  sideQuest('side_quest');
+  sideQuest('side_quest'),
+
+  /// Steps done in the month's project.
+  steps('steps');
 
   final String key;
   const MissionSource(this.key);
@@ -303,6 +318,58 @@ class SideQuest {
       {'title': title, 'description': description, 'story': story, 'hike': isHike, 'builds': builds ?? noPage};
 }
 
+/// A small thing to do once.
+class ProjectStep {
+  final String id;
+  final String title;
+  final String detail;
+  final String icon;
+  final int xp;
+  const ProjectStep({
+    required this.id, required this.title, required this.detail, required this.icon, required this.xp,
+  });
+
+  Map<String, dynamic> toJson() =>
+      {'id': id, 'title': title, if (detail.isNotEmpty) 'detail': detail, 'icon': icon, 'xp': xp};
+}
+
+class ProjectWeek {
+  final String title;
+  final List<ProjectStep> steps;
+  const ProjectWeek(this.title, this.steps);
+
+  Map<String, dynamic> toJson() => {'title': title, 'steps': [for (final s in steps) s.toJson()]};
+}
+
+/// What the month is really about, broken into things small enough to do: steps
+/// to do once, week by week, and habits that only run this month.
+class MonthProject {
+  final String title;
+  final String? builds;
+  final List<PlanItem> items; // daily and weekly
+  final List<ProjectWeek> weeks;
+  const MonthProject({required this.title, required this.builds, required this.items, required this.weeks});
+
+  List<ProjectStep> get steps => [for (final w in weeks) ...w.steps];
+
+  /// The step week [day] of the month falls in, from 0. The last one stretches.
+  int weekOf(int day) => weeks.isEmpty ? 0 : ((day - 1) ~/ 7).clamp(0, weeks.length - 1);
+
+  Map<String, dynamic> toJson() {
+    List<Map<String, dynamic>> of(ItemKind k) => [
+      for (final i in items) if (i.kind == k) {
+        'id': i.id, 'title': i.title, 'short': i.short, 'icon': i.icon, 'detail': i.detail, 'xp': i.xp,
+        if (k == ItemKind.weekly) 'days': [for (final d in i.days) dayKeys[d - 1]],
+      },
+    ];
+    return {
+      'title': title, 'builds': builds ?? noPage,
+      'daily': of(ItemKind.daily), 'weekly': of(ItemKind.weekly),
+      'weeks': [for (final w in weeks) w.toJson()],
+    };
+  }
+}
+
 class MonthPlan {
   final int month;
   final String codename;
@@ -315,11 +382,13 @@ class MonthPlan {
   final Arc arc;
   final List<MonthMission> missions;
   final SideQuest sideQuest;
+  final MonthProject? project;
 
   const MonthPlan({
     required this.month, required this.codename, required this.focus, required this.steps,
     required this.success, required this.levelUp, required this.prayerTarget,
     required this.solidDayPercent, required this.arc, required this.missions, required this.sideQuest,
+    this.project,
   });
 
   String get name => monthNames[month - 1];
@@ -328,6 +397,7 @@ class MonthPlan {
     'month': month, 'codename': codename, 'focus': focus, 'steps': steps, 'success': success,
     'level_up': levelUp, 'prayers_per_day': prayerTarget, 'solid_day_percent': solidDayPercent,
     'arc': arc.toJson(),
+    if (project != null) 'project': project!.toJson(),
     'missions': [for (final m in missions) m.toJson()],
     'side_quest': sideQuest.toJson(),
   };

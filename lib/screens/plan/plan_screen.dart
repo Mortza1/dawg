@@ -9,6 +9,7 @@ import '../../providers/app_provider.dart';
 import '../../services/plan_file.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/ui.dart';
+import 'build_month_screen.dart';
 import 'import_screen.dart';
 
 enum _Part {
@@ -46,12 +47,7 @@ class _PlanScreenState extends State<PlanScreen> {
     _Part.book => 'dawg-book.json',
   };
 
-  void _say(String text) => ScaffoldMessenger.of(context)
-    ..hideCurrentSnackBar()
-    ..showSnackBar(SnackBar(
-      content: Text(text, style: AppTheme.strong(15, Colors.white)),
-      backgroundColor: AppTheme.textPrimary, behavior: SnackBarBehavior.floating,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))));
+  void _say(String text) => say(context, text);
 
   Future<void> _copy(String text, String said) async {
     await Clipboard.setData(ClipboardData(text: text));
@@ -71,29 +67,15 @@ class _PlanScreenState extends State<PlanScreen> {
     }
   }
 
-  Future<void> _paste() async {
-    final text = (await Clipboard.getData(Clipboard.kTextPlain))?.text ?? '';
-    if (!mounted) return;
-    text.trim().isEmpty ? _say('Nothing is copied yet. Copy the AI\'s answer first.') : _check(text);
-  }
-
   Future<void> _openFile() async {
     try {
       final file = await openFile();
       if (file == null) return;
       final text = utf8.decode(await file.readAsBytes());
-      if (mounted) _check(text);
+      if (mounted) await checkImport(context, text);
     } catch (_) {
       if (mounted) _say('Couldn\'t read that file as text.');
     }
-  }
-
-  Future<void> _check(String text) async {
-    final result = PlanFile.import(context.read<AppProvider>().fullPlan, text);
-    ScaffoldMessenger.of(context).removeCurrentSnackBar(); // it would cover the buttons
-    final applied = await Navigator.push<bool>(
-      context, MaterialPageRoute(builder: (_) => ImportScreen(result: result)));
-    if (applied == true && mounted) _say('Plan updated. It\'s live everywhere.');
   }
 
   Future<void> _confirm(String title, String body, String yes, Future<void> Function() act) async {
@@ -129,6 +111,26 @@ class _PlanScreenState extends State<PlanScreen> {
               'Copy the plan, tell any AI what to change, then paste its answer back here. The whole app updates.',
               style: AppTheme.body(16, AppTheme.textMuted)),
           ),
+          const SectionTitle('Build a month'),
+          AppCard(
+            color: AppTheme.tint(AppTheme.accent, 0.18),
+            onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => BuildMonthScreen(month: _month))),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('Turn a topic into ${monthNames[_month - 1]}', style: AppTheme.headline(20)),
+                      const SizedBox(height: 4),
+                      Text('Small tasks week by week, made by your AI from one line.', style: AppTheme.body(15)),
+                    ],
+                  ),
+                ),
+                const Icon(Icons.chevron_right_rounded),
+              ],
+            ),
+          ),
           const SectionTitle('1. Export'),
           AppCard(
             child: Column(
@@ -161,7 +163,7 @@ class _PlanScreenState extends State<PlanScreen> {
                 const SizedBox(height: 14),
                 Text(switch (_part) {
                   _Part.year => 'Everything: daily routine, week, twelve months, the board and the Book of Self.',
-                  _Part.month => '${monthNames[_month - 1]}\'s arc, focus, missions and side quest, plus the routine as it is that month. Changes stay in that month.',
+                  _Part.month => '${monthNames[_month - 1]}\'s arc, project, missions and side quest, plus the routine as it is that month. Changes stay in that month.',
                   _Part.book => 'The Book of Self: its pages, chapters, quests and goals.',
                   _Part.routine => 'Everything you tick, and the shape of each weekday. Changes apply all year.',
                 }, style: AppTheme.body(15)),
@@ -187,7 +189,7 @@ class _PlanScreenState extends State<PlanScreen> {
               children: [
                 Text('Any of the exports works. You see what changes before anything is saved.', style: AppTheme.body(15)),
                 const SizedBox(height: 16),
-                PrimaryButton('Paste the answer', onTap: _paste),
+                PrimaryButton('Paste the answer', onTap: () => pasteImport(context)),
                 const SizedBox(height: 10),
                 PrimaryButton.soft('Open a file', tone: AppTheme.blue, onTap: _openFile),
               ],

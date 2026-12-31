@@ -7,6 +7,31 @@ import '../../theme/app_theme.dart';
 import '../../widgets/dawg_mascot.dart';
 import '../../widgets/ui.dart';
 
+void say(BuildContext context, String text) => ScaffoldMessenger.of(context)
+  ..hideCurrentSnackBar()
+  ..showSnackBar(SnackBar(
+    content: Text(text, style: AppTheme.strong(15, Colors.white)),
+    backgroundColor: AppTheme.textPrimary, behavior: SnackBarBehavior.floating,
+    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))));
+
+/// Checks [text] and offers to load it. True once it's in use.
+Future<bool> checkImport(BuildContext context, String text) async {
+  final result = PlanFile.import(context.read<AppProvider>().fullPlan, text);
+  ScaffoldMessenger.of(context).removeCurrentSnackBar(); // it would cover the buttons
+  final applied = await Navigator.push<bool>(
+    context, MaterialPageRoute(builder: (_) => ImportScreen(result: result)));
+  if (applied == true && context.mounted) say(context, 'Plan updated. It\'s live everywhere.');
+  return applied == true;
+}
+
+Future<bool> pasteImport(BuildContext context) async {
+  final text = (await Clipboard.getData(Clipboard.kTextPlain))?.text ?? '';
+  if (!context.mounted) return false;
+  if (text.trim().isNotEmpty) return checkImport(context, text);
+  say(context, 'Nothing is copied yet. Copy the AI\'s answer first.');
+  return false;
+}
+
 /// What an import would do, or what's wrong with it. Pops true once applied.
 class ImportScreen extends StatelessWidget {
   final PlanImport result;

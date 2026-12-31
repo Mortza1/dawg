@@ -42,11 +42,19 @@ class RoutineEngine {
   List<RoutineItem> _items(DateTime d, ItemKind kind) {
     final month = _month(d);
     return [
-      for (final i in plan.routine)
-        if (i.kind == kind && i.months.contains(month) &&
+      for (final i in plan.itemsIn(month))
+        if (i.kind == kind &&
             (kind != ItemKind.weekly || i.inMonth(month).days.contains(d.weekday)))
           i.on(month, d.weekday),
     ];
+  }
+
+  /// Steps of the project's current week and any earlier ones, oldest first.
+  List<ProjectStep> stepsDueBy(DateTime d) {
+    final project = planFor(d).project;
+    if (project == null) return const [];
+    final week = d.year < plan.year ? 0 : d.year > plan.year ? 4 : project.weekOf(d.day);
+    return [for (final w in project.weeks.take(week + 1)) ...w.steps];
   }
 
   DayPlan dayFor(DateTime d) => plan.week[d.weekday]!;
@@ -115,8 +123,8 @@ class RoutineEngine {
   List<RoutineItem> extrasOn(DateTime d, bool Function(DateTime, String) isDone) {
     final month = _month(d);
     return [
-      for (final i in plan.routine)
-        if (i.kind == ItemKind.weekly && i.months.contains(month) && isDone(d, i.id) && !_isDue(i.id, d))
+      for (final i in plan.itemsIn(month))
+        if (i.kind == ItemKind.weekly && isDone(d, i.id) && !_isDue(i.id, d))
           i.on(month, d.weekday).asBonus(detail: ''),
     ];
   }

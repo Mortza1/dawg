@@ -8,6 +8,7 @@ import '../../widgets/arc_scene.dart';
 import '../../widgets/ui.dart';
 import '../plan/plan_screen.dart';
 import 'arc_hero.dart';
+import 'project_section.dart';
 
 /// This month's arc, focus, missions and side quest, then the whole year.
 class MonthlyScreen extends StatelessWidget {
@@ -71,8 +72,9 @@ List<Widget> _month(AppProvider p, MonthPlan plan, {required bool live, bool can
     ArcHero(plan: plan, beret: AppTheme.kit(p.currentRank.primaryColor), canGoBack: canGoBack),
     const SizedBox(height: 6),
     Entrance(order: 3, child: _Focus(plan: plan, color: color)),
+    Entrance(order: 4, child: ProjectSection(key: ValueKey('project ${plan.month}'), plan: plan, color: color)),
     Entrance(
-      order: 4,
+      order: 5,
       child: SectionTitle('Missions', trailing: '$done of ${missions.length}', color: color),
     ),
     for (final (i, m) in missions.indexed)

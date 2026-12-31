@@ -371,9 +371,59 @@ class AppProvider extends ChangeNotifier {
       MissionSource.prayers => days(
           (d) => _prayersOn(d) >= m.sessions),
       MissionSource.solidDays => days(isSolid),
+      MissionSource.steps => stepsDoneIn(engine.planFor(inMonth).month).length,
       MissionSource.sideQuest =>
         _storage.sideQuestsDone.contains(monthKeyOf(inMonth)) ? 1 : 0,
     };
+  }
+
+  // ── The month's project ───────────────────────────────────────────────────
+
+  String _stepsKey(int month) => monthKeyOf(DateTime(_plan.year, month));
+
+  /// Step ids and the day each was done.
+  Map<String, String> stepsDoneIn(int month) {
+    final now = {for (final s in _plan.month(month).project?.steps ?? const <ProjectStep>[]) s.id};
+    return {
+      for (final e in _storage.getSteps(_stepsKey(month)).entries) if (now.contains(e.key)) e.key: e.value,
+    };
+  }
+
+  /// This month's and earlier ones, so a late finish still counts.
+  bool canStep(int month) => month <= plan.month;
+
+  Future<void> toggleStep(int month, String id) async {
+    if (refreshDay() || !canStep(month)) return;
+    final step = _plan.month(month).project?.steps.where((s) => s.id == id).firstOrNull;
+    if (step == null) return;
+    final key = _stepsKey(month);
+    final done = _storage.getSteps(key), paid = _storage.getPaid('steps_$key');
+    final adding = !done.containsKey(id);
+    adding ? done[id] = todayKey : done.remove(id);
+    final xp = adding ? paid[id] = step.xp : -(paid.remove(id) ?? step.xp);
+    final writes = [
+      _storage.saveSteps(key, done),
+      _storage.savePaid('steps_$key', paid),
+      _storage.setTotalCompleted((totalCompleted + (adding ? 1 : -1)).clamp(0, 1 << 31)),
+      _addXP(xp),
+      ..._syncMissions(month == plan.month ? _today : DateTime(_plan.year, month)),
+    ];
+    notifyListeners();
+    await Future.wait(writes);
+  }
+
+  /// Days [id] was ticked in [month] of the plan's year.
+  int daysDone(String id, int month) => List.generate(
+      DateTime(_plan.year, month + 1, 0).day, (i) => DateTime(_plan.year, month, i + 1))
+      .where((d) => isDone(d, id)).length;
+
+  /// For Today: what was done today, then the next few open ones.
+  List<ProjectStep> get stepsToday {
+    final done = stepsDoneIn(plan.month);
+    final due = engine.stepsDueBy(_today);
+    final open = due.where((s) => !done.containsKey(s.id)).take(3).toSet();
+    final all = plan.project?.steps ?? const <ProjectStep>[];
+    return [for (final s in all) if (open.contains(s) || done[s.id] == todayKey) s];
   }
 
   /// Pays newly finished missions and takes back any that no longer are.
@@ -642,6 +692,10 @@ class AppProvider extends ChangeNotifier {
     for (final m in _plan.months) ...{
       for (final x in _plan.missionsIn(m.month)) if (x.builds != null) 'mission:${m.month}:${x.id}': x.builds!,
       if (m.sideQuest.builds != null) 'side:${m.month}': m.sideQuest.builds!,
+      if (m.project?.builds case final page?) ...{
+        for (final i in m.project!.items) 'item:${i.id}': page,
+        for (final s in m.project!.steps) 'step:${m.month}:${s.id}': page,
+      },
     },
     for (final t in GoalTier.values)
       for (final g in _plan.goalsIn(t)) if (g.builds != null) 'goal:${g.id}': g.builds!,
@@ -676,6 +730,12 @@ class AppProvider extends ChangeNotifier {
         final now = _plan.missionsIn(m).where((x) => x.id == id).firstOrNull;
         add(builds['mission:$m:$id'], paid[id] ?? now?.xp ?? 0, key);
       }
+    }
+    for (final key in _storage.monthsWithSteps) {
+      final m = int.parse(key.substring(5));
+      final paid = _storage.getPaid('steps_$key');
+      _storage.getSteps(key).forEach((id, day) =>
+          add(builds['step:$m:$id'], paid[id] ?? 0, day.substring(0, 7)));
     }
     for (final key in _storage.sideQuestsDone) {
       add(builds['side:${int.parse(key.substring(5))}'], sideQuestXP, key);

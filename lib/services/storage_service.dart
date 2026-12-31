@@ -112,6 +112,17 @@ class StorageService {
   Future<void> savePreviousPlan(String? json) =>
       json == null ? _prefs.remove('plan_previous') : _prefs.setString('plan_previous', json);
 
+  // Steps of a month's project: the date each was done. The month is the
+  // project's own, yyyy-MM, not the day it happened to be ticked.
+  Map<String, String> getSteps(String monthKey) {
+    final json = _prefs.getString('steps_$monthKey');
+    return json == null ? {} : Map<String, String>.from(jsonDecode(json));
+  }
+
+  Future<void> saveSteps(String monthKey, Map<String, String> done) =>
+      _prefs.setString('steps_$monthKey', jsonEncode(done));
+  Iterable<String> get monthsWithSteps => _keysAfter('steps_');
+
   // Side quests, by month
   Set<String> get sideQuestsDone => _getStrings('side_quests').toSet();
   Future<void> saveSideQuestsDone(Set<String> monthKeys) =>
