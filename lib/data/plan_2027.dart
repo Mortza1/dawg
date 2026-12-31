@@ -260,7 +260,7 @@ class Plan2027 {
     ),
     MonthMission(
       id: 'money_review', title: 'End-of-month money review', category: 'money', xp: 50,
-      description: 'Spending, savings, where you stand. Log your balance on the Progress screen.',
+      description: 'Spending, savings, where you stand. Log your balance on the Me tab.',
     ),
   ];
 
@@ -403,7 +403,7 @@ class Plan2027 {
             description: 'You cannot build muscle out of nothing.'),
         MonthMission(id: 'weigh', title: '4 weekly weigh-ins', category: 'fitness', target: 4,
             source: MissionSource.itemDays, itemId: 'weigh_in',
-            description: 'Log the number on the Progress screen. Direction matters more than any single one.'),
+            description: 'Log the number on the Me tab. Direction matters more than any single one.'),
       ],
       sideQuest: WildTask(
         title: 'Hike 2 of 4: The Whangie', isHike: true,
@@ -605,7 +605,7 @@ class Plan2027 {
     ),
   ];
 
-  // ── The strip at the bottom of the home screen ────────────────────────────
+  // ── What the dog says ───────────────────────────────────────────────────
 
   static const messages = [
     'Missed one? Return at the next opportunity.',

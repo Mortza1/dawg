@@ -3,7 +3,9 @@ import 'package:provider/provider.dart';
 import '../../models/user_profile.dart';
 import '../../providers/app_provider.dart';
 import '../../theme/app_theme.dart';
-import '../home/home_screen.dart';
+import '../../widgets/dawg_mascot.dart';
+import '../../widgets/ui.dart';
+import '../home_shell.dart';
 
 class SetupScreen extends StatefulWidget {
   const SetupScreen({super.key});
@@ -25,66 +27,47 @@ class _SetupScreenState extends State<SetupScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppTheme.background,
+      backgroundColor: AppTheme.sky,
       body: SafeArea(
-        child: _buildNameStep(),
-      ),
-    );
-  }
-
-  Widget _buildNameStep() {
-    return Padding(
-      padding: const EdgeInsets.all(32),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const SizedBox(height: 60),
-          const Text('What\'s your\nname, warrior?',
-            style: TextStyle(
-              color: AppTheme.textPrimary,
-              fontSize: 36,
-              fontWeight: FontWeight.w900,
-              height: 1.2,
-            ),
-          ),
-          const SizedBox(height: 12),
-          const Text('This is how we\'ll address you every day.',
-            style: TextStyle(color: AppTheme.textSecondary, fontSize: 15),
-          ),
-          const SizedBox(height: 48),
-          TextField(
-            controller: _nameController,
-            autofocus: true,
-            style: const TextStyle(color: AppTheme.textPrimary, fontSize: 24, fontWeight: FontWeight.w700),
-            decoration: InputDecoration(
-              hintText: 'Your name...',
-              hintStyle: const TextStyle(color: AppTheme.textSecondary, fontSize: 24),
-              filled: true,
-              fillColor: AppTheme.surfaceVariant,
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(16),
-                borderSide: BorderSide.none,
+        child: Column(
+          children: [
+            Expanded(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(28, 20, 28, 0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const DawgMascot(size: 120),
+                    const SizedBox(height: 16),
+                    Text('What should I call you?', style: AppTheme.headline(36)),
+                    const SizedBox(height: 24),
+                    TextField(
+                      controller: _nameController,
+                      autofocus: true,
+                      textCapitalization: TextCapitalization.words,
+                      style: AppTheme.headline(24),
+                      decoration: InputDecoration(
+                        hintText: 'Your name',
+                        hintStyle: AppTheme.headline(24, AppTheme.textDim),
+                        filled: true,
+                        fillColor: AppTheme.surface,
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(18), borderSide: BorderSide.none),
+                        contentPadding: const EdgeInsets.all(20),
+                      ),
+                      textInputAction: TextInputAction.done,
+                      onSubmitted: (_) => _finish(),
+                    ),
+                  ],
+                ),
               ),
-              contentPadding: const EdgeInsets.all(20),
             ),
-            textInputAction: TextInputAction.done,
-            onSubmitted: (_) => _finish(),
-          ),
-          const Spacer(),
-          SizedBox(
-            width: double.infinity,
-            height: 56,
-            child: ElevatedButton(
-              onPressed: _loading ? null : _finish,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppTheme.accent,
-                foregroundColor: Colors.white,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-              ),
-              child: const Text("LET'S TRAIN", style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, letterSpacing: 2)),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(28, 12, 28, 24),
+              child: PrimaryButton('Start', onTap: _loading ? null : _finish),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -101,7 +84,7 @@ class _SetupScreenState extends State<SetupScreen> {
     if (!mounted) return;
     Navigator.of(context).pushAndRemoveUntil(
       PageRouteBuilder(
-        pageBuilder: (_, __, ___) => const HomeScreen(),
+        pageBuilder: (_, __, ___) => const HomeShell(),
         transitionsBuilder: (_, anim, __, child) => FadeTransition(opacity: anim, child: child),
         transitionDuration: const Duration(milliseconds: 600),
       ),

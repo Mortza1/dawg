@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import '../../providers/app_provider.dart';
 import '../../theme/app_theme.dart';
+import '../../widgets/ui.dart';
 
 /// Latest logged number, how it's moved since the first one, and a log button.
 class MetricCard extends StatelessWidget {
@@ -30,43 +30,31 @@ class MetricCard extends StatelessWidget {
       final from = DateFormat('d MMM').format(DateTime.parse(points.first.dateKey));
       since = '${change < 0 ? '−' : '+'}${_format(change.abs())} since $from. $goal';
     }
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppTheme.surface,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppTheme.cardBorderActive),
-      ),
+    return AppCard(
+      margin: const EdgeInsets.fromLTRB(kGutter, 0, kGutter, 12),
       child: Row(
         children: [
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, style: GoogleFonts.orbitron(
-                    color: AppTheme.textMuted, fontSize: 10, letterSpacing: 2, fontWeight: FontWeight.w700)),
-                const SizedBox(height: 4),
+                Text(title, style: AppTheme.strong(15, AppTheme.textMuted)),
+                const SizedBox(height: 2),
                 Text(points.isEmpty ? 'Not logged yet' : _format(points.last.value),
-                  style: AppTheme.headline(points.isEmpty ? 16 : 24)),
+                  style: AppTheme.headline(points.isEmpty ? 20 : 28)),
                 const SizedBox(height: 4),
-                Text(since, style: AppTheme.body(13).copyWith(color: AppTheme.textMuted, height: 1.3)),
+                Text(since, style: AppTheme.body(14, AppTheme.textMuted)),
               ],
             ),
           ),
           const SizedBox(width: 12),
-          OutlinedButton(
-            onPressed: () => showDialog(
+          SizedBox(
+            width: 78,
+            child: PrimaryButton.soft('Log', tone: AppTheme.blue, onTap: () => showDialog(
               context: context,
               builder: (_) => _LogDialog(
-                title: title, unit: unit,
-                onSave: (v) => provider.logMetric(id, v),
-              ),
-            ),
-            style: OutlinedButton.styleFrom(
-              foregroundColor: AppTheme.accent,
-              side: BorderSide(color: AppTheme.accent.withOpacity(0.5)),
-            ),
-            child: const Text('LOG'),
+                title: title, unit: unit, onSave: (v) => provider.logMetric(id, v)),
+            )),
           ),
         ],
       ),
@@ -107,19 +95,19 @@ class _LogDialogState extends State<_LogDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      backgroundColor: AppTheme.surfaceElevated,
-      title: Text('LOG ${widget.title}', style: AppTheme.hud(13)),
+      backgroundColor: AppTheme.surface,
+      title: Text('Log ${widget.title.toLowerCase()}', style: AppTheme.headline(24)),
       content: TextField(
         controller: _ctrl,
         autofocus: true,
         keyboardType: const TextInputType.numberWithOptions(decimal: true),
-        style: AppTheme.body(18),
+        style: AppTheme.headline(24),
         decoration: InputDecoration(suffixText: widget.unit, errorText: _error),
         onSubmitted: (_) => _save(),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(context), child: const Text('CANCEL')),
-        TextButton(onPressed: _save, child: const Text('SAVE')),
+        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+        TextButton(onPressed: _save, child: const Text('Save')),
       ],
     );
   }

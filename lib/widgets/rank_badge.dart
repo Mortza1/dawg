@@ -33,9 +33,8 @@ class RankBadge extends StatelessWidget {
                   shape: BoxShape.circle,
                   boxShadow: [
                     BoxShadow(
-                      color: rank.primaryColor.withOpacity(0.5),
-                      blurRadius: 24,
-                      spreadRadius: 4,
+                      color: rank.primaryColor.withOpacity(0.28),
+                      blurRadius: 30,
                     ),
                   ],
                 ),
@@ -63,7 +62,7 @@ class RankBadge extends StatelessWidget {
                 width: size * 0.32,
                 height: size * 0.32,
                 decoration: BoxDecoration(
-                  color: AppTheme.background,
+                  color: AppTheme.surface,
                   shape: BoxShape.circle,
                   border: Border.all(color: rank.primaryColor, width: 2),
                 ),
@@ -71,7 +70,7 @@ class RankBadge extends StatelessWidget {
                   child: Text(
                     '${rank.level}',
                     style: TextStyle(
-                      color: rank.primaryColor,
+                      color: AppTheme.readable(rank.primaryColor),
                       fontSize: size * 0.13,
                       fontWeight: FontWeight.w900,
                     ),
@@ -86,7 +85,7 @@ class RankBadge extends StatelessWidget {
           Text(
             rank.title,
             style: TextStyle(
-              color: rank.primaryColor,
+              color: AppTheme.readable(rank.primaryColor),
               fontSize: size * 0.16,
               fontWeight: FontWeight.w900,
               letterSpacing: 1.5,
@@ -95,7 +94,7 @@ class RankBadge extends StatelessWidget {
           Text(
             rank.subtitle,
             style: TextStyle(
-              color: AppTheme.textSecondary,
+              color: AppTheme.textMuted,
               fontSize: size * 0.12,
             ),
           ),
@@ -113,13 +112,6 @@ class _BadgePainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final center = Offset(size.width / 2, size.height / 2);
     final radius = size.width / 2;
-
-    // Outer glow ring
-    final glowPaint = Paint()
-      ..shader = RadialGradient(
-        colors: [rank.primaryColor.withOpacity(0.3), Colors.transparent],
-      ).createShader(Rect.fromCircle(center: center, radius: radius));
-    canvas.drawCircle(center, radius, glowPaint);
 
     // Main hexagon shape
     final path = _hexagonPath(center, radius * 0.88);
@@ -141,7 +133,7 @@ class _BadgePainter extends CustomPainter {
 
     // Inner circle
     final innerPaint = Paint()
-      ..color = Colors.black.withOpacity(0.25);
+      ..color = Colors.black.withOpacity(0.14);
     canvas.drawCircle(center, radius * 0.56, innerPaint);
 
     // Stars around hex for higher ranks
@@ -156,8 +148,7 @@ class _BadgePainter extends CustomPainter {
       final angle = (math.pi / 3) * i - math.pi / 6;
       final x = center.dx + radius * math.cos(angle);
       final y = center.dy + radius * math.sin(angle);
-      if (i == 0) path.moveTo(x, y);
-      else path.lineTo(x, y);
+      i == 0 ? path.moveTo(x, y) : path.lineTo(x, y);
     }
     path.close();
     return path;
@@ -176,33 +167,5 @@ class _BadgePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_BadgePainter old) => false;
-}
-
-// Mini version for inline display
-class MiniRankBadge extends StatelessWidget {
-  final Rank rank;
-  const MiniRankBadge({super.key, required this.rank});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(colors: [rank.primaryColor.withOpacity(0.2), rank.secondaryColor.withOpacity(0.1)]),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: rank.primaryColor.withOpacity(0.5)),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(rank.icon, color: rank.primaryColor, size: 14),
-          const SizedBox(width: 5),
-          Text(rank.title,
-            style: TextStyle(color: rank.primaryColor, fontSize: 11, fontWeight: FontWeight.w800, letterSpacing: 1),
-          ),
-        ],
-      ),
-    );
-  }
+  bool shouldRepaint(_BadgePainter old) => old.rank != rank;
 }

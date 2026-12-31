@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What is DAWG
 
-DAWG is a personal self-discipline and focus Flutter app (Android-only), built for a single user. It runs a hardcoded 2027 routine: a weekly structure, one new habit layer per month, a weekly tracker and a 69-goal board, wrapped in a military/anime rank system with XP. There is no AI and no backend. The only network use is `google_fonts` fetching fonts on first launch.
+DAWG is a personal self-discipline and focus Flutter app (Android-only), built for a single user. It runs a hardcoded 2027 routine: a weekly structure, one new habit layer per month, a weekly tracker and a 69-goal board, with a rank system, XP, and a dog that wakes up as the day fills in. There is no AI, no backend and no network use; fonts are bundled.
 
 ## Build & Run Commands
 
@@ -17,9 +17,9 @@ flutter test             # Run tests
 flutter test test/plan_2027_test.dart  # Run single test
 ```
 
-Launcher icon generation (after changing `assets/icon.png`):
+Launcher icon: drawn by the same painter as the in-app dog (`lib/widgets/dawg_mascot.dart`). After changing it:
 ```bash
-flutter pub run flutter_launcher_icons
+flutter test tool/render_icon.dart && dart run flutter_launcher_icons
 ```
 
 ## Architecture
@@ -54,11 +54,16 @@ flutter pub run flutter_launcher_icons
 
 ## Screen Navigation
 
-No router — screens are pushed via `Navigator.push` with `MaterialPageRoute`. The flow is: `SplashScreen` → `OnboardingScreen`/`SetupScreen` (first run) or `HomeScreen` (returning user). Sub-screens: `RanksScreen`, `MonthlyScreen`, `SummaryScreen`, `ProgressScreen`, `AttributesScreen`, `WeekScreen`, `GoalsScreen`.
+No router. `SplashScreen` → `OnboardingScreen`/`SetupScreen` (first run) or `HomeShell`. The shell has five tabs, built on first visit: Today (`HomeScreen`), Week, Month (missions, side quest, the year), Board (69 goals), Me (`MeScreen`: rank, status report, stats, weight and savings). `RanksScreen` and `AttributesScreen` (the Book of Self) are pushed from there.
 
 ## Theme / Design System
 
-Dark-only theme in `AppTheme` using a "CoD x Anime" military HUD aesthetic. Key colors: fire orange accent (`#FF6B00`), electric cyan (`#00C8FF`), neon green for success (`#00FF87`), danger red (`#FF1744`). Typography uses Google Fonts: `BlackOpsOne` for headlines, `Orbitron` for HUD labels, `Rajdhani` for body text.
+Light only. `AppTheme` holds colours and type; `widgets/ui.dart` holds the shared pieces (cards, buttons, bars, ticks, entrances, confetti). Use those rather than styling inline.
+
+- Type: Bricolage Grotesque for headings (`headline`), Figtree for everything else (`strong`, `body`). Sentence case, nothing under 13px. Data in capitals goes through `AppTheme.sentence`.
+- Coloured text goes through `AppTheme.readable`, which darkens it to 4.5:1. Never put a raw accent on white.
+- The Today header follows the time of day. The dog is asleep at 0%, awake as ticks come in, and happy once the day counts.
+- Motion answers a tap or introduces a screen, once. Anything that moves checks `reduceMotion(context)`.
 
 ## Important Notes
 
@@ -66,4 +71,4 @@ Dark-only theme in `AppTheme` using a "CoD x Anime" military HUD aesthetic. Key 
 - This app holds personal plans. Don't add analytics, and never commit API keys.
 - Monthly themes are anime/game arcs mapped 1:1 to calendar months (January = Dark Souls, February = Demon Slayer, etc.) in `MonthlyTheme._themes`.
 - Life attributes have predefined starting levels and tier names (e.g., Deen tiers are Islamic terms). These are intentionally curated, not generic.
-- The `tool/generate_icon.py` script exists for icon asset generation.
+- `test/screens_test.dart` walks every tab on a 340px phone at 1.0x and 1.3x text; an overflow fails it.

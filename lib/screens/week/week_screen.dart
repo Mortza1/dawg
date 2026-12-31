@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import '../../data/plan_2027.dart';
 import '../../providers/app_provider.dart';
 import '../../services/routine_engine.dart';
 import '../../theme/app_theme.dart';
+import '../../widgets/ui.dart';
 
 /// The weekly checklist, one row per habit and one column per day.
 class WeekScreen extends StatefulWidget {
@@ -29,56 +29,93 @@ class _WeekScreenState extends State<WeekScreen> {
     final complete = counted.where((r) => provider.weekCount(anchor, r) >= r.target).length;
     final fmt = DateFormat('d MMM');
 
-    return Scaffold(
-      backgroundColor: AppTheme.background,
-      appBar: AppBar(
-        title: Text('WEEK TRACKER', style: AppTheme.hud(14)),
-        centerTitle: true,
-      ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 4, 16, 40),
-        children: [
-          Row(
+    return ListView(
+      padding: EdgeInsets.fromLTRB(0, MediaQuery.paddingOf(context).top + 18, 0, 36),
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(kGutter + 4, 0, kGutter, 16),
+          child: Row(
             children: [
-              IconButton(
-                tooltip: 'Previous week',
-                onPressed: () => setState(() => _weeksBack++),
-                icon: const Icon(Icons.chevron_left_rounded),
-              ),
               Expanded(
                 child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('$complete/${counted.length} on target', style: AppTheme.headline(20)),
+                    Text(switch (_weeksBack) { 0 => 'This week', 1 => 'Last week', final n => '$n weeks ago' },
+                      style: AppTheme.headline(34)),
                     Text('${fmt.format(days.first)} – ${fmt.format(days.last)}',
-                      style: AppTheme.body(14).copyWith(color: AppTheme.textMuted)),
+                      style: AppTheme.strong(15, AppTheme.textMuted)),
                   ],
                 ),
               ),
-              IconButton(
-                tooltip: 'Next week',
-                onPressed: _weeksBack == 0 ? null : () => setState(() => _weeksBack--),
-                icon: const Icon(Icons.chevron_right_rounded),
-              ),
+              _arrow(Icons.chevron_left_rounded, 'Previous week', () => setState(() => _weeksBack++)),
+              const SizedBox(width: 8),
+              _arrow(Icons.chevron_right_rounded, 'Next week',
+                  _weeksBack == 0 ? null : () => setState(() => _weeksBack--)),
             ],
           ),
-          const SizedBox(height: 12),
-          _header(provider, days),
-          for (final r in rows) _row(provider, anchor, days, r),
-          const SizedBox(height: 16),
-          Text('Forgot to tick something? The last ${AppProvider.editableDays} days can still be fixed here.',
-            style: AppTheme.body(13).copyWith(color: AppTheme.textMuted)),
-          const SizedBox(height: 24),
-          Text('THE THREE RULES', style: AppTheme.hud(11).copyWith(color: AppTheme.accent)),
-          const SizedBox(height: 8),
-          for (final (i, rule) in Plan2027.rules.indexed)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 6),
-              child: Text('${i + 1}.  $rule', style: AppTheme.body(15)),
+        ),
+        Entrance(
+          child: AppCard(
+            color: AppTheme.tint(AppTheme.green, 0.18),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('$complete of ${counted.length} on target', style: AppTheme.headline(22)),
+                const SizedBox(height: 12),
+                SoftBar(value: counted.isEmpty ? 0 : complete / counted.length,
+                    height: 14, color: AppTheme.green, track: Colors.white),
+              ],
             ),
-        ],
-      ),
+          ),
+        ),
+        const SizedBox(height: 12),
+        Entrance(
+          order: 1,
+          child: AppCard(
+            padding: const EdgeInsets.fromLTRB(14, 14, 12, 8),
+            child: Column(
+              children: [
+                _header(provider, days),
+                for (final r in rows) _row(provider, anchor, days, r),
+              ],
+            ),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(kGutter + 4, 14, kGutter + 4, 0),
+          child: Text('Forgot to tick something? The last ${AppProvider.editableDays} days can still be fixed here.',
+            style: AppTheme.body(14.5, AppTheme.textMuted)),
+        ),
+        const SectionTitle('Three rules'),
+        for (final (i, rule) in Plan2027.rules.indexed)
+          Entrance(
+            order: i + 2,
+            child: AppCard(
+              margin: const EdgeInsets.fromLTRB(kGutter, 0, kGutter, 10),
+              padding: const EdgeInsets.all(16),
+              child: Row(
+                children: [
+                  Text('${i + 1}', style: AppTheme.headline(28, AppTheme.accent)),
+                  const SizedBox(width: 16),
+                  Expanded(child: Text(rule, style: AppTheme.strong(16))),
+                ],
+              ),
+            ),
+          ),
+      ],
     );
   }
+
+  Widget _arrow(IconData icon, String tooltip, VoidCallback? onTap) => IconButton.filled(
+    tooltip: tooltip, onPressed: onTap, icon: Icon(icon),
+    style: IconButton.styleFrom(
+      minimumSize: const Size.square(44),
+      backgroundColor: AppTheme.surface, foregroundColor: AppTheme.textPrimary,
+      disabledBackgroundColor: AppTheme.track, disabledForegroundColor: AppTheme.textDim),
+  );
+
+  static const _cellWidth = 28.0;
+  static const _countWidth = 34.0;
 
   Widget _header(AppProvider provider, List<DateTime> days) {
     return Padding(
@@ -88,16 +125,21 @@ class _WeekScreenState extends State<WeekScreen> {
           const Expanded(child: SizedBox()),
           for (final d in days)
             SizedBox(
-              width: 27,
-              child: Text(DateFormat('E').format(d)[0],
-                textAlign: TextAlign.center,
-                style: GoogleFonts.orbitron(
-                  color: d == provider.today
-                      ? AppTheme.accent
-                      : provider.isSolid(d) ? AppTheme.neonGreen : AppTheme.textMuted,
-                  fontSize: 10, fontWeight: FontWeight.w700)),
+              width: _cellWidth,
+              child: Center(
+                child: Container(
+                  width: 24, height: 24, alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: provider.isSolid(d) ? AppTheme.tint(AppTheme.green, 0.3)
+                        : d == provider.today ? AppTheme.textPrimary : null),
+                  child: Text(DateFormat('E').format(d)[0], textScaler: TextScaler.noScaling,
+                    style: AppTheme.strong(13, provider.isSolid(d) ? AppTheme.textPrimary
+                        : d == provider.today ? Colors.white : AppTheme.textMuted)),
+                ),
+              ),
             ),
-          const SizedBox(width: 36),
+          const SizedBox(width: _countWidth),
         ],
       ),
     );
@@ -106,25 +148,22 @@ class _WeekScreenState extends State<WeekScreen> {
   Widget _row(AppProvider provider, DateTime anchor, List<DateTime> days, WeekRow row) {
     final count = provider.weekCount(anchor, row);
     final met = row.target > 0 && count >= row.target;
-    return Container(
-      height: 42,
-      decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: AppTheme.cardBorder))),
+    return SizedBox(
+      height: 46,
       child: Row(
         children: [
+          Text(row.icon, textScaler: TextScaler.noScaling, style: const TextStyle(fontSize: 15)),
+          const SizedBox(width: 6),
           Expanded(
-            child: Text('${row.icon} ${row.title}',
-              maxLines: 1, overflow: TextOverflow.ellipsis,
-              style: GoogleFonts.rajdhani(
-                color: AppTheme.textPrimary, fontSize: 14, fontWeight: FontWeight.w600)),
+            child: Text(row.title, maxLines: 2, overflow: TextOverflow.ellipsis,
+              style: AppTheme.strong(13).copyWith(height: 1.1)),
           ),
           for (final d in days) _cell(provider, d, row),
           SizedBox(
-            width: 36,
+            width: _countWidth,
             child: Text(row.target == 0 ? '$count' : '$count/${row.target}',
-              textAlign: TextAlign.right,
-              style: GoogleFonts.orbitron(
-                color: met ? AppTheme.neonGreen : AppTheme.textMuted,
-                fontSize: 10, fontWeight: FontWeight.w700)),
+              textAlign: TextAlign.right, textScaler: TextScaler.noScaling,
+              style: AppTheme.strong(13, met ? AppTheme.readable(AppTheme.green) : AppTheme.textMuted)),
           ),
         ],
       ),
@@ -145,20 +184,12 @@ class _WeekScreenState extends State<WeekScreen> {
           provider.toggle(d, row.id);
         },
         child: SizedBox(
-          width: 27, height: 42,
+          width: _cellWidth, height: 46,
           child: Center(
-            child: Container(
-              width: 19, height: 19,
-              decoration: BoxDecoration(
-                color: done ? AppTheme.neonGreen.withOpacity(row.tickable ? 0.85 : 0.35) : Colors.transparent,
-                borderRadius: BorderRadius.circular(4),
-                border: Border.all(
-                  color: done
-                      ? AppTheme.neonGreen
-                      : editable ? AppTheme.textSecondary : AppTheme.cardBorderActive),
-              ),
-              child: done ? const Icon(Icons.check_rounded, size: 13, color: Colors.black) : null,
-            ),
+            child: CheckDot(
+              done: done, size: 21,
+              color: row.tickable ? AppTheme.green : const Color(0xFF7FCFAC),
+              empty: editable ? const Color(0xFFB4BAD3) : AppTheme.track),
           ),
         ),
       ),

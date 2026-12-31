@@ -1,0 +1,127 @@
+import 'package:dawg/main.dart';
+import 'package:dawg/providers/app_provider.dart';
+import 'package:dawg/screens/home_shell.dart';
+import 'package:dawg/theme/app_theme.dart';
+import 'package:dawg/widgets/dawg_mascot.dart';
+import 'package:dawg/widgets/routine_tile.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+/// Real fonts, or every overflow check measures the wrong letters.
+Future<void> _loadFonts() async {
+  for (final (family, files) in [
+    ('Bricolage', ['BricolageGrotesque-Bold', 'BricolageGrotesque-ExtraBold']),
+    ('Figtree', ['Figtree-Medium', 'Figtree-SemiBold', 'Figtree-Bold']),
+  ]) {
+    final loader = FontLoader(family);
+    for (final f in files) {
+      loader.addFont(rootBundle.load('assets/fonts/$f.ttf'));
+    }
+    await loader.load();
+  }
+}
+
+void main() {
+  setUpAll(_loadFonts);
+
+  Future<AppProvider> pump(WidgetTester tester, Widget app, DateTime day, {
+    bool onboarded = true, Size size = const Size(340, 640), double textScale = 1,
+  }) async {
+    tester.view.physicalSize = size;
+    tester.view.devicePixelRatio = 1;
+    tester.platformDispatcher.textScaleFactorTestValue = textScale;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearAllTestValues);
+    SharedPreferences.setMockInitialValues({
+      'onboarded': onboarded, 'total_xp': 1555,
+      if (onboarded) 'user_profile': '{"name":"Murtaza","areas":[],"createdAt":"2026-03-01T00:00:00.000"}',
+    });
+    final provider = AppProvider(await SharedPreferences.getInstance(), clock: () => day);
+    await tester.pumpWidget(ChangeNotifierProvider.value(value: provider, child: app));
+    return provider;
+  }
+
+  Future<void> settle(WidgetTester tester) async {
+    for (var i = 0; i < 12; i++) {
+      await tester.pump(const Duration(milliseconds: 120));
+    }
+  }
+
+  Future<void> scrollThrough(WidgetTester tester) async {
+    for (var i = 0; i < 14; i++) {
+      await tester.dragFrom(const Offset(170, 420), const Offset(0, -380));
+      await settle(tester);
+    }
+  }
+
+  // A layout overflow throws, so walking every screen is the assertion.
+  for (final scale in [1.0, 1.3]) {
+    testWidgets('every tab lays out on a small phone at ${scale}x text', (tester) async {
+      await pump(tester, MaterialApp(theme: AppTheme.lightTheme, home: const HomeShell()),
+          DateTime(2027, 5, 8, 10), textScale: scale);
+      await settle(tester);
+      for (final tab in ['Today', 'Week', 'Month', 'Board', 'Me']) {
+        await tester.tap(find.bySemanticsLabel(tab));
+        await settle(tester);
+        await scrollThrough(tester);
+      }
+      await tester.tap(find.text('The Book of Self'));
+      await settle(tester);
+      await tester.tap(find.text('Deen'));
+      await settle(tester);
+      await scrollThrough(tester);
+    });
+  }
+
+  testWidgets('ticking enough makes the day count and the dog happy', (tester) async {
+    final p = await pump(tester, MaterialApp(theme: AppTheme.lightTheme, home: const HomeShell()),
+        DateTime(2027, 1, 5, 10), size: const Size(390, 3000));
+    await settle(tester);
+    DawgMascot dog() => tester.widget(find.byType(DawgMascot).first);
+    expect(dog().happy, isFalse);
+    for (final id in p.habits.map((h) => h.id).toList()) {
+      await tester.tap(find.byKey(ValueKey(id)));
+      await settle(tester);
+    }
+    expect(p.score.isSolid, isTrue);
+    expect(dog().happy, isTrue);
+    expect(find.text('Today counts!'), findsOneWidget);
+    expect(find.byType(RoutineTile), findsNWidgets(p.habits.length + p.missions.length));
+    await tester.pump(const Duration(seconds: 3));
+  });
+
+  testWidgets('back from another tab returns to Today before leaving', (tester) async {
+    await pump(tester, MaterialApp(theme: AppTheme.lightTheme, home: const HomeShell()), DateTime(2027, 5, 8));
+    await settle(tester);
+    await tester.tap(find.bySemanticsLabel('Board'));
+    await settle(tester);
+    await tester.binding.handlePopRoute();
+    await settle(tester);
+    expect(find.textContaining('Murtaza'), findsOneWidget);
+  });
+
+  testWidgets('first run: splash, three pages, name, home', (tester) async {
+    final p = await pump(tester, const DawgApp(), DateTime(2027, 1, 1), onboarded: false);
+    await tester.pump(const Duration(milliseconds: 2100));
+    await settle(tester);
+    for (final label in ['Next', 'Next', 'I\'m ready']) {
+      await tester.tap(find.text(label));
+      await settle(tester);
+    }
+    await tester.enterText(find.byType(TextField), 'Murtaza');
+    await tester.tap(find.text('Start'));
+    await settle(tester);
+    expect(p.isOnboarded, isTrue);
+    expect(find.textContaining('Murtaza'), findsOneWidget);
+  });
+
+  test('text colours stay readable on their own tint', () {
+    for (final c in [AppTheme.accent, AppTheme.gold, AppTheme.green, AppTheme.blue, AppTheme.pink, const Color(0xFFFF9800)]) {
+      final ratio = (AppTheme.tint(c).computeLuminance() + 0.05) / (AppTheme.readable(c).computeLuminance() + 0.05);
+      expect(ratio, greaterThanOrEqualTo(4.5));
+    }
+  });
+}

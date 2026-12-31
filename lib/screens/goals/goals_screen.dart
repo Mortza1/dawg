@@ -1,135 +1,218 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import '../../data/goals_2027.dart';
 import '../../providers/app_provider.dart';
 import '../../theme/app_theme.dart';
+import '../../widgets/ui.dart';
+
+class _Tier {
+  final GoalTier tier;
+  final String label;
+  final Color note; // the sticky note
+  final Color solid; // once it's done
+  final String about;
+  const _Tier(this.tier, this.label, this.note, this.solid, this.about);
+}
 
 /// The 69-box board: 5 pink, 19 yellow, 45 blue.
-class GoalsScreen extends StatelessWidget {
+class GoalsScreen extends StatefulWidget {
   const GoalsScreen({super.key});
 
+  @override
+  State<GoalsScreen> createState() => _GoalsScreenState();
+}
+
+class _GoalsScreenState extends State<GoalsScreen> {
   static const _tiers = [
-    (GoalTier.milestone, 'PINK', Color(0xFFFF6FA5),
+    _Tier(GoalTier.milestone, 'Pink', Color(0xFFFFDCE8), Color(0xFFFF6FA0),
         'Five milestones. These decide whether 2027 was a success.'),
-    (GoalTier.action, 'YELLOW', Color(0xFFFFD54A),
+    _Tier(GoalTier.action, 'Yellow', Color(0xFFFFF0BF), Color(0xFFFFC933),
         'Nineteen actions. For recurring ones, tick only once you\'ve kept it up all year.'),
-    (GoalTier.ambition, 'BLUE', Color(0xFF5CB8FF),
+    _Tier(GoalTier.ambition, 'Blue', Color(0xFFD9ECFF), Color(0xFF5AAEFF),
         'Forty-five destinations for the next few years. Not a to-do list for 2027.'),
   ];
 
+  final _confetti = GlobalKey<ConfettiState>();
+  int _open = 0;
+
   @override
   Widget build(BuildContext context) {
-    final provider = context.watch<AppProvider>();
-    final done = provider.goalsDone;
-    return DefaultTabController(
-      length: 3,
-      child: Scaffold(
-        backgroundColor: AppTheme.background,
-        appBar: AppBar(
-          title: Text('2027 BOARD', style: AppTheme.hud(14)),
-          centerTitle: true,
-          bottom: TabBar(
-            indicatorColor: AppTheme.textPrimary,
-            dividerColor: AppTheme.cardBorderActive,
-            tabs: [
-              for (final (tier, label, color, _) in _tiers)
-                Tab(
-                  child: Text(
-                    '$label ${Goals2027.flat(tier).where((g) => done.contains(g.id)).length}/${Goals2027.flat(tier).length}',
-                    style: GoogleFonts.orbitron(color: color, fontSize: 10, fontWeight: FontWeight.w700)),
-                ),
-            ],
-          ),
-        ),
-        body: TabBarView(
+    final p = context.watch<AppProvider>();
+    final done = p.goalsDone;
+    final t = _tiers[_open];
+    return Stack(
+      children: [
+        ListView(
+          padding: EdgeInsets.fromLTRB(kGutter, MediaQuery.paddingOf(context).top + 18, kGutter, 36),
           children: [
-            for (final (tier, _, color, note) in _tiers)
-              ListView(
-                padding: const EdgeInsets.fromLTRB(16, 16, 16, 40),
+            Padding(
+              padding: const EdgeInsets.only(left: 4),
+              child: Text('The 2027 board', style: AppTheme.headline(34)),
+            ),
+            const SizedBox(height: 16),
+            AppCard(margin: EdgeInsets.zero, child: _miniBoard(done)),
+            const SizedBox(height: 16),
+            Row(
+              children: [
+                for (final (i, tier) in _tiers.indexed) ...[
+                  if (i > 0) const SizedBox(width: 8),
+                  Expanded(child: _tab(i, tier, done)),
+                ],
+              ],
+            ),
+            const SizedBox(height: 16),
+            KeyedSubtree(
+              key: ValueKey(_open),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(note, style: AppTheme.body(15).copyWith(color: AppTheme.textMuted)),
-                  for (final group in Goals2027.groups(tier)) ...[
-                    const SizedBox(height: 20),
-                    Text(group.name, style: AppTheme.hud(11).copyWith(color: color)),
-                    const SizedBox(height: 8),
-                    for (final g in group.goals)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 6),
-                        child: _GoalTile(
-                          goal: g, color: color, done: done.contains(g.id),
-                          counter: g.counter == null ? null : provider.counterText(g.counter!),
+                  Entrance(child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    child: Text(t.about, style: AppTheme.body(16, AppTheme.textMuted)),
+                  )),
+                  for (final (g, group) in Goals2027.groups(t.tier).indexed) ...[
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(4, 22, 4, 10),
+                      child: Text(group.name, style: AppTheme.headline(20)),
+                    ),
+                    for (final (i, goal) in group.goals.indexed)
+                      Entrance(
+                        order: g + i + 1,
+                        child: _GoalNote(
+                          goal: goal, tier: t, done: done.contains(goal.id),
+                          counter: goal.counter == null ? null : p.counterText(goal.counter!),
                           onTap: () {
                             HapticFeedback.mediumImpact();
-                            provider.toggleGoal(tier, g.id);
+                            if (!done.contains(goal.id)) _confetti.currentState?.fire();
+                            p.toggleGoal(t.tier, goal.id);
                           },
                         ),
                       ),
                   ],
                 ],
               ),
+            ),
           ],
+        ),
+        Positioned.fill(child: Confetti(key: _confetti)),
+      ],
+    );
+  }
+
+  /// All 69 at a glance, filling in over the year.
+  Widget _miniBoard(Set<String> done) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        ExcludeSemantics(
+          child: GridView.count(
+            crossAxisCount: 14, mainAxisSpacing: 5, crossAxisSpacing: 5,
+            shrinkWrap: true, padding: EdgeInsets.zero,
+            physics: const NeverScrollableScrollPhysics(),
+            children: [
+              for (final tier in _tiers)
+                for (final g in Goals2027.flat(tier.tier))
+                  AnimatedContainer(
+                    duration: const Duration(milliseconds: 400),
+                    decoration: BoxDecoration(
+                      color: done.contains(g.id) ? tier.solid : tier.note,
+                      borderRadius: BorderRadius.circular(6)),
+                    child: done.contains(g.id)
+                        ? const FittedBox(child: Icon(Icons.check_rounded, color: AppTheme.textPrimary)) : null,
+                  ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+        Text(done.isEmpty ? '69 boxes. None filled yet, and that\'s where everyone starts.'
+            : '${done.length} of 69 filled in', style: AppTheme.strong(15, AppTheme.textMuted)),
+      ],
+    );
+  }
+
+  Widget _tab(int i, _Tier tier, Set<String> done) {
+    final goals = Goals2027.flat(tier.tier);
+    final selected = i == _open;
+    return Semantics(
+      selected: selected,
+      child: Pressable(
+        onTap: () {
+          HapticFeedback.selectionClick();
+          setState(() => _open = i);
+        },
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 260),
+          padding: const EdgeInsets.symmetric(vertical: 11),
+          decoration: BoxDecoration(
+            color: selected ? tier.solid : tier.note, borderRadius: BorderRadius.circular(18)),
+          child: Column(
+            children: [
+              Text(tier.label, style: AppTheme.headline(17)),
+              Text('${goals.where((g) => done.contains(g.id)).length}/${goals.length}', style: AppTheme.strong(14)),
+            ],
+          ),
         ),
       ),
     );
   }
 }
 
-class _GoalTile extends StatelessWidget {
+class _GoalNote extends StatelessWidget {
   final Goal goal;
-  final Color color;
+  final _Tier tier;
   final bool done;
   final String? counter;
   final VoidCallback onTap;
-
-  const _GoalTile({
-    required this.goal, required this.color, required this.done,
-    required this.counter, required this.onTap,
+  const _GoalNote({
+    required this.goal, required this.tier, required this.done, required this.counter, required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Semantics(
-      checked: done,
-      child: GestureDetector(
-        onTap: onTap,
-        behavior: HitTestBehavior.opaque,
-        child: Container(
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            color: done ? color.withOpacity(0.14) : AppTheme.surface,
-            borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: done ? color : color.withOpacity(0.22)),
-          ),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Icon(done ? Icons.check_box_rounded : Icons.check_box_outline_blank_rounded,
-                  color: color, size: 22),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(goal.title, style: GoogleFonts.rajdhani(
-                        color: AppTheme.textPrimary, fontSize: 16, fontWeight: FontWeight.w600, height: 1.25)),
-                    if (goal.detail.isNotEmpty)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 3),
-                        child: Text(goal.detail, style: GoogleFonts.rajdhani(
-                            color: AppTheme.textMuted, fontSize: 14, fontWeight: FontWeight.w500, height: 1.3)),
-                      ),
-                    if (counter != null)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 6),
-                        child: Text(counter!.toUpperCase(), style: GoogleFonts.orbitron(
-                            color: color, fontSize: 9, fontWeight: FontWeight.w700, letterSpacing: 0.5)),
-                      ),
-                  ],
-                ),
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 9),
+      child: MergeSemantics(
+        child: Semantics(
+          checked: done,
+          child: Pressable(
+            onTap: onTap,
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 320),
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: done ? tier.solid : tier.note, borderRadius: BorderRadius.circular(20)),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  CheckDot(done: done, size: 26, color: AppTheme.textPrimary, empty: AppTheme.textPrimary.withOpacity(0.45)),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(goal.title, style: AppTheme.strong(16)),
+                        if (goal.detail.isNotEmpty)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 3),
+                            child: Text(goal.detail, style: AppTheme.body(14.5)),
+                          ),
+                        if (counter != null)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 8),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                              decoration: BoxDecoration(
+                                color: Colors.white.withOpacity(0.7), borderRadius: BorderRadius.circular(10)),
+                              child: Text(counter!, style: AppTheme.strong(13)),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
         ),
       ),

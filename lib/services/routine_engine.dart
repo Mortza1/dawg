@@ -106,7 +106,7 @@ class RoutineEngine {
       if (day == DateTime.saturday && p.nutrition)
         const RoutineItem(
           id: 'weigh_in', icon: '⚖️', kind: ItemKind.mission,
-          title: 'Weekly weigh-in', detail: 'Log the number on the Progress screen and this ticks itself.',
+          title: 'Weekly weigh-in', detail: 'Log the number on the Me tab and this ticks itself.',
         ),
       if (p.learningDays.contains(day))
         RoutineItem(

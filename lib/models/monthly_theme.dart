@@ -26,7 +26,7 @@ class MonthlyTheme {
       source: 'Dark Souls',
       emoji: '💀',
       description: 'You start with nothing. Every death teaches you. Get up.',
-      color: '#607D8B',
+      color: '#4E8FBF',
     ),
     MonthlyTheme(
       title: 'Butterfly Estate',
@@ -42,7 +42,7 @@ class MonthlyTheme {
       source: 'Attack on Titan',
       emoji: '⚔️',
       description: 'Only the top 10 survive. Train like your life depends on it.',
-      color: '#795548',
+      color: '#A8703F',
     ),
     MonthlyTheme(
       title: 'Butterfly Estate II',
@@ -82,7 +82,7 @@ class MonthlyTheme {
       source: 'Bleach',
       emoji: '☠️',
       description: 'Break into the most fortified place alive. Alone if you have to.',
-      color: '#37474F',
+      color: '#3D7EA6',
     ),
     MonthlyTheme(
       title: 'Hyperbolic Time Chamber',
@@ -106,7 +106,7 @@ class MonthlyTheme {
       source: 'Death Note',
       emoji: '📓',
       description: 'Every move calculated. Every hour deliberate. Be the smartest person in the room.',
-      color: '#212121',
+      color: '#6C5FA8',
     ),
     MonthlyTheme(
       title: 'Promised Day',

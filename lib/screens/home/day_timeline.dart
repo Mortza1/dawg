@@ -1,55 +1,59 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import '../../data/plan_2027.dart';
 import '../../theme/app_theme.dart';
+import '../../widgets/ui.dart';
 
 /// The shape of the day. For reading, not ticking.
 class DayTimeline extends StatelessWidget {
   final DayPlan day;
-  final bool expanded;
-  const DayTimeline({super.key, required this.day, required this.expanded});
+  const DayTimeline({super.key, required this.day});
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
+    return AppCard(
+      margin: const EdgeInsets.fromLTRB(kGutter, 0, kGutter, 8),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(day.purpose, style: GoogleFonts.rajdhani(
-              color: AppTheme.textPrimary, fontSize: 16, fontWeight: FontWeight.w600, height: 1.3)),
-          if (expanded) ...[
-            const SizedBox(height: 10),
-            for (final b in day.timeline)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 10),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    SizedBox(
-                      width: 78,
-                      child: Padding(
-                        padding: const EdgeInsets.only(top: 4, right: 8),
-                        child: Text(b.time, style: GoogleFonts.orbitron(
-                            color: AppTheme.accentBlue, fontSize: 9, fontWeight: FontWeight.w700, letterSpacing: 0.5)),
-                      ),
+          for (final (i, b) in day.timeline.indexed)
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  SizedBox(
+                    width: 62,
+                    child: Text(AppTheme.sentence(b.time),
+                      style: AppTheme.strong(14, AppTheme.readable(AppTheme.blue))),
+                  ),
+                  SizedBox(
+                    width: 24,
+                    child: Column(
+                      children: [
+                        const SizedBox(height: 4),
+                        Container(
+                          width: 11, height: 11,
+                          decoration: const BoxDecoration(color: AppTheme.blue, shape: BoxShape.circle),
+                        ),
+                        if (i < day.timeline.length - 1)
+                          Expanded(child: Container(width: 2, color: AppTheme.track)),
+                      ],
                     ),
-                    Expanded(
+                  ),
+                  Expanded(
+                    child: Padding(
+                      padding: EdgeInsets.only(left: 6, bottom: i < day.timeline.length - 1 ? 16 : 0),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(b.title, style: GoogleFonts.rajdhani(
-                              color: AppTheme.textPrimary, fontSize: 15, fontWeight: FontWeight.w700, height: 1.25)),
+                          Text(b.title, style: AppTheme.strong(15)),
                           if (b.detail.isNotEmpty)
-                            Text(b.detail, style: GoogleFonts.rajdhani(
-                                color: AppTheme.textMuted, fontSize: 13, fontWeight: FontWeight.w500, height: 1.3)),
+                            Text(b.detail, style: AppTheme.body(14, AppTheme.textMuted)),
                         ],
                       ),
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
-          ],
+            ),
         ],
       ),
     );
