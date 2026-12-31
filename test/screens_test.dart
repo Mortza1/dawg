@@ -1,6 +1,7 @@
 import 'package:dawg/main.dart';
 import 'package:dawg/providers/app_provider.dart';
 import 'package:dawg/screens/home_shell.dart';
+import 'package:dawg/screens/ranks/promotion_screen.dart';
 import 'package:dawg/theme/app_theme.dart';
 import 'package:dawg/widgets/dawg_mascot.dart';
 import 'package:dawg/widgets/routine_tile.dart';
@@ -28,7 +29,7 @@ void main() {
   setUpAll(_loadFonts);
 
   Future<AppProvider> pump(WidgetTester tester, Widget app, DateTime day, {
-    bool onboarded = true, Size size = const Size(340, 640), double textScale = 1,
+    bool onboarded = true, int xp = 1555, Size size = const Size(340, 640), double textScale = 1,
   }) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
@@ -36,7 +37,7 @@ void main() {
     addTearDown(tester.view.reset);
     addTearDown(tester.platformDispatcher.clearAllTestValues);
     SharedPreferences.setMockInitialValues({
-      'onboarded': onboarded, 'total_xp': 1555,
+      'onboarded': onboarded, 'total_xp': xp,
       if (onboarded) 'user_profile': '{"name":"Murtaza","areas":[],"createdAt":"2026-03-01T00:00:00.000"}',
     });
     final provider = AppProvider(await SharedPreferences.getInstance(), clock: () => day);
@@ -91,6 +92,43 @@ void main() {
     expect(find.text('Today counts!'), findsOneWidget);
     expect(find.byType(RoutineTile), findsNWidgets(p.habits.length + p.missions.length));
     await tester.pump(const Duration(seconds: 3));
+  });
+
+  testWidgets('a new rank is announced once, even if the tick is undone and redone', (tester) async {
+    final p = await pump(tester, MaterialApp(theme: AppTheme.lightTheme, home: const HomeShell()),
+        DateTime(2027, 5, 8, 10), xp: 2995, textScale: 1.3);
+    await settle(tester);
+    expect(find.byType(PromotionScreen), findsNothing);
+
+    p.toggle(p.today, 'fajr');
+    for (var i = 0; i < 4; i++) {
+      await settle(tester);
+    }
+    expect(find.text('Elite'), findsOneWidget);
+    await tester.tap(find.text('Back to work'));
+    await settle(tester);
+    expect(find.byType(PromotionScreen), findsNothing);
+
+    p.toggle(p.today, 'fajr');
+    p.toggle(p.today, 'fajr');
+    await settle(tester);
+    expect(p.currentRank.title, 'ELITE');
+    expect(find.byType(PromotionScreen), findsNothing);
+  });
+
+  testWidgets('a tick undone straight away does not promote', (tester) async {
+    final p = await pump(tester, MaterialApp(theme: AppTheme.lightTheme, home: const HomeShell()),
+        DateTime(2027, 5, 8, 10), xp: 2995);
+    await settle(tester);
+    p.toggle(p.today, 'fajr');
+    await tester.pump(const Duration(milliseconds: 300));
+    p.toggle(p.today, 'fajr');
+    await settle(tester);
+    expect(find.byType(PromotionScreen), findsNothing);
+    p.toggle(p.today, 'fajr');
+    await settle(tester);
+    expect(find.byType(PromotionScreen), findsOneWidget);
+    await tester.pump(const Duration(seconds: 6));
   });
 
   testWidgets('back from another tab returns to Today before leaving', (tester) async {

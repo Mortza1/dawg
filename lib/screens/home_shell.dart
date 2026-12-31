@@ -1,10 +1,14 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:provider/provider.dart';
+import '../providers/app_provider.dart';
 import '../theme/app_theme.dart';
 import 'goals/goals_screen.dart';
 import 'home/home_screen.dart';
 import 'me/me_screen.dart';
 import 'monthly/monthly_screen.dart';
+import 'ranks/promotion_screen.dart';
 import 'week/week_screen.dart';
 
 /// Five tabs. Each is built on first visit and keeps its scroll position.
@@ -29,6 +33,28 @@ class _HomeShellState extends State<HomeShell> with SingleTickerProviderStateMix
   late final _enter = AnimationController(
     vsync: this, duration: const Duration(milliseconds: 320), value: 1);
 
+  late final _provider = context.read<AppProvider>();
+  Timer? _promotion;
+
+  @override
+  void initState() {
+    super.initState();
+    _provider.addListener(_checkRank);
+    _checkRank(); // in case the app was closed before he could show it
+  }
+
+  /// Lets the tick land first, then checks again: it may have been undone.
+  void _checkRank() {
+    if (_provider.promotion == null || (_promotion?.isActive ?? false)) return;
+    _promotion = Timer(const Duration(milliseconds: 900), () {
+      final promotion = _provider.promotion;
+      if (!mounted || promotion == null) return;
+      _provider.promotionShown();
+      FocusManager.instance.primaryFocus?.unfocus();
+      Navigator.of(context).push(PromotionScreen.route(promotion.$1, promotion.$2));
+    });
+  }
+
   void _open(int i) {
     if (i == _tab) return;
     HapticFeedback.selectionClick();
@@ -42,6 +68,8 @@ class _HomeShellState extends State<HomeShell> with SingleTickerProviderStateMix
 
   @override
   void dispose() {
+    _promotion?.cancel();
+    _provider.removeListener(_checkRank);
     _enter.dispose();
     super.dispose();
   }

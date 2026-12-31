@@ -49,6 +49,8 @@ class AppProvider extends ChangeNotifier {
     _userProfile = _storage.userProfile;
     _activeDays = _storage.activeDays;
     _lifeAttributes = _storage.getLifeAttributes();
+    // Ranks earned before promotions existed don't get announced late.
+    if (_isOnboarded && _storage.rankSeen == 0) _storage.setRankSeen(currentRank.level);
   }
 
   // ── Dates ─────────────────────────────────────────────────────────────────
@@ -91,6 +93,7 @@ class AppProvider extends ChangeNotifier {
     _isOnboarded = true;
     notifyListeners();
     await seed;
+    await _storage.setRankSeen(currentRank.level);
     await _storage.saveUserProfile(profile);
     await _storage.setOnboarded();
   }
@@ -184,6 +187,16 @@ class AppProvider extends ChangeNotifier {
   int get totalCompleted => _storage.totalCompleted;
   int get totalXP => _storage.totalXP;
   Rank get currentRank => RankSystem.getRankForXP(totalXP);
+
+  /// The rank change nobody has been shown yet, or null. Counts from the highest
+  /// rank ever reached, so un-ticking and re-ticking can't replay it.
+  (Rank, Rank)? get promotion {
+    final seen = _storage.rankSeen;
+    if (seen == 0 || currentRank.level <= seen) return null;
+    return (RankSystem.ranks[seen - 1], currentRank);
+  }
+
+  Future<void> promotionShown() => _storage.setRankSeen(currentRank.level);
 
   Future<void> _addXP(int amount) => _storage.setTotalXP((totalXP + amount).clamp(0, 999999));
 

@@ -6,6 +6,7 @@ import '../../providers/app_provider.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/rank_badge.dart';
 import '../../widgets/ui.dart';
+import 'promotion_screen.dart';
 
 class RanksScreen extends StatelessWidget {
   const RanksScreen({super.key});
@@ -44,6 +45,8 @@ class RanksScreen extends StatelessWidget {
     return AppCard(
       color: AppTheme.tint(rank.primaryColor, 0.16),
       padding: const EdgeInsets.all(24),
+      onTap: rank.level == 1 ? null : () => Navigator.push(
+          context, PromotionScreen.route(RankSystem.ranks[rank.level - 2], rank)),
       child: Column(
         children: [
           TweenAnimationBuilder<double>(
@@ -64,6 +67,11 @@ class RanksScreen extends StatelessWidget {
               ? '${_xp(p.totalXP)}. There is nothing above this.'
               : '${_xp(p.totalXP)}, ${_xp(next.xpRequired - p.totalXP)} to ${AppTheme.sentence(next.title)}',
             textAlign: TextAlign.center, style: AppTheme.strong(16)),
+          if (rank.level > 1) ...[
+            const SizedBox(height: 6),
+            Text('Tap to replay your promotion',
+              style: AppTheme.strong(14, AppTheme.readable(rank.primaryColor))),
+          ],
         ],
       ),
     );

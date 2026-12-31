@@ -54,7 +54,7 @@ flutter test tool/render_icon.dart && dart run flutter_launcher_icons
 
 ## Screen Navigation
 
-No router. `SplashScreen` → `OnboardingScreen`/`SetupScreen` (first run) or `HomeShell`. The shell has five tabs, built on first visit: Today (`HomeScreen`), Week, Month (missions, side quest, the year), Board (69 goals), Me (`MeScreen`: rank, status report, stats, weight and savings). `RanksScreen` and `AttributesScreen` (the Book of Self) are pushed from there.
+No router. `SplashScreen` → `OnboardingScreen`/`SetupScreen` (first run) or `HomeShell`. The shell has five tabs, built on first visit: Today (`HomeScreen`), Week, Month (missions, side quest, the year), Board (69 goals), Me (`MeScreen`: rank, status report, stats, weight and savings). A new rank opens `PromotionScreen` over whatever is showing, once per rank (`AppProvider.promotion`). `RanksScreen` and `AttributesScreen` (the Book of Self) are pushed from there.
 
 ## Theme / Design System
 

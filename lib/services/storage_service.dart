@@ -38,6 +38,10 @@ class StorageService {
   int get totalCompleted => _prefs.getInt('total_completed') ?? 0;
   Future<void> setTotalCompleted(int n) => _prefs.setInt('total_completed', n);
 
+  /// Highest rank level already celebrated, 0 if none was ever recorded.
+  int get rankSeen => _prefs.getInt('rank_seen') ?? 0;
+  Future<void> setRankSeen(int level) => _prefs.setInt('rank_seen', level);
+
   bool get hasXP => _prefs.containsKey('total_xp');
   int get totalXP => _prefs.getInt('total_xp') ?? 0;
   Future<void> setTotalXP(int xp) => _prefs.setInt('total_xp', xp);
