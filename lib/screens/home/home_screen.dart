@@ -12,6 +12,7 @@ import '../../widgets/arc_scene.dart';
 import '../../widgets/rank_badge.dart';
 import '../../widgets/routine_tile.dart';
 import '../../widgets/ui.dart';
+import '../good/good_card.dart';
 import '../gym/gym_screen.dart';
 import '../gym/routine_screen.dart';
 import '../gym/session_card.dart';
@@ -66,6 +67,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     final habitsDone = habits.where((h) => p.isDone(p.today, h.id)).length;
     final sections = <Widget>[
       _streakAndRank(p),
+      const GoodCard(),
       _focus(p),
       _timeline(p),
       if (p.prayers.isNotEmpty) Column(children: [

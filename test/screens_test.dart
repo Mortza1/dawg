@@ -1,6 +1,10 @@
 import 'package:dawg/main.dart';
 import 'package:dawg/providers/app_provider.dart';
+import 'package:dawg/models/good_thing.dart';
+import 'package:dawg/providers/good_provider.dart';
 import 'package:dawg/providers/gym_provider.dart';
+import 'package:dawg/screens/good/good_screen.dart';
+import 'package:dawg/screens/good/treat_screen.dart';
 import 'package:dawg/screens/book/book_page_screen.dart';
 import 'package:dawg/screens/book/chapter_screen.dart';
 import 'package:dawg/screens/gym/gym_screen.dart';
@@ -39,6 +43,7 @@ Future<void> _loadFonts() async {
 void main() {
   setUpAll(_loadFonts);
   late GymProvider gym;
+  late GoodProvider good;
 
   Future<AppProvider> pump(WidgetTester tester, Widget app, DateTime day, {
     bool onboarded = true, bool shipped = false, FakeHevy? hevy, int xp = 1555, Size size = const Size(340, 640), double textScale = 1,
@@ -54,10 +59,12 @@ void main() {
     });
     final prefs = await SharedPreferences.getInstance();
     final provider = AppProvider(prefs, originalPlan: shipped ? shippedPlan() : originalPlan(), clock: () => day);
+    good = GoodProvider(prefs, provider, clock: () => day);
     gym = gymWith(prefs, provider, hevy: hevy, clock: () => day);
     if (hevy != null) await gym.connect(FakeHevy.goodKey);
     await tester.pumpWidget(MultiProvider(
-      providers: [ChangeNotifierProvider.value(value: provider), ChangeNotifierProvider.value(value: gym)],
+      providers: [ChangeNotifierProvider.value(value: provider), ChangeNotifierProvider.value(value: gym),
+        ChangeNotifierProvider.value(value: good)],
       child: app,
     ));
     return provider;
@@ -271,6 +278,65 @@ void main() {
     await settle(tester);
     expect(find.text('Every step done. That was the month.'), findsOneWidget);
     await tester.pump(const Duration(seconds: 5));
+  });
+
+  testWidgets('a good thing: try it, say how it was, find it on the list', (tester) async {
+    final p = await pump(tester, MaterialApp(theme: AppTheme.lightTheme, home: const HomeShell()),
+        DateTime(2027, 5, 8, 10), size: const Size(340, 4000), textScale: 1.3);
+    await settle(tester);
+    final first = good.suggestion;
+    await tester.tap(find.text('Another'));
+    await settle(tester);
+    expect(good.suggestion.id, isNot(first.id));
+    await tester.tap(find.text('I did something else'));
+    await settle(tester);
+    await tester.tap(find.text('A lot'));
+    await settle(tester);
+    expect(find.text('A word or two is enough.'), findsOneWidget);
+    await tester.enterText(find.byType(TextField).last, 'Bought a comic');
+    await tester.tap(find.text('A lot'));
+    await settle(tester);
+    expect(find.text('Bought a comic'), findsOneWidget);
+    expect(p.totalXP, 1555);
+    await tester.tap(find.text('See all'));
+    await settle(tester);
+    expect(find.text('1 of 1'), findsOneWidget);
+    await tester.tap(find.text('Add a treat'));
+    await settle(tester);
+    await tester.enterText(find.byType(TextField), 'New trainers');
+    await tester.tap(find.text('After 5 solid days'));
+    await tester.tap(find.text('Add it'));
+    await settle(tester);
+    expect(find.text('New trainers'), findsOneWidget);
+  });
+
+  testWidgets('the good things page lays out full, and a treat announces itself once', (tester) async {
+    final p = await pump(tester, MaterialApp(theme: AppTheme.lightTheme, home: const GoodScreen()),
+        DateTime(2027, 5, 8, 10), textScale: 1.3);
+    for (final (i, t) in GoodThing.ideas.indexed) {
+      await good.tried(t, i < 4 ? Lift.lot : Lift.no);
+    }
+    await good.addTreat('A very long treat name that has to wrap over a few lines', TreatGate.rank, 6);
+    await good.addTreat('Dinner', TreatGate.days, 1);
+    await settle(tester);
+    await scrollThrough(tester);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpWidget(MultiProvider(
+      providers: [ChangeNotifierProvider.value(value: p), ChangeNotifierProvider.value(value: gym), ChangeNotifierProvider.value(value: good)],
+      child: MaterialApp(theme: AppTheme.lightTheme, home: const HomeShell())));
+    await settle(tester);
+    expect(find.byType(TreatScreen), findsNothing);
+    for (final i in [...p.habits, ...p.prayers, ...p.missions]) {
+      p.toggle(p.today, i.id);
+    }
+    await settle(tester);
+    await settle(tester);
+    expect(find.text('Dinner'), findsOneWidget);
+    await tester.tap(find.text('I will'));
+    await settle(tester);
+    await settle(tester);
+    expect(find.byType(TreatScreen), findsNothing);
+    await tester.pump(const Duration(seconds: 3));
   });
 
   testWidgets('every page of the Book lays out, and a quest can turn a chapter', (tester) async {

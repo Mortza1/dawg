@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'providers/app_provider.dart';
+import 'providers/good_provider.dart';
 import 'providers/gym_provider.dart';
 import 'screens/splash_screen.dart';
 import 'services/plan_reader.dart';
@@ -21,6 +22,7 @@ void main() async {
     MultiProvider(
       providers: [
         ChangeNotifierProvider.value(value: app),
+        ChangeNotifierProvider(create: (_) => GoodProvider(prefs, app)),
         ChangeNotifierProvider(create: (_) => GymProvider(prefs, app, keys: SecureKeyStore())),
       ],
       child: const DawgApp(),

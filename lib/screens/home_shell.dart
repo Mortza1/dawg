@@ -3,10 +3,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../providers/app_provider.dart';
+import '../providers/good_provider.dart';
 import '../providers/gym_provider.dart';
 import '../theme/app_theme.dart';
 import 'book/chapter_screen.dart';
 import 'goals/goals_screen.dart';
+import 'good/treat_screen.dart';
 import 'gym/report_screen.dart';
 import 'home/home_screen.dart';
 import 'me/me_screen.dart';
@@ -38,6 +40,7 @@ class _HomeShellState extends State<HomeShell> with SingleTickerProviderStateMix
 
   late final _provider = context.read<AppProvider>();
   late final _gym = context.read<GymProvider>();
+  late final _good = context.read<GoodProvider>();
   Timer? _moment;
   bool _showing = false;
 
@@ -47,6 +50,7 @@ class _HomeShellState extends State<HomeShell> with SingleTickerProviderStateMix
     WidgetsBinding.instance.addObserver(this);
     _provider.addListener(_checkMoments);
     _gym.addListener(_checkMoments);
+    _good.addListener(_checkMoments);
     _checkMoments(); // in case the app was closed before one could be shown
   }
 
@@ -56,10 +60,11 @@ class _HomeShellState extends State<HomeShell> with SingleTickerProviderStateMix
     if (state == AppLifecycleState.resumed) _gym.autoSync();
   }
 
-  /// A session report, a promotion or a new chapter, one at a time. Waits a moment so the tick
-  /// lands first, then checks again: it may have been undone.
+  /// A session report, a promotion, a new chapter or a treat, one at a time.
+  /// Waits a moment so the tick lands first, then checks again: it may have been undone.
   void _checkMoments() {
-    if (_showing || (_provider.promotion == null && _provider.chapter == null && _gym.news == null) || (_moment?.isActive ?? false)) return;
+    if (_showing || (_moment?.isActive ?? false)) return;
+    if (_provider.promotion == null && _provider.chapter == null && _gym.news == null && _good.news == null) return;
     _moment = Timer(const Duration(milliseconds: 900), () async {
       if (!mounted || _showing) return;
       final Route<void> route;
@@ -73,6 +78,10 @@ class _HomeShellState extends State<HomeShell> with SingleTickerProviderStateMix
         _provider.chapterShown(page);
         route = MaterialPageRoute(builder: (_) => ChapterScreen(
             state: page, beret: AppTheme.kit(_provider.currentRank.primaryColor)));
+      } else if (_good.news case final treat?) {
+        _good.newsShown(treat);
+        route = MaterialPageRoute(builder: (_) => TreatScreen(
+            treat: treat, beret: AppTheme.kit(_provider.currentRank.primaryColor)));
       } else {
         return;
       }
@@ -101,6 +110,7 @@ class _HomeShellState extends State<HomeShell> with SingleTickerProviderStateMix
     _moment?.cancel();
     _provider.removeListener(_checkMoments);
     _gym.removeListener(_checkMoments);
+    _good.removeListener(_checkMoments);
     _enter.dispose();
     super.dispose();
   }

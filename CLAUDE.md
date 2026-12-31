@@ -34,6 +34,8 @@ flutter test tool/render_icon.dart && dart run flutter_launcher_icons
 
 **Training comes from Hevy.** `HevyClient` reads the public API (Hevy Pro key, 10 per page, 404 means past the last page). `GymProvider` keeps the workouts, syncs when the app comes to the front, and hands sessions to `AppProvider.creditFromHevy`, which ticks `gym` on whatever day it was. Each session is acted on once, so un-ticking by hand sticks. Hevy routines whose title names a weekday are that day's workout (`GymProvider.nextRoutine`); `Lifts.targetFor` picks the weight from the last session and the routine's rep range. `Lifts` works out records and targets, and is pure. The API key lives only in `SecureKeyStore`: never in SharedPreferences, logs or the plan export.
 
+**Good things sit outside the game.** `GoodProvider` offers one small nice thing a day, remembers whether it helped, and holds treats the user sets for themselves. By design it pays no XP, has no streak or count to fail, and never mentions a day it wasn't used. It only reads `AppProvider` (a rank, a finished month or solid days can open a treat, which then stays open). Keep the support numbers on `GoodScreen` correct and always visible.
+
 **The engine is pure.** `RoutineEngine(plan)` turns a date into prayers, daily habits, missions, catch-ups, a day score and week rows. No storage, clock or network. Dates before the plan's year preview January; later dates hold at December.
 
 **State:** a single `AppProvider` (ChangeNotifier) via `provider`. It takes an injectable `clock` for tests. It only tracks what has been done; wording always comes from the plan.
@@ -63,7 +65,7 @@ flutter test tool/render_icon.dart && dart run flutter_launcher_icons
 
 ## Screen Navigation
 
-No router. `SplashScreen` → `OnboardingScreen`/`SetupScreen` (first run) or `HomeShell`. The shell has five tabs, built on first visit: Today (`HomeScreen`), Week, Month (the arc, missions, side quest, the year), Board (69 goals), Me (`MeScreen`: rank, status report, stats, weight and savings). A new Hevy session opens `ReportScreen` a new rank opens `PromotionScreen` and a new tier in the Book opens `ChapterScreen` over whatever is showing, once each, one at a time (`HomeShell._checkMoments`). `RanksScreen`, `GymScreen` (training), `PlanScreen` (export/import) and `BookScreen` (the Book of Self) are pushed from there.
+No router. `SplashScreen` → `OnboardingScreen`/`SetupScreen` (first run) or `HomeShell`. The shell has five tabs, built on first visit: Today (`HomeScreen`), Week, Month (the arc, missions, side quest, the year), Board (69 goals), Me (`MeScreen`: rank, status report, stats, weight and savings). A new Hevy session opens `ReportScreen` a new rank opens `PromotionScreen` and a new tier in the Book opens `ChapterScreen` and an opened treat `TreatScreen` over whatever is showing, once each, one at a time (`HomeShell._checkMoments`). `RanksScreen`, `GymScreen` (training), `PlanScreen` (export/import) and `BookScreen` (the Book of Self) are pushed from there.
 
 ## Theme / Design System
 
