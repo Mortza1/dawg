@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:dawg/models/plan.dart';
 import 'package:dawg/models/user_profile.dart';
 import 'package:dawg/providers/app_provider.dart';
 import 'package:dawg/services/book.dart';
@@ -14,11 +15,11 @@ void main() {
   late SharedPreferences prefs;
   const me = {'onboarded': true, 'user_profile': '{"name":"M","areas":[],"createdAt":"2026-03-01T00:00:00.000"}'};
 
-  Future<AppProvider> start(DateTime at, [Map<String, Object> stored = const {}]) async {
+  Future<AppProvider> start(DateTime at, [Map<String, Object> stored = const {}, Plan? other]) async {
     now = at;
     SharedPreferences.setMockInitialValues({...me, ...stored});
     prefs = await SharedPreferences.getInstance();
-    return AppProvider(prefs, originalPlan: plan, clock: () => now);
+    return AppProvider(prefs, originalPlan: other ?? plan, clock: () => now);
   }
   PageState page(AppProvider p, String id) => p.book.firstWhere((b) => b.page.id == id);
   String done(List<String> ids) => jsonEncode(ids);
@@ -119,6 +120,7 @@ void main() {
   });
 
   test('a strong year lands near the year goals', () async {
+    final plan = shippedPlan();
     final e = RoutineEngine(plan);
     final stored = <String, Object>{'side_quests': '["2027-01","2027-02","2027-03","2027-05","2027-07","2027-08","2027-10"]'};
     var n = 0;
@@ -133,7 +135,13 @@ void main() {
     stored['goals_2027'] = done(['p1', 'p2', 'p3', 'p4', 'p5', 'y1', 'y2', 'y3', 'y5', 'y6', 'y8', 'y11', 'y14', 'y17', 'y19']);
     stored['book_quests'] = done(['deen_duas', 'deen_sadaqah', 'str_bench', 'int_gpu', 'wea_talk', 'wea_role', 'wea_fund',
         'life_event', 'life_solo', 'life_host', 'life_friend', 'life_regular', 'life_pakistan', 'dis_home']);
-    final p = await start(DateTime(2027, 12, 31), stored);
+    for (final m in plan.months) {
+      final key = '2027-${'${m.month}'.padLeft(2, '0')}';
+      final done = m.project!.steps.take(16);
+      stored['steps_$key'] = jsonEncode({for (final s in done) s.id: '$key-15'});
+      stored['paid_steps_$key'] = jsonEncode({for (final s in done) s.id: s.xp});
+    }
+    final p = await start(DateTime(2027, 12, 31), stored, plan);
     for (final b in p.book) {
       expect(b.level, inInclusiveRange(b.page.yearGoal - 7, b.page.yearGoal + 7), reason: '${b.page.id} ${b.exact}');
     }

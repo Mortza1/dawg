@@ -28,7 +28,7 @@ flutter test tool/render_icon.dart && dart run flutter_launcher_icons
 
 **Reading and importing.** `PlanReader` never throws on bad content; it collects errors worded for whoever fixes the file. `PlanFile` holds the exports, the AI prompt, the import merge and the plain-English diff. Importing a month changes that month only. A new field needs: the model, `PlanReader`, the prompt, and the round-trip test. Don't rename fields: users have exported files.
 
-**A month's subject lives in its `project`.** Optional, one per month: `weeks` of one-off `steps`, plus `daily` and `weekly` habits that exist only that month (`PlanItem.ofProject`; they count towards the day like the routine). Steps are stored under `steps_yyyy-MM` with the day each was done, and never count towards a day. `missions` are only the scoreboard, and `counts: steps` tracks the project. `PlanFile.buildPrompt` turns a one-line topic into the prompt behind "Build a month".
+**A month's subject lives in its `project`.** Optional, one per month (every month of the shipped plan has one: a subject to learn, in four weeks of Learn, Research, Practise, Create, ending in a guide to keep): `weeks` of one-off `steps`, plus `daily` and `weekly` habits that exist only that month (`PlanItem.ofProject`; they count towards the day like the routine). Steps are stored under `steps_yyyy-MM` with the day each was done, and never count towards a day. `missions` are only the scoreboard, and `counts: steps` tracks the project. `PlanFile.buildPrompt` turns a one-line topic into the prompt behind "Build a month".
 
 **The Book of Self is the long game.** Six pages, 0 to 100. Everything in the plan has a `builds` naming the page its XP also feeds. `readBook` works levels out from the history (`start + points / points_per_level + one per finished quest`), so nothing is stored that an undo could miss. Quests with a counter and target tick themselves over the whole history. What's stored: each page's start, quests ticked by hand, chapters already announced. `points_per_level` is tuned so a strong year (about 75%) lands on `year_goal`; `book_test.dart` checks that, so retune it when the routine's XP changes.
 
@@ -43,7 +43,7 @@ flutter test tool/render_icon.dart && dart run flutter_launcher_icons
 ## Rules the code protects
 
 - One layer per month. Levels don't slip back, except learning easing off in December.
-- Prayers are three sessions (Fajr, Zohr+Asr, Maghrib+Isha), counted against a daily target of 0, 1, 2, then 3 from April. Any session counts towards the target.
+- Prayers are three sessions (Fajr, Zohr+Asr, Maghrib+Isha), counted against a daily target of 1, 2, then 3 from March (Ramadan is about 8 February to 9 March 2027, and the early months are arranged around it). Any session counts towards the target.
 - A day is "solid" at 60-80% of its list, never 100%.
 - A streak survives one missed day. Two in a row end it.
 - Missed weekly items return as a bonus later that week, two at most, and never cross into a new week.
@@ -80,4 +80,5 @@ Light only. `AppTheme` holds colours and type; `widgets/ui.dart` holds the share
 - This app holds personal plans. Don't add analytics, and never commit API keys.
 - Each month is an anime/game arc (January = Dark Souls, February = Demon Slayer, etc.) set in the plan. Its `scene` picks one of the twelve animated backdrops in `lib/widgets/arc_scene.dart`, painted in code; they suggest the series without copying its characters.
 - The Book's starting levels and tier names (e.g., Deen tiers are Islamic terms) are intentionally curated, not generic.
+- Behaviour tests run on `test/data/plan.json`, a frozen plan, so rewriting `assets/plan.json` doesn't break them. The shipped plan has its own checks in `plan_test.dart` and the Book calibration in `book_test.dart`.
 - `test/screens_test.dart` walks every tab on a 340px phone at 1.0x and 1.3x text; an overflow fails it.

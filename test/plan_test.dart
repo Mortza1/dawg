@@ -1,4 +1,6 @@
+import 'dart:convert';
 import 'package:dawg/models/plan.dart';
+import 'package:dawg/services/plan_file.dart';
 import 'package:dawg/services/routine_engine.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'plan_fixture.dart';
@@ -96,5 +98,58 @@ void main() {
       for (final t in GoalTier.values) ...plan.goalsIn(t).map((g) => g.builds),
     ];
     expect(fed, everyElement(isIn(pages)));
+  });
+
+  group('the plan that ships', () {
+    final shipped = shippedPlan();
+    final real = RoutineEngine(shipped);
+
+    test('comes back the same from every export', () {
+      for (final json in [
+        PlanFile.year(shipped), PlanFile.routine(shipped), PlanFile.book(shipped),
+        for (var m = 1; m <= 12; m++) PlanFile.month(shipped, m),
+      ]) {
+        final r = PlanFile.import(shipped, json);
+        expect([r.errors, r.notes, r.changes], [[], [], []]);
+        expect(PlanFile.year(r.plan!), PlanFile.year(shipped));
+      }
+    });
+
+    test('has a real project every month, with a mission that tracks it', () {
+      final ids = <String>{};
+      for (final m in shipped.months) {
+        final project = m.project!;
+        expect(project.weeks.length, 4, reason: m.name);
+        expect(project.weeks.map((w) => w.title.split(':').first), ['Learn', 'Research', 'Practise', 'Create'], reason: m.name);
+        expect(project.steps.length, inInclusiveRange(18, 22), reason: m.name);
+        expect(project.items.length, inInclusiveRange(2, 5), reason: m.name);
+        expect(project.steps.every((s) => s.detail.isNotEmpty), isTrue);
+        expect(m.missions.where((x) => x.source == MissionSource.steps).length, 1, reason: m.name);
+        for (final id in [...project.steps.map((s) => s.id), ...project.items.map((i) => i.id)]) {
+          expect(ids.add(id), isTrue, reason: id);
+        }
+      }
+      expect(shipped.hikes, 4);
+    });
+
+    test('keeps the days a sensible length', () {
+      for (var i = 0; i < 365; i++) {
+        final d = DateTime(2027, 1, 1 + i);
+        expect(real.scoreFor(d, (_, __) => false).needed, inInclusiveRange(5, 12), reason: '$d');
+      }
+    });
+
+    test('turns up one everyday level a month and never slips back', () {
+      Object levels(int m) => [
+        shipped.month(m).prayerTarget,
+        for (final i in shipped.routine) if (i.kind != ItemKind.prayer) [i.months.contains(m), i.inMonth(m).days.length],
+      ];
+      expect(shipped.months.map((m) => m.prayerTarget), [1, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3]);
+      expect(jsonEncode(levels(5)), jsonEncode(levels(4))); // May adds nothing
+      final veg = shipped.routine.firstWhere((i) => i.id == 'veg');
+      expect(veg.months, {for (var m = 4; m <= 12; m++) m}); // after Ramadan
+      final quran = shipped.routine.firstWhere((i) => i.id == 'quran');
+      expect([for (var m = 1; m <= 12; m++) quran.inMonth(m).days.length], [2, 2, 2, 2, 2, 2, 2, 3, 4, 4, 5, 7]);
+    });
   });
 }

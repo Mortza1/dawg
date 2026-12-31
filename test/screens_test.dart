@@ -41,7 +41,7 @@ void main() {
   late GymProvider gym;
 
   Future<AppProvider> pump(WidgetTester tester, Widget app, DateTime day, {
-    bool onboarded = true, FakeHevy? hevy, int xp = 1555, Size size = const Size(340, 640), double textScale = 1,
+    bool onboarded = true, bool shipped = false, FakeHevy? hevy, int xp = 1555, Size size = const Size(340, 640), double textScale = 1,
   }) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
@@ -53,7 +53,7 @@ void main() {
       if (onboarded) 'user_profile': '{"name":"Murtaza","areas":[],"createdAt":"2026-03-01T00:00:00.000"}',
     });
     final prefs = await SharedPreferences.getInstance();
-    final provider = AppProvider(prefs, originalPlan: originalPlan(), clock: () => day);
+    final provider = AppProvider(prefs, originalPlan: shipped ? shippedPlan() : originalPlan(), clock: () => day);
     gym = gymWith(prefs, provider, hevy: hevy, clock: () => day);
     if (hevy != null) await gym.connect(FakeHevy.goodKey);
     await tester.pumpWidget(MultiProvider(
@@ -80,7 +80,7 @@ void main() {
   for (final scale in [1.0, 1.3]) {
     testWidgets('every tab lays out on a small phone at ${scale}x text', (tester) async {
       await pump(tester, MaterialApp(theme: AppTheme.lightTheme, home: const HomeShell()),
-          DateTime(2027, 5, 8, 10), textScale: scale);
+          DateTime(2027, 5, 8, 10), shipped: true, textScale: scale);
       await settle(tester);
       for (final tab in ['Today', 'Week', 'Month', 'Board', 'Me']) {
         await tester.tap(find.bySemanticsLabel(tab));
@@ -308,7 +308,7 @@ void main() {
   testWidgets('every month\'s arc opens and lays out', (tester) async {
     for (var m = 1; m <= 12; m++) {
       await pump(tester, MaterialApp(theme: AppTheme.lightTheme, home: ArcScreen(key: ValueKey(m), month: m)),
-          DateTime(2027, 5, 8), textScale: 1.3);
+          DateTime(2027, 5, 8), shipped: true, textScale: 1.3);
       await settle(tester);
       for (var i = 0; i < 6; i++) {
         await tester.dragFrom(const Offset(170, 420), const Offset(0, -380));
