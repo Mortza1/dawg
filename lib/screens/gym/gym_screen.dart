@@ -11,6 +11,7 @@ import '../../widgets/dawg_mascot.dart';
 import '../../widgets/lift_chart.dart';
 import '../../widgets/ui.dart';
 import 'lift_screen.dart';
+import 'routine_screen.dart';
 import 'session_card.dart';
 
 /// Training, from Hevy.
@@ -37,7 +38,9 @@ class _GymScreenState extends State<GymScreen> {
 
   Widget _overview(GymProvider gym) {
     final lifts = gym.lifts;
-    final latest = lifts.workouts.firstOrNull, next = lifts.nextUp(gym.today);
+    final latest = lifts.workouts.firstOrNull;
+    final planned = gym.nextRoutine, plan = gym.weekPlan;
+    final next = planned == null ? lifts.nextUp(gym.today) : null;
     final current = lifts.current(gym.today);
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
@@ -59,6 +62,43 @@ class _GymScreenState extends State<GymScreen> {
           )
         else ...[
           Entrance(child: _Week(gym: gym)),
+          if (planned != null) ...[
+            const SectionTitle('Next up'),
+            Entrance(order: 1, child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: kGutter),
+              child: RoutineCard(routine: planned, gym: gym))),
+            const SectionTitle('Your week'),
+            AppCard(
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              child: Column(
+                children: [
+                  for (final r in plan)
+                    Pressable(
+                      onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => RoutineScreen(id: r.id))),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 11),
+                        child: Row(
+                          children: [
+                            CheckDot(done: gym.doneThisWeek(r)),
+                            const SizedBox(width: 14),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(weekdayNames[r.weekday! - 1], style: AppTheme.body(14, AppTheme.textMuted)),
+                                  Text(r.name, style: AppTheme.strong(16)),
+                                ],
+                              ),
+                            ),
+                            const Icon(Icons.chevron_right_rounded, color: AppTheme.textMuted),
+                          ],
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ],
           if (next != null) ...[
             const SectionTitle('Next up'),
             Entrance(order: 1, child: AppCard(child: NextUp(workout: next, lifts: lifts, today: gym.today))),
@@ -108,6 +148,12 @@ class _GymScreenState extends State<GymScreen> {
                     : gym.syncedAt == null ? 'Not synced yet'
                     : 'Synced ${DateFormat('d MMM, HH:mm').format(gym.syncedAt!)}. It also syncs whenever you open the app.',
                 style: AppTheme.body(15, AppTheme.textMuted)),
+              if (plan.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: Text('Start a Hevy routine\'s name with a day, like "Saturday - Legs", and it shows up here on that day.',
+                    style: AppTheme.body(15, AppTheme.textMuted)),
+                ),
               const SizedBox(height: 14),
               Row(
                 children: [

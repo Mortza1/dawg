@@ -2,9 +2,11 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../models/hevy_routine.dart';
 import '../models/workout.dart';
 import '../services/hevy_client.dart';
 import '../services/lifts.dart';
+import '../services/routine_engine.dart';
 import 'app_provider.dart';
 
 /// Where the Hevy key is kept. It's as good as a password, so not with the
@@ -50,6 +52,13 @@ class GymProvider extends ChangeNotifier {
     } catch (_) {
       _prefs.remove('hevy_synced'); // unreadable: fetch it all again
     }
+    try {
+      routines = [
+        for (final r in jsonDecode(_prefs.getString('hevy_routines') ?? '[]') as List) HevyRoutine.fromJson(r),
+      ];
+    } catch (_) {
+      // the next sync brings them back
+    }
     lifts = Lifts(_workouts.values);
     ready = _start();
   }
@@ -59,6 +68,27 @@ class GymProvider extends ChangeNotifier {
   DateTime? _tried;
 
   late Lifts lifts;
+
+  /// Workouts planned in Hevy.
+  List<HevyRoutine> routines = [];
+
+  /// The ones named after a weekday, Monday first.
+  List<HevyRoutine> get weekPlan => [
+    for (var d = 1; d <= 7; d++) ...routines.where((r) => r.weekday == d),
+  ];
+
+  /// Whether [r] was done this week, on whichever day.
+  bool doneThisWeek(HevyRoutine r) => lifts.inWeek(RoutineEngine.weekOf(today).first)
+      .any((w) => w.routineId == r.id || w.title == r.title);
+
+  /// Today's own workout if it's still open, else the first one left this week,
+  /// else next week's first. Null without a plan in Hevy.
+  HevyRoutine? get nextRoutine {
+    final plan = weekPlan;
+    final open = plan.where((r) => !doneThisWeek(r));
+    return open.where((r) => r.weekday == today.weekday).firstOrNull ?? open.firstOrNull ?? plan.firstOrNull;
+  }
+
   bool syncing = false;
   HevyProblem? problem;
 
@@ -113,9 +143,10 @@ class GymProvider extends ChangeNotifier {
     _key = null;
     _workouts = {};
     lifts = Lifts(const []);
+    routines = [];
     problem = null;
     await keys.write(null);
-    for (final k in ['hevy_connected', 'hevy_account', 'hevy_synced', 'hevy_workouts', 'hevy_news']) {
+    for (final k in ['hevy_connected', 'hevy_account', 'hevy_synced', 'hevy_workouts', 'hevy_routines', 'hevy_news']) {
       await _prefs.remove(k);
     }
     notifyListeners();
@@ -142,8 +173,11 @@ class GymProvider extends ChangeNotifier {
           ? await client.allWorkouts(key)
           // Overlap a little: their clock isn't ours.
           : await client.changesSince(key, since.subtract(const Duration(hours: 1)));
+      final planned = await client.routines(key);
       final weights = await client.weights(key);
       if (_key != key) return; // disconnected meanwhile
+      routines = planned;
+      await _prefs.setString('hevy_routines', jsonEncode([for (final r in planned) r.toJson()]));
       await _take(changes, full: since == null);
       await app.importWeights(weights);
       await _prefs.setString('hevy_synced', started.toUtc().toIso8601String());

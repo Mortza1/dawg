@@ -1,3 +1,4 @@
+import 'package:dawg/models/hevy_routine.dart';
 import 'package:dawg/providers/app_provider.dart';
 import 'package:dawg/providers/gym_provider.dart';
 import 'package:dawg/services/hevy_client.dart';
@@ -212,6 +213,61 @@ void main() {
     expect(gym.lifts.byId['PULL']!.target, '11 reps');
     expect(gym.lifts.byId['PLANK']!.target, '50 sec');
     expect(gym.lifts.nextUp(app.today)!.title, 'Full Body 1');
+  });
+
+  test('routines land on the day in their name', () {
+    HevyRoutine r(String title) => HevyRoutine(id: 'x', title: title, exercises: const []);
+    for (final (title, day, name) in [
+      ('Saturday - Full Body A (Strength)', 6, 'Full Body A (Strength)'),
+      ('Sunday - Full Body B (Strength + Balance)', 7, 'Full Body B (Strength + Balance)'),
+      ('sat: legs', 6, 'legs'), ('Thurs | Pull', 4, 'Pull'), ('Tue - Push', 2, 'Push'),
+      ('Legs (Wednesday)', 3, 'Legs (Wednesday)'), ('Friday', 5, 'Friday'),
+      ('Push', null, 'Push'), ('Sun salutation', null, 'Sun salutation'), ('Monster legs', null, 'Monster legs'),
+    ]) {
+      expect(r(title).weekday, day, reason: title);
+      expect(r(title).name, name, reason: title);
+    }
+  });
+
+  test('planned workouts: which is next, and what to lift', () async {
+    final gym = await start(DateTime(2027, 1, 9, 9)); // Saturday
+    hevy.routines.addAll([
+      FakeHevy.routine('sun', 'Sunday - B', low: 8, high: 10), FakeHevy.routine('sat', 'Saturday - A'),
+      FakeHevy.routine('old', 'Push'),
+    ]);
+    hevy.workouts.add(FakeHevy.workout('a', DateTime(2026, 12, 28, 18), kg: 50, reps: 8)); // sets of 8 and 6
+    await gym.connect('good-key');
+    expect(gym.weekPlan.map((r) => r.id), ['sat', 'sun']);
+    expect(gym.nextRoutine!.id, 'sat');
+
+    final bench = gym.nextRoutine!.exercises.first;
+    var t = gym.lifts.targetFor(bench);
+    expect([t.load, t.sets, t.heavier, t.last], ['50 kg', '3 × 5–8', false, '50 kg × 8, 6']);
+    final crunch = gym.lifts.targetFor(gym.nextRoutine!.exercises[1]);
+    expect([crunch.load, crunch.sets, crunch.last], [null, '1 × 15', null]);
+    expect(gym.lifts.targetFor(gym.nextRoutine!.exercises[2]).sets, '1 × 1:00');
+
+    // Saturday's done, both sets past the top of the range: Sunday is next, and bench goes up.
+    hevy.events.add({'type': 'updated',
+        'workout': FakeHevy.workout('b', DateTime(2027, 1, 9, 8), title: 'Renamed', routine: 'sat', reps: 10)});
+    await gym.sync();
+    expect(gym.nextRoutine!.id, 'sun');
+    t = gym.lifts.targetFor(bench);
+    expect([t.load, t.heavier], ['52.5 kg', true]);
+
+    // A week later nothing is done yet; and it all survives a restart.
+    now = DateTime(2027, 1, 13, 9);
+    app.refreshDay();
+    final again = gymWith(prefs, app, hevy: hevy..offline = true, keys: keys, clock: () => now);
+    expect(again.nextRoutine!.id, 'sat');
+    await again.ready;
+  });
+
+  test('a weight written into the routine is used as it is', () async {
+    final gym = await start(DateTime(2027, 1, 9, 9));
+    hevy.routines.add(FakeHevy.routine('sat', 'Saturday', kg: 47.5));
+    await gym.connect('good-key');
+    expect(gym.lifts.targetFor(gym.nextRoutine!.exercises.first).load, '47.5 kg');
   });
 
   test('chart scales are round and hold the data', () {

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
+import '../models/hevy_routine.dart';
 import '../models/workout.dart';
 
 enum HevyProblem {
@@ -88,6 +89,15 @@ class HevyClient {
         if (w != null) out.putIfAbsent(w.id, () => w);
       }
     }, {'since': since.toUtc().toIso8601String()});
+    return out;
+  }
+
+  Future<List<HevyRoutine>> routines(String key) async {
+    final out = <HevyRoutine>[];
+    await _pages(key, '/v1/routines', 'routines', (j) {
+      final r = HevyRoutine.fromHevy(j);
+      if (r != null && r.exercises.isNotEmpty) out.add(r);
+    });
     return out;
   }
 

@@ -27,11 +27,12 @@ class WorkoutExercise {
 class Workout {
   final String id;
   final String title;
+  final String? routineId; // the routine it was started from
   final DateTime start; // local time: the day that counts is the day it was for you
   final DateTime end;
   final List<WorkoutExercise> exercises;
   const Workout({
-    required this.id, required this.title, required this.start, required this.end, required this.exercises,
+    required this.id, required this.title, this.routineId, required this.start, required this.end, required this.exercises,
   });
 
   DateTime get day => DateTime(start.year, start.month, start.day);
@@ -40,11 +41,11 @@ class Workout {
   double get volume => exercises.fold(0, (n, e) => n + e.working.fold(0.0, (m, s) => m + s.kg * s.reps));
 
   Map<String, dynamic> toJson() => {
-    'id': id, 'title': title, 'start': start.toUtc().toIso8601String(), 'end': end.toUtc().toIso8601String(),
+    'id': id, 'title': title, if (routineId != null) 'routine': routineId, 'start': start.toUtc().toIso8601String(), 'end': end.toUtc().toIso8601String(),
     'exercises': [for (final e in exercises) e.toJson()],
   };
   factory Workout.fromJson(Map j) => Workout(
-    id: j['id'], title: j['title'],
+    id: j['id'], title: j['title'], routineId: j['routine'],
     start: DateTime.parse(j['start']).toLocal(), end: DateTime.parse(j['end']).toLocal(),
     exercises: [for (final e in j['exercises']) WorkoutExercise.fromJson(e)]);
 
@@ -56,6 +57,7 @@ class Workout {
     double number(Object? v) => v is num ? v.toDouble() : double.tryParse('$v') ?? 0;
     return Workout(
       id: j['id'], title: '${j['title'] ?? 'Workout'}'.trim(),
+      routineId: j['routine_id'] is String ? j['routine_id'] : null,
       start: start.toLocal(), end: (DateTime.tryParse('${j['end_time']}') ?? start).toLocal(),
       exercises: [
         for (final e in j['exercises'] is List ? j['exercises'] : const [])

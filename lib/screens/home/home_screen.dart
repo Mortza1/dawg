@@ -13,6 +13,7 @@ import '../../widgets/rank_badge.dart';
 import '../../widgets/routine_tile.dart';
 import '../../widgets/ui.dart';
 import '../gym/gym_screen.dart';
+import '../gym/routine_screen.dart';
 import '../gym/session_card.dart';
 import '../ranks/ranks_screen.dart';
 import 'day_hero.dart';
@@ -223,6 +224,12 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
   /// On a gym day, what to beat.
   Widget _nextSession(GymProvider gym) {
+    final planned = gym.nextRoutine;
+    if (planned != null) {
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(kGutter, 12, kGutter, 0),
+        child: RoutineCard(routine: planned, gym: gym));
+    }
     final next = gym.lifts.nextUp(gym.today);
     if (next == null) return const SizedBox.shrink();
     return AppCard(

@@ -205,6 +205,24 @@ void main() {
     await tester.pump(const Duration(seconds: 6));
   });
 
+  testWidgets('Saturday shows Saturday\'s workout from Hevy', (tester) async {
+    final hevy = FakeHevy()
+      ..routines.addAll([FakeHevy.routine('sat', 'Saturday - Full Body A (Strength)'), FakeHevy.routine('sun', 'Sunday - Full Body B')])
+      ..workouts.add(FakeHevy.workout('a', DateTime(2027, 4, 28, 18)));
+    await pump(tester, MaterialApp(theme: AppTheme.lightTheme, home: const HomeShell()),
+        DateTime(2027, 5, 8, 9), size: const Size(340, 3000), textScale: 1.3, hevy: hevy);
+    await settle(tester);
+    expect(find.text('Full Body A (Strength)'), findsOneWidget);
+    await tester.tap(find.text('Full Body A (Strength)'));
+    await settle(tester);
+    expect(find.text('Rest 2 min 30 sec'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+    await pump(tester, MaterialApp(theme: AppTheme.lightTheme, home: const GymScreen()),
+        DateTime(2027, 5, 8, 9), size: const Size(340, 3000), textScale: 1.3, hevy: hevy);
+    await settle(tester);
+    expect(find.text('Your week'), findsOneWidget);
+  });
+
   testWidgets('every month\'s arc opens and lays out', (tester) async {
     for (var m = 1; m <= 12; m++) {
       await pump(tester, MaterialApp(theme: AppTheme.lightTheme, home: ArcScreen(key: ValueKey(m), month: m)),

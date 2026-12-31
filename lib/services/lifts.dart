@@ -1,4 +1,5 @@
 import 'package:intl/intl.dart';
+import '../models/hevy_routine.dart';
 import '../models/workout.dart';
 
 /// What an exercise is scored on.
@@ -73,12 +74,21 @@ class Lift {
     final b = last.best;
     return switch (kind) {
       LiftKind.weight when b.reps >= 15 =>
-        '${kg(b.kg + (title.contains('Dumbbell') ? 2 : 2.5))} × 10',
+        '${kg(b.kg + Lifts.step(title, b.kg))} × 10',
       LiftKind.weight => '${kg(b.kg)} × ${b.reps + 1}',
       LiftKind.reps => '${b.reps + 1} reps',
       LiftKind.time => _time(b.seconds + 5),
     };
   }
+}
+
+/// What to do for a [PlannedExercise] today.
+class Target {
+  final String? load; // null for bodyweight, timed, or never done before
+  final String sets; // '3 × 5–8'
+  final bool heavier; // more weight than last time
+  final String? last;
+  const Target({this.load, required this.sets, this.heavier = false, this.last});
 }
 
 /// Reads training history. Pure, and rebuilt whenever the workouts change.
@@ -140,6 +150,27 @@ class Lifts {
       ..sort((a, b) => a.start.compareTo(b.start));
     return regular.firstOrNull ?? workouts.firstOrNull;
   }
+
+  /// Same weight until every set reaches the top of the range, then a step up.
+  /// A weight written into the routine itself is taken as is.
+  Target targetFor(PlannedExercise e) {
+    final lift = byId[e.id];
+    final reps = e.repsHigh == 0 ? '' : e.repsLow == e.repsHigh ? '${e.repsHigh}' : '${e.repsLow}–${e.repsHigh}';
+    final sets = reps.isNotEmpty ? '${e.sets} × $reps'
+        : e.seconds > 0 ? '${e.sets} × ${Lift._time(e.seconds)}'
+        : '${e.sets} ${e.sets == 1 ? 'set' : 'sets'}';
+    final last = lift?.allSets(lift.last.sets).replaceAll('\n', '; ');
+    if (e.kg > 0) return Target(load: Lift.kg(e.kg), sets: sets, last: last);
+    if (lift == null || lift.kind != LiftKind.weight) return Target(sets: sets, last: last);
+
+    final kg = lift.last.sets.map((s) => s.kg).reduce((a, b) => a > b ? a : b);
+    final atTop = lift.last.sets.where((s) => s.kg == kg);
+    final up = e.repsHigh > 0 && atTop.length >= (e.sets < 2 ? 1 : 2) && atTop.every((s) => s.reps >= e.repsHigh);
+    return Target(load: Lift.kg(up ? kg + step(e.title, kg) : kg), sets: sets, heavier: up, last: last);
+  }
+
+  /// The smallest sensible jump: dumbbells go up in twos, big lifts in fives.
+  static double step(String title, double kg) => title.contains('Dumbbell') ? 2 : kg >= 100 ? 5 : 2.5;
 
   List<Workout> inWeek(DateTime monday) {
     final end = DateTime(monday.year, monday.month, monday.day + 7);
