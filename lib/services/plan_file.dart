@@ -11,11 +11,11 @@ class PlanImport {
   const PlanImport({this.plan, this.errors = const [], this.notes = const [], this.changes = const []});
 }
 
-/// The three exports, and the one import that takes any of them back.
+/// The exports, and the one import that takes any of them back.
 ///
 /// An import only touches the sections it contains. "routine" and "goals"
 /// replace the whole list; "week" replaces the days it names; "months" replaces
-/// the months it names. A month that carries its own "routine" changes the
+/// the months it names, and "book" the pages it names. A month that carries its own "routine" changes the
 /// routine for that month alone.
 class PlanFile {
   // ── Export ────────────────────────────────────────────────────────────────
@@ -26,6 +26,11 @@ class PlanFile {
     'format': Plan.format, 'version': Plan.version,
     'routine': [for (final i in p.routine) i.toJson()],
     'week': p.weekJson,
+  });
+
+  static String book(Plan p) => pretty({
+    'format': Plan.format, 'version': Plan.version,
+    'book': [for (final b in p.book) b.toJson()],
   });
 
   static String month(Plan p, int month) => pretty({
@@ -69,6 +74,8 @@ Rules for the file:
 - A mission's "counts" is manual (I tap it), item (days I ticked the routine "item"), prayers (days with at least "sessions" prayers), solid_days or side_quest.
 - "prayers_per_day" is how many prayer items the day needs. "solid_day_percent" is how much of the list makes a day count.
 - An arc's "scene" is one of: ${Arc.scenes.join(', ')}. Its "color" is a hex like "#4E8FBF".
+- "builds" says which page of my Book of Self something feeds: the id of a "book" page, or "none". Every item, mission, side quest and goal has one.
+- The "book" is my long game, 0 to 100 a page, over years. A quest is worth one level. With a "counter" that has a "target" it ticks itself; "of" is one of ${GoalCounter.kinds.join(', ')}.
 - Keep the steps realistic, and only add one new thing a month.
 
 $json''';
@@ -92,7 +99,7 @@ $json''';
     }
     // A single month on its own is clear enough.
     final given = raw['month'] is int && raw['months'] == null ? {'months': [raw]} : raw;
-    const sections = ['year', 'rules', 'messages', 'routine', 'week', 'every_month', 'months', 'goals'];
+    const sections = ['year', 'rules', 'messages', 'routine', 'week', 'every_month', 'months', 'goals', 'book'];
     if (!sections.any(given.containsKey)) {
       return const PlanImport(errors: ['This isn\'t a DAWG plan. It has none of the parts the app knows, like "routine" or "months".']);
     }
@@ -105,6 +112,7 @@ $json''';
 
     final reader = PlanReader();
     final merged = _merge(current, given, reader);
+    _keepBuilds(current.toJson(), merged);
     final plan = reader.read(merged);
     if (plan == null || reader.errors.isNotEmpty) {
       return PlanImport(errors: reader.errors.toSet().toList(), notes: reader.notes);
@@ -133,6 +141,16 @@ $json''';
       out['week'] = {...base['week'] as Map<String, dynamic>, ...week};
     } else if (week != null) {
       out['week'] = week;
+    }
+
+    final book = given['book'];
+    if (book is List) {
+      final pages = <Object?, Object?>{for (final p in base['book'] as List) p['id']: p};
+      for (final (i, p) in book.indexed) {
+        final known = p is Map<String, dynamic> ? pages[p['id']] : null;
+        pages[p is Map ? p['id'] ?? 'new $i' : 'bad $i'] = known is Map ? {...known, ...p as Map<String, dynamic>} : p;
+      }
+      out['book'] = pages.values.toList();
     }
 
     final goals = given['goals'];
@@ -168,6 +186,33 @@ $json''';
     }
     out['months'] = byNumber.values.toList();
     return out;
+  }
+
+  /// Files from before the Book, and AIs that drop the field, leave "builds"
+  /// out. For anything already known that means "as it was".
+  static void _keepBuilds(Map<String, dynamic> from, Map<String, dynamic> to) {
+    List<Map> list(Object? v) => [if (v is List) for (final x in v) if (x is Map) x];
+    void match(Object? before, Object? after) {
+      final known = {for (final x in list(before)) x['id']: x['builds']};
+      for (final x in list(after)) {
+        if (!x.containsKey('builds') && known[x['id']] != null) x['builds'] = known[x['id']];
+      }
+    }
+
+    match(from['routine'], to['routine']);
+    match(from['every_month'], to['every_month']);
+    final months = {for (final m in list(from['months'])) m['month']: m};
+    for (final m in list(to['months'])) {
+      final before = months[m['month']];
+      match(before?['missions'], m['missions']);
+      final quest = m['side_quest'];
+      if (quest is Map && !quest.containsKey('builds') && before != null) quest['builds'] = before['side_quest']['builds'];
+    }
+    for (final t in GoalTier.values) {
+      List<Map> goals(Map<String, dynamic> j) =>
+          [if (j['goals'] is Map) for (final g in list(j['goals'][t.key])) ...list(g['goals'])];
+      match(goals(from), goals(to));
+    }
   }
 
   /// Folds one month's own item list into the year's, as differences for that
@@ -213,7 +258,7 @@ $json''';
         if (change.isNotEmpty) byMonth[month] = change;
       }
       out.add(PlanItem(
-        id: i.id, kind: i.kind, title: i.title, short: i.short, icon: i.icon, detail: i.detail,
+        id: i.id, kind: i.kind, builds: i.builds, title: i.title, short: i.short, icon: i.icon, detail: i.detail,
         xp: i.xp, days: i.days, byDay: i.byDay, months: months, byMonth: byMonth,
       ).toJson());
     }
@@ -283,6 +328,9 @@ $json''';
         {for (final g in a.goalsIn(t)) g.id: (g.title, g.toJson())},
         {for (final g in b.goalsIn(t)) g.id: (g.title, g.toJson())});
     }
+    compare('Book pages',
+      {for (final p in a.book) p.id: (p.name, p.toJson())},
+      {for (final p in b.book) p.id: (p.name, p.toJson())});
     if (!same(a.rules, b.rules)) out.add('Changes your rules');
     if (!same(a.messages, b.messages)) out.add('Changes what the dawg says');
     if (out.isEmpty && !same(a.toJson(), b.toJson())) out.add('Changes the order of things');

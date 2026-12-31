@@ -8,7 +8,7 @@ import '../../services/routine_engine.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/rank_badge.dart';
 import '../../widgets/ui.dart';
-import '../attributes/attributes_screen.dart';
+import '../book/book_screen.dart';
 import '../gym/gym_screen.dart';
 import '../gym/session_card.dart';
 import '../plan/plan_screen.dart';
@@ -27,6 +27,7 @@ class MeScreen extends StatelessWidget {
     final sections = <Widget>[
       _rank(p, () => open(const RanksScreen())),
       _numbers(p),
+      _book(p, () => open(const BookScreen())),
       Column(children: [
         const SectionTitle('Where you stand'),
         AppCard(
@@ -81,28 +82,6 @@ class MeScreen extends StatelessWidget {
           ],
         ),
       ),
-      AppCard(
-        margin: const EdgeInsets.fromLTRB(kGutter, 12, kGutter, 0),
-        color: const Color(0xFFE8E2FF),
-        onTap: () => open(const AttributesScreen()),
-        child: Row(
-          children: [
-            const Text('📖', style: TextStyle(fontSize: 32)),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('The Book of Self', style: AppTheme.headline(20)),
-                  const SizedBox(height: 2),
-                  Text('Deen, strength, intellect and life, over the long run.', style: AppTheme.body(14.5)),
-                ],
-              ),
-            ),
-            const Icon(Icons.chevron_right_rounded),
-          ],
-        ),
-      ),
     ];
     return ListView(
       padding: EdgeInsets.fromLTRB(0, MediaQuery.paddingOf(context).top + 18, 0, 36),
@@ -116,10 +95,41 @@ class MeScreen extends StatelessWidget {
     );
   }
 
+  Widget _book(AppProvider p, VoidCallback onTap) => AppCard(
+    margin: const EdgeInsets.fromLTRB(kGutter, 18, kGutter, 0),
+    color: const Color(0xFFE8E2FF),
+    onTap: onTap,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(child: Text('The Book of Self', style: AppTheme.headline(22))),
+            const Icon(Icons.chevron_right_rounded),
+          ],
+        ),
+        const SizedBox(height: 2),
+        Text('Your whole life, built by what you tick.', style: AppTheme.body(15)),
+        const SizedBox(height: 14),
+        Wrap(
+          spacing: 8, runSpacing: 8,
+          children: [
+            for (final b in p.book)
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14)),
+                child: Text('${b.page.icon} ${b.page.name} ${b.level}', style: AppTheme.strong(14.5)),
+              ),
+          ],
+        ),
+      ],
+    ),
+  );
+
   Widget _training(GymProvider gym, VoidCallback onTap) {
     final latest = gym.lifts.workouts.firstOrNull;
     return AppCard(
-      margin: const EdgeInsets.fromLTRB(kGutter, 18, kGutter, 0),
+      margin: const EdgeInsets.fromLTRB(kGutter, 12, kGutter, 0),
       color: const Color(0xFFFFE8DA),
       onTap: onTap,
       child: Row(

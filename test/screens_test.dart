@@ -1,6 +1,8 @@
 import 'package:dawg/main.dart';
 import 'package:dawg/providers/app_provider.dart';
 import 'package:dawg/providers/gym_provider.dart';
+import 'package:dawg/screens/book/book_page_screen.dart';
+import 'package:dawg/screens/book/chapter_screen.dart';
 import 'package:dawg/screens/gym/gym_screen.dart';
 import 'package:dawg/screens/gym/report_screen.dart';
 import 'package:dawg/screens/gym/session_card.dart';
@@ -92,9 +94,11 @@ void main() {
       await scrollThrough(tester);
       await tester.pageBack();
       await settle(tester);
+      for (var i = 0; i < 20 && find.text('The Book of Self').hitTestable().evaluate().isEmpty; i++) {
+        await tester.dragFrom(const Offset(170, 200), const Offset(0, 300));
+        await settle(tester);
+      }
       await tester.tap(find.text('The Book of Self'));
-      await settle(tester);
-      await tester.tap(find.text('Deen'));
       await settle(tester);
       await scrollThrough(tester);
     });
@@ -223,6 +227,38 @@ void main() {
     expect(find.text('Your week'), findsOneWidget);
   });
 
+  testWidgets('every page of the Book lays out, and a quest can turn a chapter', (tester) async {
+    for (final page in originalPlan().book) {
+      await pump(tester, MaterialApp(theme: AppTheme.lightTheme, home: BookPageScreen(key: ValueKey(page.id), id: page.id)),
+          DateTime(2027, 5, 8), textScale: 1.3);
+      await settle(tester);
+      for (var i = 0; i < 12; i++) {
+        await tester.dragFrom(const Offset(170, 420), const Offset(0, -380));
+        await tester.pump(const Duration(milliseconds: 400));
+      }
+      await tester.tap(find.text('This level isn\'t right'));
+      await settle(tester);
+      expect(find.text('Where are you really?'), findsOneWidget);
+      await tester.tap(find.text('Cancel'));
+      await settle(tester);
+    }
+    await tester.pumpWidget(const SizedBox());
+
+    final p = await pump(tester, MaterialApp(theme: AppTheme.lightTheme, home: const HomeShell()),
+        DateTime(2027, 5, 8), textScale: 1.3);
+    await p.setPageLevel('deen', 30);
+    await settle(tester);
+    expect(find.byType(ChapterScreen), findsNothing);
+    p.toggleQuest('deen_duas');
+    await settle(tester);
+    await settle(tester);
+    expect(find.text('Mumtathil'), findsOneWidget);
+    await tester.tap(find.text('Turn the page'));
+    await settle(tester);
+    expect(find.byType(ChapterScreen), findsNothing);
+    await tester.pump(const Duration(seconds: 3));
+  });
+
   testWidgets('every month\'s arc opens and lays out', (tester) async {
     for (var m = 1; m <= 12; m++) {
       await pump(tester, MaterialApp(theme: AppTheme.lightTheme, home: ArcScreen(key: ValueKey(m), month: m)),
@@ -317,8 +353,8 @@ void main() {
     await there(find.text('Veteran'), 'Ranks');
     await tester.tap(find.bySemanticsLabel('Me'));
     await settle(tester);
-    await there(find.text('Your plan'), 'the plan');
     await there(find.text('The Book of Self'), 'the Book of Self');
+    await there(find.text('Your plan'), 'the plan');
     await tester.tap(find.bySemanticsLabel('Month'));
     await settle(tester);
     await there(find.text('Undead Asylum'), 'an arc');

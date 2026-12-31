@@ -28,7 +28,8 @@
       "short": "Fajr",
       "icon": "🌅",
       "detail": "Up, pray, freshen up. No Instagram first.",
-      "xp": 10
+      "xp": 10,
+      "builds": "deen"
     },
     {
       "id": "midday",
@@ -37,7 +38,8 @@
       "short": "Zohr + Asr",
       "icon": "☀️",
       "detail": "One session in the middle of the day.",
-      "xp": 10
+      "xp": 10,
+      "builds": "deen"
     },
     {
       "id": "evening",
@@ -46,7 +48,8 @@
       "short": "Maghrib + Isha",
       "icon": "🌙",
       "detail": "Together, around sunset. Check today's Glasgow times.",
-      "xp": 10
+      "xp": 10,
+      "builds": "deen"
     },
     {
       "id": "insta_limit",
@@ -56,6 +59,7 @@
       "icon": "📵",
       "detail": "None in the first 30 minutes of the day, none while eating.",
       "xp": 5,
+      "builds": "discipline",
       "by_month": {
         "7-12": {
           "title": "Instagram under 20 min"
@@ -69,7 +73,8 @@
       "short": "Proper meals",
       "icon": "🍽️",
       "detail": "Breakfast, packed lunch, cooked dinner.",
-      "xp": 5
+      "xp": 5,
+      "builds": "strength"
     },
     {
       "id": "veg",
@@ -79,6 +84,7 @@
       "icon": "🥦",
       "detail": "Same cooking, better contents.",
       "xp": 5,
+      "builds": "strength",
       "months": "5-12"
     },
     {
@@ -89,6 +95,7 @@
       "icon": "🌙",
       "detail": "Tomorrow's things ready, no scrolling in bed.",
       "xp": 5,
+      "builds": "discipline",
       "by_month": {
         "4-12": {
           "detail": "Tomorrow's things ready, asleep early enough for Fajr."
@@ -103,6 +110,7 @@
       "icon": "🏋️",
       "detail": "Log your lifts. Add a rep or a little weight on something.",
       "xp": 30,
+      "builds": "strength",
       "days": [
         "sat",
         "sun"
@@ -121,6 +129,7 @@
       "icon": "🛒",
       "detail": "On the way back from the gym.",
       "xp": 10,
+      "builds": "discipline",
       "days": [
         "sat"
       ]
@@ -133,6 +142,7 @@
       "icon": "⚖️",
       "detail": "Log the number on the Me tab and this ticks itself.",
       "xp": 10,
+      "builds": "strength",
       "days": [
         "sat"
       ],
@@ -146,6 +156,7 @@
       "icon": "💻",
       "detail": "C++, GPU programming, a paper or the portfolio. One of them.",
       "xp": 20,
+      "builds": "intellect",
       "days": [
         "mon",
         "thu"
@@ -172,6 +183,7 @@
       "icon": "🧺",
       "detail": "Do it today and the weekend stays free.",
       "xp": 15,
+      "builds": "discipline",
       "days": [
         "fri"
       ]
@@ -184,6 +196,7 @@
       "icon": "📖",
       "detail": "Read first, then the rest of the evening is yours.",
       "xp": 15,
+      "builds": "deen",
       "days": [
         "wed",
         "fri"
@@ -235,6 +248,7 @@
       "icon": "🗓️",
       "detail": "Finish loose ends, look at the calendar, done.",
       "xp": 15,
+      "builds": "discipline",
       "days": [
         "sun"
       ]
@@ -537,7 +551,8 @@
       "description": "Essential savings only. Trading money is separate.",
       "target": 1,
       "counts": "manual",
-      "xp": 50
+      "xp": 50,
+      "builds": "wealth"
     },
     {
       "id": "money_review",
@@ -545,7 +560,8 @@
       "description": "Spending, savings, where you stand. Log your balance on the Me tab.",
       "target": 1,
       "counts": "manual",
-      "xp": 50
+      "xp": 50,
+      "builds": "wealth"
     }
   ],
   "months": [
@@ -579,7 +595,8 @@
           "description": "Most of the day's list done. Perfect is not the target.",
           "target": 20,
           "counts": "solid_days",
-          "xp": 200
+          "xp": 200,
+          "builds": "discipline"
         },
         {
           "id": "insta",
@@ -588,7 +605,8 @@
           "target": 20,
           "counts": "item",
           "item": "insta_limit",
-          "xp": 200
+          "xp": 200,
+          "builds": "discipline"
         },
         {
           "id": "bed",
@@ -597,7 +615,8 @@
           "target": 20,
           "counts": "item",
           "item": "phone_bed",
-          "xp": 200
+          "xp": 200,
+          "builds": "discipline"
         },
         {
           "id": "gym",
@@ -606,14 +625,16 @@
           "target": 8,
           "counts": "item",
           "item": "gym",
-          "xp": 200
+          "xp": 200,
+          "builds": "strength"
         }
       ],
       "side_quest": {
         "title": "An afternoon at Kelvingrove",
         "description": "Free museum, warm building, no phone. Find one thing that surprises you.",
         "story": "The first month was about getting your time back. Spend some of it.",
-        "hike": false
+        "hike": false,
+        "builds": "life_exp"
       }
     },
     {
@@ -645,7 +666,8 @@
           "description": "Fajr, midday or evening. Pick the realistic one, not the impressive one.",
           "target": 1,
           "counts": "manual",
-          "xp": 200
+          "xp": 200,
+          "builds": "deen"
         },
         {
           "id": "pray1",
@@ -654,7 +676,8 @@
           "target": 22,
           "counts": "prayers",
           "sessions": 1,
-          "xp": 200
+          "xp": 200,
+          "builds": "deen"
         },
         {
           "id": "quran",
@@ -663,14 +686,16 @@
           "target": 7,
           "counts": "item",
           "item": "quran",
-          "xp": 200
+          "xp": 200,
+          "builds": "deen"
         }
       ],
       "side_quest": {
         "title": "Go to one religious gathering",
         "description": "Find one community event this month and turn up, even briefly.",
         "story": "Easier to rebuild something when you are not the only one in the room.",
-        "hike": false
+        "hike": false,
+        "builds": "deen"
       }
     },
     {
@@ -703,7 +728,8 @@
           "target": 26,
           "counts": "prayers",
           "sessions": 1,
-          "xp": 200
+          "xp": 200,
+          "builds": "deen"
         },
         {
           "id": "pray2",
@@ -712,7 +738,8 @@
           "target": 20,
           "counts": "prayers",
           "sessions": 2,
-          "xp": 200
+          "xp": 200,
+          "builds": "deen"
         },
         {
           "id": "quran",
@@ -721,14 +748,16 @@
           "target": 7,
           "counts": "item",
           "item": "quran",
-          "xp": 200
+          "xp": 200,
+          "builds": "deen"
         }
       ],
       "side_quest": {
         "title": "Hike 1 of 4: Conic Hill",
         "description": "Short and steep above Balmaha, with Loch Lomond below. Any proper hike counts. Check the weather first.",
         "story": "First hill of the year. Three to go.",
-        "hike": true
+        "hike": true,
+        "builds": "life_exp"
       }
     },
     {
@@ -761,7 +790,8 @@
           "target": 18,
           "counts": "prayers",
           "sessions": 3,
-          "xp": 200
+          "xp": 200,
+          "builds": "deen"
         },
         {
           "id": "fajr",
@@ -770,7 +800,8 @@
           "target": 20,
           "counts": "item",
           "item": "fajr",
-          "xp": 200
+          "xp": 200,
+          "builds": "deen"
         },
         {
           "id": "bed",
@@ -779,14 +810,16 @@
           "target": 22,
           "counts": "item",
           "item": "phone_bed",
-          "xp": 200
+          "xp": 200,
+          "builds": "discipline"
         }
       ],
       "side_quest": {
         "title": "The Burrell and Pollok Park",
         "description": "Walk the park, then the collection. Free, and a proper afternoon out.",
         "story": "Spring. Go and look at it.",
-        "hike": false
+        "hike": false,
+        "builds": "life_exp"
       }
     },
     {
@@ -820,7 +853,8 @@
           "target": 20,
           "counts": "item",
           "item": "veg",
-          "xp": 200
+          "xp": 200,
+          "builds": "strength"
         },
         {
           "id": "meals",
@@ -829,7 +863,8 @@
           "target": 22,
           "counts": "item",
           "item": "meals",
-          "xp": 200
+          "xp": 200,
+          "builds": "strength"
         },
         {
           "id": "weigh",
@@ -838,14 +873,16 @@
           "target": 4,
           "counts": "item",
           "item": "weigh_in",
-          "xp": 200
+          "xp": 200,
+          "builds": "strength"
         }
       ],
       "side_quest": {
         "title": "Hike 2 of 4: The Whangie",
         "description": "Easy walk north of Glasgow to a strange split in the rock. Any proper hike counts.",
         "story": "Halfway through the hikes before the year is.",
-        "hike": true
+        "hike": true,
+        "builds": "life_exp"
       }
     },
     {
@@ -877,7 +914,8 @@
           "description": "Write down where you stand and at least one viable alternative visa route.",
           "target": 1,
           "counts": "manual",
-          "xp": 200
+          "xp": 200,
+          "builds": "wealth"
         },
         {
           "id": "manager",
@@ -885,7 +923,8 @@
           "description": "Open-ended position, progression, sponsorship. Ask directly.",
           "target": 1,
           "counts": "manual",
-          "xp": 200
+          "xp": 200,
+          "builds": "wealth"
         },
         {
           "id": "project",
@@ -893,7 +932,8 @@
           "description": "Something you can show, not something you started.",
           "target": 1,
           "counts": "manual",
-          "xp": 200
+          "xp": 200,
+          "builds": "intellect"
         },
         {
           "id": "learning",
@@ -902,14 +942,16 @@
           "target": 7,
           "counts": "item",
           "item": "learning",
-          "xp": 200
+          "xp": 200,
+          "builds": "intellect"
         }
       ],
       "side_quest": {
         "title": "Falls of Clyde day trip",
         "description": "New Lanark and the walk up the river to the waterfalls. Long daylight, use it.",
         "story": "Work was the focus this month. It was not the whole month.",
-        "hike": false
+        "hike": false,
+        "builds": "life_exp"
       }
     },
     {
@@ -941,7 +983,8 @@
           "description": "Ticks itself when you complete this month's weekend mission.",
           "target": 1,
           "counts": "side_quest",
-          "xp": 200
+          "xp": 200,
+          "builds": "life_exp"
         },
         {
           "id": "explore",
@@ -949,7 +992,8 @@
           "description": "A town, an island, a part of Glasgow. Somewhere you have not been.",
           "target": 1,
           "counts": "manual",
-          "xp": 200
+          "xp": 200,
+          "builds": "life_exp"
         },
         {
           "id": "insta",
@@ -958,14 +1002,16 @@
           "target": 22,
           "counts": "item",
           "item": "insta_limit",
-          "xp": 200
+          "xp": 200,
+          "builds": "discipline"
         }
       ],
       "side_quest": {
         "title": "Hike 3 of 4: Ben A'an",
         "description": "A small mountain with a big view over Loch Katrine. Any proper hike counts.",
         "story": "The one you will remember from this summer.",
-        "hike": true
+        "hike": true,
+        "builds": "life_exp"
       }
     },
     {
@@ -997,7 +1043,8 @@
           "description": "Once is a trial. Three times is a fair chance.",
           "target": 3,
           "counts": "manual",
-          "xp": 200
+          "xp": 200,
+          "builds": "life_exp"
         },
         {
           "id": "event",
@@ -1005,7 +1052,8 @@
           "description": "Stay longer than you planned to.",
           "target": 1,
           "counts": "manual",
-          "xp": 200
+          "xp": 200,
+          "builds": "life_exp"
         },
         {
           "id": "reach",
@@ -1013,14 +1061,16 @@
           "description": "Once a week. A message counts, a plan is better.",
           "target": 4,
           "counts": "manual",
-          "xp": 200
+          "xp": 200,
+          "builds": "life_exp"
         }
       ],
       "side_quest": {
         "title": "Cook for someone",
         "description": "Invite one or two people over and make something from home.",
         "story": "Being the host changes how a place feels.",
-        "hike": false
+        "hike": false,
+        "builds": "life_exp"
       }
     },
     {
@@ -1053,7 +1103,8 @@
           "description": "Real balance, real gap, months left.",
           "target": 1,
           "counts": "manual",
-          "xp": 200
+          "xp": 200,
+          "builds": "wealth"
         },
         {
           "id": "trading",
@@ -1061,7 +1112,8 @@
           "description": "Against your written risk rules. Keep it apart from savings and the emergency fund.",
           "target": 1,
           "counts": "manual",
-          "xp": 200
+          "xp": 200,
+          "builds": "wealth"
         },
         {
           "id": "plan",
@@ -1069,14 +1121,16 @@
           "description": "What goes in each month, and what you will stop paying for.",
           "target": 1,
           "counts": "manual",
-          "xp": 200
+          "xp": 200,
+          "builds": "wealth"
         }
       ],
       "side_quest": {
         "title": "Do something for turning 24",
         "description": "Pick one thing you actually want to do. Not a purchase. A day.",
         "story": "You will want to remember this one with something in it.",
-        "hike": false
+        "hike": false,
+        "builds": "life_exp"
       }
     },
     {
@@ -1108,7 +1162,8 @@
           "description": "Dates, budget, leave, flights. Decide it.",
           "target": 1,
           "counts": "manual",
-          "xp": 200
+          "xp": 200,
+          "builds": "life_exp"
         },
         {
           "id": "family",
@@ -1116,7 +1171,8 @@
           "description": "Once a week, not while doing something else.",
           "target": 4,
           "counts": "manual",
-          "xp": 200
+          "xp": 200,
+          "builds": "life_exp"
         },
         {
           "id": "dates",
@@ -1124,14 +1180,16 @@
           "description": "Gatherings and events ahead, with annual leave booked around them.",
           "target": 1,
           "counts": "manual",
-          "xp": 200
+          "xp": 200,
+          "builds": "deen"
         }
       ],
       "side_quest": {
         "title": "Hike 4 of 4: Dumgoyne",
         "description": "The steep little hill at the end of the Campsies, in autumn colour. Any proper hike counts.",
         "story": "Four hikes. You said you would.",
-        "hike": true
+        "hike": true,
+        "builds": "life_exp"
       }
     },
     {
@@ -1164,7 +1222,8 @@
           "target": 11,
           "counts": "item",
           "item": "learning",
-          "xp": 200
+          "xp": 200,
+          "builds": "intellect"
         },
         {
           "id": "ship",
@@ -1172,7 +1231,8 @@
           "description": "Benchmarks, README, on GitHub.",
           "target": 1,
           "counts": "manual",
-          "xp": 200
+          "xp": 200,
+          "builds": "intellect"
         },
         {
           "id": "cv",
@@ -1180,14 +1240,16 @@
           "description": "With the NMIS research engineering work on it.",
           "target": 1,
           "counts": "manual",
-          "xp": 200
+          "xp": 200,
+          "builds": "wealth"
         }
       ],
       "side_quest": {
         "title": "Botanic Gardens in the rain",
         "description": "Sit in the glasshouses for an hour. No laptop.",
         "story": "It is dark by four. Find somewhere green.",
-        "hike": false
+        "hike": false,
+        "builds": "life_exp"
       }
     },
     {
@@ -1220,7 +1282,8 @@
           "description": "Go through the 2027 board and tick what is true.",
           "target": 1,
           "counts": "manual",
-          "xp": 200
+          "xp": 200,
+          "builds": "discipline"
         },
         {
           "id": "numbers",
@@ -1228,7 +1291,8 @@
           "description": "Savings, job, weight and lifts. January against now.",
           "target": 1,
           "counts": "manual",
-          "xp": 200
+          "xp": 200,
+          "builds": "discipline"
         },
         {
           "id": "prayer",
@@ -1236,7 +1300,8 @@
           "description": "The count is on the board. Decide what you want it to be next year.",
           "target": 1,
           "counts": "manual",
-          "xp": 200
+          "xp": 200,
+          "builds": "deen"
         },
         {
           "id": "worked",
@@ -1244,14 +1309,16 @@
           "description": "Keep those. Drop the rest without guilt.",
           "target": 1,
           "counts": "manual",
-          "xp": 200
+          "xp": 200,
+          "builds": "discipline"
         }
       ],
       "side_quest": {
         "title": "Write to the you of 2028",
         "description": "One page. What changed, what did not, what you are proud of. Seal it.",
         "story": "You will be glad you were honest.",
-        "hike": false
+        "hike": false,
+        "builds": "life_exp"
       }
     }
   ],
@@ -1263,11 +1330,13 @@
           {
             "id": "p1",
             "title": "Secure my career and UK future",
+            "builds": "wealth",
             "detail": "Secure an open-ended NMIS position or another suitable AI engineering role, and establish a credible long-term UK immigration pathway."
           },
           {
             "id": "p2",
             "title": "Reach £18,000–£19,000 in savings",
+            "builds": "wealth",
             "detail": "Save approximately £12,000 during 2027 while staying financially stable and keeping trading separate from essential savings.",
             "counter": {
               "of": "mission",
@@ -1279,6 +1348,7 @@
           {
             "id": "p3",
             "title": "Build a stronger physique",
+            "builds": "strength",
             "detail": "Around 100 gym sessions, training twice a week, improving strength and working towards 67–70 kg.",
             "counter": {
               "of": "item",
@@ -1290,6 +1360,7 @@
           {
             "id": "p4",
             "title": "Re-establish my religious practice",
+            "builds": "deen",
             "detail": "A consistent five-daily-prayer routine, and a rebuilt connection with Quran and my religious community.",
             "counter": {
               "of": "all_prayers",
@@ -1299,6 +1370,7 @@
           {
             "id": "p5",
             "title": "Live a more fulfilling and adventurous life",
+            "builds": "life_exp",
             "detail": "Visit Pakistan for my father's birthday if possible, at least four hikes, and more time for social and enjoyable experiences.",
             "counter": {
               "of": "hikes",
@@ -1315,19 +1387,23 @@
         "goals": [
           {
             "id": "y1",
-            "title": "Secure the open-ended NMIS position or actively pursue suitable alternatives"
+            "title": "Secure the open-ended NMIS position or actively pursue suitable alternatives",
+            "builds": "wealth"
           },
           {
             "id": "y2",
-            "title": "Have a career progression and immigration discussion with my manager"
+            "title": "Have a career progression and immigration discussion with my manager",
+            "builds": "wealth"
           },
           {
             "id": "y3",
-            "title": "Update CV, LinkedIn and portfolio with my NMIS research engineering experience"
+            "title": "Update CV, LinkedIn and portfolio with my NMIS research engineering experience",
+            "builds": "wealth"
           },
           {
             "id": "y4",
-            "title": "Identify and prepare at least one viable alternative UK visa pathway"
+            "title": "Identify and prepare at least one viable alternative UK visa pathway",
+            "builds": "wealth"
           }
         ]
       },
@@ -1336,15 +1412,18 @@
         "goals": [
           {
             "id": "y5",
-            "title": "Complete a structured C++ and CUDA learning programme"
+            "title": "Complete a structured C++ and CUDA learning programme",
+            "builds": "intellect"
           },
           {
             "id": "y6",
-            "title": "Build and benchmark one substantial GPU computing project"
+            "title": "Build and benchmark one substantial GPU computing project",
+            "builds": "intellect"
           },
           {
             "id": "y7",
-            "title": "Document and publish one substantial AI engineering or research project on GitHub"
+            "title": "Document and publish one substantial AI engineering or research project on GitHub",
+            "builds": "intellect"
           }
         ]
       },
@@ -1354,6 +1433,7 @@
           {
             "id": "y8",
             "title": "Save £1,000 every month when employed",
+            "builds": "wealth",
             "counter": {
               "of": "mission",
               "id": "save",
@@ -1364,6 +1444,7 @@
           {
             "id": "y9",
             "title": "Review spending, savings and financial position every month",
+            "builds": "wealth",
             "counter": {
               "of": "mission",
               "id": "money_review",
@@ -1373,7 +1454,8 @@
           },
           {
             "id": "y10",
-            "title": "Maintain a separate emergency fund and a documented risk strategy for trading"
+            "title": "Maintain a separate emergency fund and a documented risk strategy for trading",
+            "builds": "wealth"
           }
         ]
       },
@@ -1383,6 +1465,7 @@
           {
             "id": "y11",
             "title": "Complete my Saturday gym session every week",
+            "builds": "strength",
             "counter": {
               "of": "item",
               "id": "gym",
@@ -1394,6 +1477,7 @@
           {
             "id": "y12",
             "title": "Complete my Sunday gym session every week",
+            "builds": "strength",
             "counter": {
               "of": "item",
               "id": "gym",
@@ -1405,6 +1489,7 @@
           {
             "id": "y13",
             "title": "Record weight and strength progress every week, with consistent nutrition",
+            "builds": "strength",
             "counter": {
               "of": "item",
               "id": "weigh_in",
@@ -1419,6 +1504,7 @@
           {
             "id": "y14",
             "title": "Establish all five daily prayers as a consistent routine",
+            "builds": "deen",
             "counter": {
               "of": "all_prayers",
               "unit": "days with all prayers"
@@ -1427,6 +1513,7 @@
           {
             "id": "y15",
             "title": "Read Quran for at least 10 minutes every day",
+            "builds": "deen",
             "counter": {
               "of": "item",
               "id": "quran",
@@ -1435,7 +1522,8 @@
           },
           {
             "id": "y16",
-            "title": "Plan religious events, community activities and annual leave in advance"
+            "title": "Plan religious events, community activities and annual leave in advance",
+            "builds": "deen"
           }
         ]
       },
@@ -1445,6 +1533,7 @@
           {
             "id": "y17",
             "title": "Complete at least four proper hiking trips",
+            "builds": "life_exp",
             "counter": {
               "of": "hikes",
               "target": 4,
@@ -1453,11 +1542,13 @@
           },
           {
             "id": "y18",
-            "title": "Plan and organise the Pakistan visit for my father's 50th birthday, subject to arrangements and budget"
+            "title": "Plan and organise the Pakistan visit for my father's 50th birthday, subject to arrangements and budget",
+            "builds": "life_exp"
           },
           {
             "id": "y19",
-            "title": "Try at least one regular recreational or social activity, such as badminton"
+            "title": "Try at least one regular recreational or social activity, such as badminton",
+            "builds": "life_exp"
           }
         ]
       }
@@ -1468,35 +1559,43 @@
         "goals": [
           {
             "id": "b1",
-            "title": "Become a specialist AI systems and GPU computing engineer"
+            "title": "Become a specialist AI systems and GPU computing engineer",
+            "builds": "intellect"
           },
           {
             "id": "b2",
-            "title": "Develop advanced C++ programming proficiency"
+            "title": "Develop advanced C++ programming proficiency",
+            "builds": "intellect"
           },
           {
             "id": "b3",
-            "title": "Become proficient in CUDA and GPU optimisation"
+            "title": "Become proficient in CUDA and GPU optimisation",
+            "builds": "intellect"
           },
           {
             "id": "b4",
-            "title": "Understand GPU architecture, parallel computing and memory hierarchies"
+            "title": "Understand GPU architecture, parallel computing and memory hierarchies",
+            "builds": "intellect"
           },
           {
             "id": "b5",
-            "title": "Build a portfolio of substantial GPU engineering projects"
+            "title": "Build a portfolio of substantial GPU engineering projects",
+            "builds": "intellect"
           },
           {
             "id": "b6",
-            "title": "Become an established AI research engineer"
+            "title": "Become an established AI research engineer",
+            "builds": "intellect"
           },
           {
             "id": "b7",
-            "title": "Contribute to meaningful research and open-source projects"
+            "title": "Contribute to meaningful research and open-source projects",
+            "builds": "intellect"
           },
           {
             "id": "b8",
-            "title": "Progress towards a senior AI engineering or research engineering position"
+            "title": "Progress towards a senior AI engineering or research engineering position",
+            "builds": "wealth"
           }
         ]
       },
@@ -1505,27 +1604,33 @@
         "goals": [
           {
             "id": "b9",
-            "title": "Obtain a long-term UK work visa"
+            "title": "Obtain a long-term UK work visa",
+            "builds": "wealth"
           },
           {
             "id": "b10",
-            "title": "Qualify for the Global Talent Visa"
+            "title": "Qualify for the Global Talent Visa",
+            "builds": "wealth"
           },
           {
             "id": "b11",
-            "title": "Establish a clear pathway towards UK settlement"
+            "title": "Establish a clear pathway towards UK settlement",
+            "builds": "wealth"
           },
           {
             "id": "b12",
-            "title": "Progress into a higher-grade engineering position"
+            "title": "Progress into a higher-grade engineering position",
+            "builds": "wealth"
           },
           {
             "id": "b13",
-            "title": "Build a strong professional network in the UK"
+            "title": "Build a strong professional network in the UK",
+            "builds": "wealth"
           },
           {
             "id": "b14",
-            "title": "Establish a stable, long-term career in the UK"
+            "title": "Establish a stable, long-term career in the UK",
+            "builds": "wealth"
           }
         ]
       },
@@ -1534,31 +1639,38 @@
         "goals": [
           {
             "id": "b15",
-            "title": "Build a six-month emergency fund"
+            "title": "Build a six-month emergency fund",
+            "builds": "wealth"
           },
           {
             "id": "b16",
-            "title": "Accumulate a substantial halal investment portfolio"
+            "title": "Accumulate a substantial halal investment portfolio",
+            "builds": "wealth"
           },
           {
             "id": "b17",
-            "title": "Build a house deposit"
+            "title": "Build a house deposit",
+            "builds": "wealth"
           },
           {
             "id": "b18",
-            "title": "Purchase my first car"
+            "title": "Purchase my first car",
+            "builds": "wealth"
           },
           {
             "id": "b19",
-            "title": "Become financially independent without relying on family"
+            "title": "Become financially independent without relying on family",
+            "builds": "wealth"
           },
           {
             "id": "b20",
-            "title": "Build sufficient savings to support major family expenses"
+            "title": "Build sufficient savings to support major family expenses",
+            "builds": "wealth"
           },
           {
             "id": "b21",
-            "title": "Develop a sustainable long-term financial plan"
+            "title": "Develop a sustainable long-term financial plan",
+            "builds": "wealth"
           }
         ]
       },
@@ -1567,27 +1679,33 @@
         "goals": [
           {
             "id": "b22",
-            "title": "Reach 68–70 kg with improved muscle development"
+            "title": "Reach 68–70 kg with improved muscle development",
+            "builds": "strength"
           },
           {
             "id": "b23",
-            "title": "Develop a strong and athletic physique"
+            "title": "Develop a strong and athletic physique",
+            "builds": "strength"
           },
           {
             "id": "b24",
-            "title": "Build a consistent long-term gym routine"
+            "title": "Build a consistent long-term gym routine",
+            "builds": "strength"
           },
           {
             "id": "b25",
-            "title": "Progressively improve strength across major exercises"
+            "title": "Progressively improve strength across major exercises",
+            "builds": "strength"
           },
           {
             "id": "b26",
-            "title": "Establish a sustainable and nutritious diet"
+            "title": "Establish a sustainable and nutritious diet",
+            "builds": "strength"
           },
           {
             "id": "b27",
-            "title": "Become capable of completing challenging hikes and outdoor activities"
+            "title": "Become capable of completing challenging hikes and outdoor activities",
+            "builds": "strength"
           }
         ]
       },
@@ -1596,35 +1714,43 @@
         "goals": [
           {
             "id": "b28",
-            "title": "Establish consistent five-daily-prayer habits"
+            "title": "Establish consistent five-daily-prayer habits",
+            "builds": "deen"
           },
           {
             "id": "b29",
-            "title": "Develop a strong and lasting connection with the Quran"
+            "title": "Develop a strong and lasting connection with the Quran",
+            "builds": "deen"
           },
           {
             "id": "b30",
-            "title": "Resume and progress with Quran memorisation"
+            "title": "Resume and progress with Quran memorisation",
+            "builds": "deen"
           },
           {
             "id": "b31",
-            "title": "Become more involved in the Dawoodi Bohra community"
+            "title": "Become more involved in the Dawoodi Bohra community",
+            "builds": "deen"
           },
           {
             "id": "b32",
-            "title": "Attend important religious gatherings and events"
+            "title": "Attend important religious gatherings and events",
+            "builds": "deen"
           },
           {
             "id": "b33",
-            "title": "Strengthen my understanding of Islam and religious knowledge"
+            "title": "Strengthen my understanding of Islam and religious knowledge",
+            "builds": "deen"
           },
           {
             "id": "b34",
-            "title": "Maintain a stronger connection with my cultural identity"
+            "title": "Maintain a stronger connection with my cultural identity",
+            "builds": "deen"
           },
           {
             "id": "b35",
-            "title": "Build a lifestyle that accommodates my religious commitments"
+            "title": "Build a lifestyle that accommodates my religious commitments",
+            "builds": "deen"
           }
         ]
       },
@@ -1633,46 +1759,1061 @@
         "goals": [
           {
             "id": "b36",
-            "title": "Relocate Abu to Dubai"
+            "title": "Relocate Abu to Dubai",
+            "builds": "life_exp"
           },
           {
             "id": "b37",
-            "title": "Build towards marriage and family life"
+            "title": "Build towards marriage and family life",
+            "builds": "life_exp"
           },
           {
             "id": "b38",
-            "title": "Establish a comfortable home of my own"
+            "title": "Establish a comfortable home of my own",
+            "builds": "life_exp"
           },
           {
             "id": "b39",
-            "title": "Build and maintain three close friendships"
+            "title": "Build and maintain three close friendships",
+            "builds": "life_exp"
           },
           {
             "id": "b40",
-            "title": "Develop a healthy romantic relationship"
+            "title": "Develop a healthy romantic relationship",
+            "builds": "life_exp"
           },
           {
             "id": "b41",
-            "title": "Maintain regular contact with family"
+            "title": "Maintain regular contact with family",
+            "builds": "life_exp"
           },
           {
             "id": "b42",
-            "title": "Become financially capable of supporting my family"
+            "title": "Become financially capable of supporting my family",
+            "builds": "wealth"
           },
           {
             "id": "b43",
-            "title": "Take at least one substantial nature-focused trip every year"
+            "title": "Take at least one substantial nature-focused trip every year",
+            "builds": "life_exp"
           },
           {
             "id": "b44",
-            "title": "Explore different countries and cultures"
+            "title": "Explore different countries and cultures",
+            "builds": "life_exp"
           },
           {
             "id": "b45",
-            "title": "Develop a fulfilling lifestyle with meaningful experiences outside work"
+            "title": "Develop a fulfilling lifestyle with meaningful experiences outside work",
+            "builds": "life_exp"
           }
         ]
       }
     ]
-  }
+  },
+  "book": [
+    {
+      "id": "deen",
+      "name": "Deen",
+      "icon": "🌙",
+      "color": "#C9A84C",
+      "start": 26,
+      "year_goal": 46,
+      "life_goal": 80,
+      "points_per_level": 900,
+      "tiers": [
+        {
+          "name": "Ghafil",
+          "subtitle": "The Heedless: disconnected from faith",
+          "from": 0,
+          "quests": [
+            {
+              "id": "deen_why",
+              "title": "Learn why salah matters",
+              "description": "Watch one video or read one article about why Muslims pray. The purpose before the practice."
+            },
+            {
+              "id": "deen_dua",
+              "title": "Say one dua before sleeping",
+              "description": "Just one. Ayatul Kursi, or even Bismillah. End the day with Allah."
+            }
+          ]
+        },
+        {
+          "name": "Mubtadi",
+          "subtitle": "The Beginner: faith by name only",
+          "from": 16,
+          "quests": [
+            {
+              "id": "deen_one_session",
+              "title": "Pray at least one session, 30 days",
+              "description": "Any of the three. Pick the one you can realistically protect.",
+              "counter": {
+                "of": "any_prayer",
+                "target": 30,
+                "unit": "days"
+              }
+            },
+            {
+              "id": "deen_quran_start",
+              "title": "10 Quran sessions",
+              "description": "You have the 30th juz memorised. Now read with meaning.",
+              "counter": {
+                "of": "item",
+                "id": "quran",
+                "target": 10,
+                "unit": "sessions"
+              }
+            },
+            {
+              "id": "deen_duas",
+              "title": "Learn the meaning of your daily duas",
+              "description": "Subhanallah, Alhamdulillah, Allahu Akbar. Know what you are saying when you say it."
+            }
+          ]
+        },
+        {
+          "name": "Mumtathil",
+          "subtitle": "The Compliant: bare minimum, Ramadan Muslim",
+          "from": 31,
+          "quests": [
+            {
+              "id": "deen_all_five",
+              "title": "All five prayers, 60 days",
+              "description": "Fajr, Zohr with Asr, Maghrib with Isha. This is where the foundation is built.",
+              "counter": {
+                "of": "all_prayers",
+                "target": 60,
+                "unit": "days"
+              }
+            },
+            {
+              "id": "deen_fajr",
+              "title": "Fajr, 60 mornings",
+              "description": "Won the night before, every time.",
+              "counter": {
+                "of": "item",
+                "id": "fajr",
+                "target": 60,
+                "unit": "mornings"
+              }
+            },
+            {
+              "id": "deen_quran_habit",
+              "title": "60 Quran sessions",
+              "description": "A page with its translation. Understand what is being said to you.",
+              "counter": {
+                "of": "item",
+                "id": "quran",
+                "target": 60,
+                "unit": "sessions"
+              }
+            },
+            {
+              "id": "deen_fast",
+              "title": "Fast one voluntary day",
+              "description": "Outside Ramadan. A Monday or a Thursday."
+            }
+          ]
+        },
+        {
+          "name": "Mustaqim",
+          "subtitle": "The Consistent: all 5 prayers, reads Quran",
+          "from": 46,
+          "quests": [
+            {
+              "id": "deen_200",
+              "title": "All five prayers, 200 days",
+              "description": "Past the point where it is a project. It is just what you do.",
+              "counter": {
+                "of": "all_prayers",
+                "target": 200,
+                "unit": "days"
+              }
+            },
+            {
+              "id": "deen_tahajjud",
+              "title": "Tahajjud once a week for a month",
+              "description": "Two rakah before Fajr, even ten minutes earlier."
+            },
+            {
+              "id": "deen_sadaqah",
+              "title": "Give sadaqah every week",
+              "description": "Even £1. Set up something recurring, so it does not depend on mood."
+            },
+            {
+              "id": "deen_surah",
+              "title": "Study one surah properly",
+              "description": "Yusuf, Kahf or Rahman. Read the tafsir, know the story."
+            }
+          ]
+        },
+        {
+          "name": "Muttaqi",
+          "subtitle": "The Mindful: prays with heart, gives charity",
+          "from": 61,
+          "quests": [
+            {
+              "id": "deen_hifz",
+              "title": "Memorise a new surah",
+              "description": "You have the 30th juz. Add Mulk or Waqiah, and use it in your prayers."
+            },
+            {
+              "id": "deen_book",
+              "title": "Read a book on Islamic thought",
+              "description": "Al-Ghazali, Ibn Arabi or Nahjul Balagha. Past ritual, into understanding."
+            },
+            {
+              "id": "deen_community",
+              "title": "Take a role in the community",
+              "description": "Not only attending. Something people rely on you for."
+            }
+          ]
+        },
+        {
+          "name": "Aabid",
+          "subtitle": "The Devoted: Tahajjud, deep knowledge, akhlaq",
+          "from": 75,
+          "quests": [
+            {
+              "id": "deen_nightly",
+              "title": "Make Tahajjud nightly",
+              "description": "Two rakah is enough. The regularity is the point."
+            },
+            {
+              "id": "deen_khatm",
+              "title": "Read the whole Quran with meaning",
+              "description": "Cover to cover, in translation as well."
+            }
+          ]
+        },
+        {
+          "name": "Wali",
+          "subtitle": "The Near One: rare, complete tawakkul",
+          "from": 88,
+          "quests": [
+            {
+              "id": "deen_deepen",
+              "title": "Keep going",
+              "description": "What brought you here is what keeps you here."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "strength",
+      "name": "Strength",
+      "icon": "⚔️",
+      "color": "#E05C3A",
+      "start": 22,
+      "year_goal": 42,
+      "life_goal": 72,
+      "points_per_level": 450,
+      "tiers": [
+        {
+          "name": "Frail",
+          "subtitle": "Body neglected, minimal capacity",
+          "from": 0,
+          "quests": [
+            {
+              "id": "str_meals",
+              "title": "Three proper meals, 7 days",
+              "description": "Fuel before exercise.",
+              "counter": {
+                "of": "item",
+                "id": "meals",
+                "target": 7,
+                "unit": "days"
+              }
+            },
+            {
+              "id": "str_first",
+              "title": "First 4 gym sessions",
+              "description": "Turning up is the whole task.",
+              "counter": {
+                "of": "item",
+                "id": "gym",
+                "target": 4,
+                "unit": "sessions"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Weak",
+          "subtitle": "Underweight, no foundation of strength",
+          "from": 16,
+          "quests": [
+            {
+              "id": "str_16",
+              "title": "16 gym sessions",
+              "description": "Two months without a gap. The habit comes before the numbers.",
+              "counter": {
+                "of": "item",
+                "id": "gym",
+                "target": 16,
+                "unit": "sessions"
+              }
+            },
+            {
+              "id": "str_eat",
+              "title": "Three proper meals, 40 days",
+              "description": "You cannot build muscle out of nothing.",
+              "counter": {
+                "of": "item",
+                "id": "meals",
+                "target": 40,
+                "unit": "days"
+              }
+            },
+            {
+              "id": "str_62",
+              "title": "Reach 62 kg",
+              "description": "Eat enough, weigh in weekly, let it take the weeks it takes.",
+              "counter": {
+                "of": "weight",
+                "target": 62,
+                "unit": "kg"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Developing",
+          "subtitle": "Building a baseline, doing the basics",
+          "from": 31,
+          "quests": [
+            {
+              "id": "str_60s",
+              "title": "60 gym sessions",
+              "description": "Same two days. Beat one lift every time.",
+              "counter": {
+                "of": "item",
+                "id": "gym",
+                "target": 60,
+                "unit": "sessions"
+              }
+            },
+            {
+              "id": "str_65",
+              "title": "Reach 65 kg",
+              "description": "Keep the surplus. A shake counts: banana, oats, peanut butter, milk.",
+              "counter": {
+                "of": "weight",
+                "target": 65,
+                "unit": "kg"
+              }
+            },
+            {
+              "id": "str_bench",
+              "title": "Bench press your bodyweight",
+              "description": "One clean rep."
+            },
+            {
+              "id": "str_hikes",
+              "title": "Two proper hikes",
+              "description": "Legs and lungs, outside.",
+              "counter": {
+                "of": "hikes",
+                "target": 2,
+                "unit": "hikes"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Capable",
+          "subtitle": "Healthy weight, consistent training",
+          "from": 46,
+          "quests": [
+            {
+              "id": "str_100",
+              "title": "100 gym sessions",
+              "description": "The number for the year.",
+              "counter": {
+                "of": "item",
+                "id": "gym",
+                "target": 100,
+                "unit": "sessions"
+              }
+            },
+            {
+              "id": "str_67",
+              "title": "Reach 67 kg",
+              "description": "The 2027 goal. A strong frame, built slowly.",
+              "counter": {
+                "of": "weight",
+                "target": 67,
+                "unit": "kg"
+              }
+            },
+            {
+              "id": "str_squat",
+              "title": "Squat 80 kg for reps",
+              "description": "Five of them, full depth."
+            },
+            {
+              "id": "str_run",
+              "title": "Run 5 km without stopping",
+              "description": "Start with walk-jog intervals and build."
+            }
+          ]
+        },
+        {
+          "name": "Conditioned",
+          "subtitle": "Visible fitness, above average strength",
+          "from": 61,
+          "quests": [
+            {
+              "id": "str_250",
+              "title": "250 gym sessions",
+              "description": "Years, not months.",
+              "counter": {
+                "of": "item",
+                "id": "gym",
+                "target": 250,
+                "unit": "sessions"
+              }
+            },
+            {
+              "id": "str_dead",
+              "title": "Deadlift 1.5 times your bodyweight",
+              "description": "With a back you would be happy to film."
+            },
+            {
+              "id": "str_dips",
+              "title": "20 dips unbroken",
+              "description": "Controlled and deep."
+            }
+          ]
+        },
+        {
+          "name": "Athletic",
+          "subtitle": "Top 15%: strong, fast, disciplined body",
+          "from": 75,
+          "quests": [
+            {
+              "id": "str_skill",
+              "title": "Learn one bodyweight skill",
+              "description": "L-sit, muscle-up or handstand. Pick one and own it."
+            },
+            {
+              "id": "str_munro",
+              "title": "Climb a Munro",
+              "description": "A real mountain day, start to finish."
+            }
+          ]
+        },
+        {
+          "name": "Formidable",
+          "subtitle": "Top 5%: elite conditioning, respected physique",
+          "from": 88,
+          "quests": [
+            {
+              "id": "str_help",
+              "title": "Help someone else start",
+              "description": "Pass it on."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "intellect",
+      "name": "Intellect",
+      "icon": "🧠",
+      "color": "#4A9EDB",
+      "start": 78,
+      "year_goal": 84,
+      "life_goal": 92,
+      "points_per_level": 900,
+      "tiers": [
+        {
+          "name": "Unschooled",
+          "subtitle": "Basic literacy and awareness",
+          "from": 0,
+          "quests": [
+            {
+              "id": "int_book0",
+              "title": "Finish one non-fiction book",
+              "description": "Cover to cover."
+            }
+          ]
+        },
+        {
+          "name": "Literate",
+          "subtitle": "General education, functional knowledge",
+          "from": 21,
+          "quests": [
+            {
+              "id": "int_course",
+              "title": "Finish an online course",
+              "description": "With the assignments, not just the videos."
+            }
+          ]
+        },
+        {
+          "name": "Educated",
+          "subtitle": "University level, can reason and learn",
+          "from": 39,
+          "quests": [
+            {
+              "id": "int_scratch",
+              "title": "Build something from scratch",
+              "description": "Your idea, your code, your bugs."
+            }
+          ]
+        },
+        {
+          "name": "Proficient",
+          "subtitle": "High achieving, mastery in a domain",
+          "from": 55,
+          "quests": [
+            {
+              "id": "int_compete",
+              "title": "Win something",
+              "description": "A hackathon or a competition. Built under pressure."
+            }
+          ]
+        },
+        {
+          "name": "Sharp",
+          "subtitle": "Top academic, first in class, prize winner",
+          "from": 69,
+          "quests": [
+            {
+              "id": "int_sessions",
+              "title": "40 learning sessions",
+              "description": "C++, CUDA, papers. Small and regular beats a lost weekend.",
+              "counter": {
+                "of": "item",
+                "id": "learning",
+                "target": 40,
+                "unit": "sessions"
+              }
+            },
+            {
+              "id": "int_gpu",
+              "title": "Finish one GPU project",
+              "description": "Built, benchmarked and documented on GitHub. One finished beats three started."
+            },
+            {
+              "id": "int_tech_book",
+              "title": "Read one technical book",
+              "description": "A book, not tutorials."
+            }
+          ]
+        },
+        {
+          "name": "Formidable",
+          "subtitle": "Deep expertise and real-world impact",
+          "from": 81,
+          "quests": [
+            {
+              "id": "int_100",
+              "title": "100 learning sessions",
+              "description": "The long version.",
+              "counter": {
+                "of": "item",
+                "id": "learning",
+                "target": 100,
+                "unit": "sessions"
+              }
+            },
+            {
+              "id": "int_lead",
+              "title": "Lead a technical project at work",
+              "description": "End to end: the design, the decisions, the delivery."
+            },
+            {
+              "id": "int_oss",
+              "title": "Contribute to open source that others use",
+              "description": "A merged change, a released tool, a published finding."
+            },
+            {
+              "id": "int_mentor",
+              "title": "Mentor someone junior",
+              "description": "Teaching forces mastery."
+            }
+          ]
+        },
+        {
+          "name": "Exceptional",
+          "subtitle": "Research-grade, original thinker, rare talent",
+          "from": 91,
+          "quests": [
+            {
+              "id": "int_original",
+              "title": "Make something original",
+              "description": "New research, or a system that changes how people work."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wealth",
+      "name": "Wealth",
+      "icon": "💷",
+      "color": "#2FA39A",
+      "start": 30,
+      "year_goal": 44,
+      "life_goal": 80,
+      "points_per_level": 400,
+      "tiers": [
+        {
+          "name": "Dependent",
+          "subtitle": "Living on other people's money",
+          "from": 0,
+          "quests": [
+            {
+              "id": "wea_income",
+              "title": "Earn your own living",
+              "description": "Rent and food, from your own pay."
+            }
+          ]
+        },
+        {
+          "name": "Earning",
+          "subtitle": "A job, and not much set aside yet",
+          "from": 16,
+          "quests": [
+            {
+              "id": "wea_3",
+              "title": "Save for 3 months running",
+              "description": "£1,000 each month, moved the day you are paid.",
+              "counter": {
+                "of": "mission",
+                "id": "save",
+                "target": 3,
+                "unit": "months"
+              }
+            },
+            {
+              "id": "wea_see",
+              "title": "3 money reviews",
+              "description": "You cannot steer what you do not look at.",
+              "counter": {
+                "of": "mission",
+                "id": "money_review",
+                "target": 3,
+                "unit": "reviews"
+              }
+            },
+            {
+              "id": "wea_talk",
+              "title": "Have the talk with your manager",
+              "description": "Open-ended position, progression, sponsorship. Ask directly."
+            }
+          ]
+        },
+        {
+          "name": "Saving",
+          "subtitle": "Money goes aside every month",
+          "from": 31,
+          "quests": [
+            {
+              "id": "wea_12k",
+              "title": "£12,000 saved",
+              "description": "Two thirds of the way to the 2027 goal.",
+              "counter": {
+                "of": "savings",
+                "target": 12000,
+                "unit": "saved"
+              }
+            },
+            {
+              "id": "wea_fund",
+              "title": "Separate the emergency fund",
+              "description": "Its own account, away from trading."
+            },
+            {
+              "id": "wea_visa",
+              "title": "Prepare a second visa route",
+              "description": "Written down, with what it needs and by when."
+            },
+            {
+              "id": "wea_role",
+              "title": "Secure the open-ended role",
+              "description": "NMIS or somewhere just as good."
+            }
+          ]
+        },
+        {
+          "name": "Stable",
+          "subtitle": "Savings behind you and a secure role",
+          "from": 46,
+          "quests": [
+            {
+              "id": "wea_18k",
+              "title": "£18,000 saved",
+              "description": "The 2027 goal.",
+              "counter": {
+                "of": "savings",
+                "target": 18000,
+                "unit": "saved"
+              }
+            },
+            {
+              "id": "wea_invest",
+              "title": "Start halal investing",
+              "description": "Small, regular, understood."
+            },
+            {
+              "id": "wea_six",
+              "title": "Six months of expenses in reserve",
+              "description": "The point where a bad month stops being scary."
+            }
+          ]
+        },
+        {
+          "name": "Secure",
+          "subtitle": "Settled in the UK, money growing on its own",
+          "from": 61,
+          "quests": [
+            {
+              "id": "wea_settle",
+              "title": "Reach settlement in the UK",
+              "description": "Your future here stops depending on a sponsor."
+            },
+            {
+              "id": "wea_deposit",
+              "title": "Build a house deposit",
+              "description": "A place of your own is a number now, not a dream."
+            }
+          ]
+        },
+        {
+          "name": "Free",
+          "subtitle": "Work is a choice",
+          "from": 75,
+          "quests": [
+            {
+              "id": "wea_family",
+              "title": "Carry a major family expense",
+              "description": "Without it hurting."
+            }
+          ]
+        },
+        {
+          "name": "Generous",
+          "subtitle": "Carries his family, gives freely",
+          "from": 88,
+          "quests": [
+            {
+              "id": "wea_abu",
+              "title": "Relocate Abu to Dubai",
+              "description": "What a lot of this was for."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "life_exp",
+      "name": "Life",
+      "icon": "🌍",
+      "color": "#52B788",
+      "start": 32,
+      "year_goal": 46,
+      "life_goal": 78,
+      "points_per_level": 300,
+      "tiers": [
+        {
+          "name": "Unseen",
+          "subtitle": "Small world, limited connections, few memories",
+          "from": 0,
+          "quests": [
+            {
+              "id": "life_out",
+              "title": "Leave your room every day for a week",
+              "description": "The world starts at your front door."
+            }
+          ]
+        },
+        {
+          "name": "Wanderer",
+          "subtitle": "Stepping out, first solo experiences",
+          "from": 19,
+          "quests": [
+            {
+              "id": "life_event",
+              "title": "Go to an event alone",
+              "description": "A meetup, a talk, a workshop. Stay longer than you planned."
+            },
+            {
+              "id": "life_solo",
+              "title": "Travel somewhere new alone",
+              "description": "Stirling, Oban, the Highlands. A day trip is enough."
+            }
+          ]
+        },
+        {
+          "name": "Experiencing",
+          "subtitle": "Building stories, meeting people, exploring",
+          "from": 33,
+          "quests": [
+            {
+              "id": "life_4_hikes",
+              "title": "Four proper hikes",
+              "description": "Conic Hill, The Whangie, Ben A'an, Dumgoyne. Or any four.",
+              "counter": {
+                "of": "hikes",
+                "target": 4,
+                "unit": "hikes"
+              }
+            },
+            {
+              "id": "life_friend",
+              "title": "Build one real friendship",
+              "description": "Someone you could call at 2am. It starts with honesty."
+            },
+            {
+              "id": "life_host",
+              "title": "Cook for people at your place",
+              "description": "Chai, biryani, whatever. Being the host changes things."
+            },
+            {
+              "id": "life_regular",
+              "title": "Join something weekly",
+              "description": "Badminton or anything else where the same faces turn up."
+            }
+          ]
+        },
+        {
+          "name": "Connected",
+          "subtitle": "Meaningful friendships, multiple places lived",
+          "from": 49,
+          "quests": [
+            {
+              "id": "life_three",
+              "title": "Keep three close friendships",
+              "description": "Check in, remember the details, show up."
+            },
+            {
+              "id": "life_pakistan",
+              "title": "Be there for Abu's 50th",
+              "description": "Book it early. This one does not come round again."
+            },
+            {
+              "id": "life_scare",
+              "title": "Do something that properly scares you",
+              "description": "Growth lives just past the fear line."
+            }
+          ]
+        },
+        {
+          "name": "Lived",
+          "subtitle": "Rich experiences, real bonds, depth of character",
+          "from": 64,
+          "quests": [
+            {
+              "id": "life_love",
+              "title": "Build a healthy relationship",
+              "description": "Honest, kind, going somewhere."
+            },
+            {
+              "id": "life_guide",
+              "title": "Guide someone younger",
+              "description": "Someone who is where you were a few years ago."
+            }
+          ]
+        },
+        {
+          "name": "Seasoned",
+          "subtitle": "Life has shaped you: culture, loss, love, growth",
+          "from": 77,
+          "quests": [
+            {
+              "id": "life_write",
+              "title": "Write your story down",
+              "description": "Karachi to Edinburgh to Glasgow to wherever you are by then."
+            }
+          ]
+        },
+        {
+          "name": "Full",
+          "subtitle": "A life worth writing about, no major regrets",
+          "from": 89,
+          "quests": [
+            {
+              "id": "life_keep",
+              "title": "Keep living fully",
+              "description": "The best stories have no last chapter."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "discipline",
+      "name": "Discipline",
+      "icon": "🛡️",
+      "color": "#8B6FD6",
+      "start": 28,
+      "year_goal": 46,
+      "life_goal": 85,
+      "points_per_level": 900,
+      "tiers": [
+        {
+          "name": "Drifting",
+          "subtitle": "The day happens to you",
+          "from": 0,
+          "quests": [
+            {
+              "id": "dis_first",
+              "title": "Your first solid day",
+              "description": "Most of the list, once.",
+              "counter": {
+                "of": "solid_days",
+                "target": 1,
+                "unit": "days"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Restless",
+          "subtitle": "Good weeks, then long gaps",
+          "from": 16,
+          "quests": [
+            {
+              "id": "dis_30",
+              "title": "30 solid days",
+              "description": "They do not need to be in a row.",
+              "counter": {
+                "of": "solid_days",
+                "target": 30,
+                "unit": "days"
+              }
+            },
+            {
+              "id": "dis_phone",
+              "title": "Phone out of the bed, 30 nights",
+              "description": "Charge it across the room.",
+              "counter": {
+                "of": "item",
+                "id": "phone_bed",
+                "target": 30,
+                "unit": "nights"
+              }
+            },
+            {
+              "id": "dis_home",
+              "title": "Take Instagram off your home screen",
+              "description": "Make opening it a decision."
+            }
+          ]
+        },
+        {
+          "name": "Aware",
+          "subtitle": "You see the pull before you follow it",
+          "from": 31,
+          "quests": [
+            {
+              "id": "dis_100",
+              "title": "100 solid days",
+              "description": "A third of a year that went the way you meant it to.",
+              "counter": {
+                "of": "solid_days",
+                "target": 100,
+                "unit": "days"
+              }
+            },
+            {
+              "id": "dis_insta",
+              "title": "Instagram limit, 100 days",
+              "description": "On purpose or not at all.",
+              "counter": {
+                "of": "item",
+                "id": "insta_limit",
+                "target": 100,
+                "unit": "days"
+              }
+            },
+            {
+              "id": "dis_plan",
+              "title": "Plan the week, 20 Sundays",
+              "description": "Ten minutes that save the other six days.",
+              "counter": {
+                "of": "item",
+                "id": "reset",
+                "target": 20,
+                "unit": "Sundays"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Steady",
+          "subtitle": "The routine holds without a fight",
+          "from": 46,
+          "quests": [
+            {
+              "id": "dis_250",
+              "title": "250 solid days",
+              "description": "This is just how you live.",
+              "counter": {
+                "of": "solid_days",
+                "target": 250,
+                "unit": "days"
+              }
+            },
+            {
+              "id": "dis_bad",
+              "title": "Come back from a bad week in two days",
+              "description": "It will happen. The comeback is the skill."
+            }
+          ]
+        },
+        {
+          "name": "Disciplined",
+          "subtitle": "You do what you said you would",
+          "from": 61,
+          "quests": [
+            {
+              "id": "dis_500",
+              "title": "500 solid days",
+              "description": "",
+              "counter": {
+                "of": "solid_days",
+                "target": 500,
+                "unit": "days"
+              }
+            },
+            {
+              "id": "dis_urge",
+              "title": "A month without a slip you regret",
+              "description": "Not by force. By not needing it."
+            }
+          ]
+        },
+        {
+          "name": "Iron",
+          "subtitle": "Hard things are normal things",
+          "from": 75,
+          "quests": [
+            {
+              "id": "dis_year",
+              "title": "A full year without losing the routine",
+              "description": "Through travel, illness and boredom."
+            }
+          ]
+        },
+        {
+          "name": "Unshakeable",
+          "subtitle": "Nothing outside you runs your day",
+          "from": 88,
+          "quests": [
+            {
+              "id": "dis_teach",
+              "title": "Teach it to someone",
+              "description": "You will know it is yours when you can give it away."
+            }
+          ]
+        }
+      ]
+    }
+  ]
 }

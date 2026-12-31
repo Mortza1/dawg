@@ -12,10 +12,12 @@ class Plan {
   final List<MonthMission> everyMonth;
   final List<MonthPlan> months;
   final Map<GoalTier, List<GoalGroup>> goals;
+  final List<BookPage> book;
 
   const Plan({
     required this.year, required this.rules, required this.messages, required this.routine,
     required this.week, required this.everyMonth, required this.months, required this.goals,
+    required this.book,
   });
 
   static const format = 'dawg-plan';
@@ -50,11 +52,16 @@ class Plan {
     'goals': {
       for (final t in GoalTier.values) t.key: [for (final g in goals[t]!) g.toJson()],
     },
+    'book': [for (final p in book) p.toJson()],
   };
 
   Map<String, dynamic> get weekJson =>
       {for (final (i, key) in dayKeys.indexed) key: week[i + 1]!.toJson()};
 }
+
+/// Written out for things that build no page, so leaving "builds" out of a file
+/// can mean "as it was".
+const noPage = 'none';
 
 const dayKeys = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
 
@@ -100,6 +107,7 @@ class PlanItem {
   final String icon;
   final String detail;
   final int xp;
+  final String? builds; // the page of the Book its XP also goes to
   final List<int> days;
   final Set<int> months;
   final Map<int, Map<String, dynamic>> byDay;
@@ -107,7 +115,7 @@ class PlanItem {
 
   const PlanItem({
     required this.id, required this.kind, required this.title, required this.short,
-    required this.icon, required this.detail, required this.xp, required this.days,
+    required this.icon, required this.detail, required this.xp, this.builds, required this.days,
     required this.months, required this.byDay, required this.byMonth,
   });
 
@@ -118,7 +126,7 @@ class PlanItem {
     final o = byMonth[month];
     if (o == null) return this;
     return PlanItem(
-      id: id, kind: kind, months: months, byMonth: const {},
+      id: id, kind: kind, builds: builds, months: months, byMonth: const {},
       title: o['title'] ?? title, short: o['short'] ?? short, icon: o['icon'] ?? icon,
       detail: o['detail'] ?? detail, xp: o['xp'] ?? xp,
       days: o['days'] == null ? days : [for (final d in o['days']) dayKeys.indexOf(d) + 1],
@@ -146,7 +154,7 @@ class PlanItem {
     }
     return {
       'id': id, 'kind': kind.name, 'title': title, 'short': short, 'icon': icon,
-      'detail': detail, 'xp': xp,
+      'detail': detail, 'xp': xp, 'builds': builds ?? noPage,
       if (kind == ItemKind.weekly) 'days': [for (final d in days) dayKeys[d - 1]],
       if (byDay.isNotEmpty) 'by_day': {for (final e in byDay.entries) dayKeys[e.key - 1]: e.value},
       if (varying && months.length < 12) 'months': monthRange(months),
@@ -237,10 +245,12 @@ class MonthMission {
   final String? itemId;
   final int sessions;
   final int xp;
+  final String? builds;
 
   const MonthMission({
     required this.id, required this.title, required this.description, required this.target,
     required this.source, required this.itemId, required this.sessions, required this.xp,
+    this.builds,
   });
 
   bool get isAuto => source != MissionSource.manual;
@@ -249,7 +259,7 @@ class MonthMission {
     'id': id, 'title': title, 'description': description, 'target': target, 'counts': source.key,
     if (source == MissionSource.item) 'item': itemId,
     if (source == MissionSource.prayers) 'sessions': sessions,
-    'xp': xp,
+    'xp': xp, 'builds': builds ?? noPage,
   };
 }
 
@@ -284,12 +294,13 @@ class SideQuest {
   final String description;
   final String story;
   final bool isHike;
+  final String? builds;
   const SideQuest({
-    required this.title, required this.description, required this.story, required this.isHike,
+    required this.title, required this.description, required this.story, required this.isHike, this.builds,
   });
 
   Map<String, dynamic> toJson() =>
-      {'title': title, 'description': description, 'story': story, 'hike': isHike};
+      {'title': title, 'description': description, 'story': story, 'hike': isHike, 'builds': builds ?? noPage};
 }
 
 class MonthPlan {
@@ -336,7 +347,7 @@ enum GoalTier {
 
 /// A yearly tally shown beside the goal it is evidence for.
 class GoalCounter {
-  /// item, mission, all_prayers or hikes.
+  /// One of [kinds].
   final String of;
   final String? id;
   final int? day;
@@ -344,7 +355,9 @@ class GoalCounter {
   final String unit;
   const GoalCounter({required this.of, this.id, this.day, this.target, required this.unit});
 
-  static const kinds = ['item', 'mission', 'all_prayers', 'hikes'];
+  static const kinds = [
+    'item', 'mission', 'all_prayers', 'any_prayer', 'solid_days', 'hikes', 'weight', 'savings',
+  ];
 
   Map<String, dynamic> toJson() => {
     'of': of,
@@ -359,11 +372,12 @@ class Goal {
   final String id;
   final String title;
   final String detail;
+  final String? builds;
   final GoalCounter? counter;
-  const Goal({required this.id, required this.title, required this.detail, this.counter});
+  const Goal({required this.id, required this.title, required this.detail, this.builds, this.counter});
 
   Map<String, dynamic> toJson() => {
-    'id': id, 'title': title,
+    'id': id, 'title': title, 'builds': builds ?? noPage,
     if (detail.isNotEmpty) 'detail': detail,
     if (counter != null) 'counter': counter!.toJson(),
   };
@@ -375,4 +389,55 @@ class GoalGroup {
   const GoalGroup(this.name, this.goals);
 
   Map<String, dynamic> toJson() => {'group': name, 'goals': [for (final g in goals) g.toJson()]};
+}
+
+// ── The Book of Self ─────────────────────────────────────────────────────────
+
+/// Something worth a whole level. With a counter that has a target it ticks
+/// itself; otherwise it's ticked by hand.
+class Quest {
+  final String id;
+  final String title;
+  final String description;
+  final GoalCounter? counter;
+  const Quest({required this.id, required this.title, required this.description, this.counter});
+
+  Map<String, dynamic> toJson() => {
+    'id': id, 'title': title, if (description.isNotEmpty) 'description': description,
+    if (counter != null) 'counter': counter!.toJson(),
+  };
+}
+
+class BookTier {
+  final String name;
+  final String subtitle;
+  final int from; // the level it starts at
+  final List<Quest> quests;
+  const BookTier({required this.name, required this.subtitle, required this.from, required this.quests});
+
+  Map<String, dynamic> toJson() =>
+      {'name': name, 'subtitle': subtitle, 'from': from, 'quests': [for (final q in quests) q.toJson()]};
+}
+
+/// One side of a life, 0 to 100, over years. Things in the plan that build it
+/// feed it the same points they pay as XP.
+class BookPage {
+  final String id;
+  final String name;
+  final String icon;
+  final String color;
+  final int start;
+  final int yearGoal;
+  final int lifeGoal;
+  final int pointsPerLevel;
+  final List<BookTier> tiers;
+  const BookPage({
+    required this.id, required this.name, required this.icon, required this.color, required this.start,
+    required this.yearGoal, required this.lifeGoal, required this.pointsPerLevel, required this.tiers,
+  });
+
+  Map<String, dynamic> toJson() => {
+    'id': id, 'name': name, 'icon': icon, 'color': color, 'start': start, 'year_goal': yearGoal,
+    'life_goal': lifeGoal, 'points_per_level': pointsPerLevel, 'tiers': [for (final t in tiers) t.toJson()],
+  };
 }

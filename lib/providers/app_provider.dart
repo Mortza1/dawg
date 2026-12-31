@@ -3,11 +3,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:intl/intl.dart';
 
 import '../models/activity_entry.dart';
-import '../models/life_attribute.dart';
 import '../models/plan.dart';
 import '../models/rank_system.dart';
 import '../models/slip.dart';
 import '../models/user_profile.dart';
+import '../services/book.dart';
 import '../services/plan_file.dart';
 import '../services/routine_engine.dart';
 import '../services/storage_service.dart';
@@ -32,7 +32,6 @@ class AppProvider extends ChangeNotifier {
 
   UserProfile? _userProfile;
   bool _isOnboarded = false;
-  List<LifeAttribute> _lifeAttributes = [];
 
   late DateTime _today;
   final Map<String, Set<String>> _done = {};
@@ -50,9 +49,9 @@ class AppProvider extends ChangeNotifier {
     _isOnboarded = _storage.isOnboarded;
     _userProfile = _storage.userProfile;
     _activeDays = _storage.activeDays;
-    _lifeAttributes = _storage.getLifeAttributes();
     // Ranks earned before promotions existed don't get announced late.
     if (_isOnboarded && _storage.rankSeen == 0) _storage.setRankSeen(currentRank.level);
+    if (_isOnboarded) _markChapters();
   }
 
   // ── Dates ─────────────────────────────────────────────────────────────────
@@ -96,6 +95,7 @@ class AppProvider extends ChangeNotifier {
     notifyListeners();
     await seed;
     await _storage.setRankSeen(currentRank.level);
+    await _markChapters();
     await _storage.saveUserProfile(profile);
     await _storage.setOnboarded();
   }
@@ -122,15 +122,26 @@ class AppProvider extends ChangeNotifier {
 
   Future<void> _swapPlan(Plan next, String? previous) async {
     refreshDay();
+    final builds = {..._storage.oldBuilds, ..._builds};
+    // Hikes and saving months are counted per year. A new year starts those
+    // counts again, but a finished quest stays finished.
+    final finished = {
+      ..._storage.questsDone,
+      if (next.year != _plan.year)
+        for (final b in book) ...b.quests.values.where((q) => q.done).map((q) => q.quest.id),
+    };
     _plan = next;
     final json = PlanFile.year(next);
     final writes = <Future<void>>[
       _storage.savePlan(json == PlanFile.year(originalPlan) ? null : json),
       _storage.savePreviousPlan(previous),
+      _storage.saveOldBuilds(builds),
+      _storage.saveQuestsDone(finished),
       ..._syncDay(_today),
       ..._syncMissions(_today),
     ];
     notifyListeners();
+    writes.add(_markChapters(all: true)); // a rewritten Book isn't an achievement
     await Future.wait(writes);
   }
 
@@ -459,18 +470,31 @@ class AppProvider extends ChangeNotifier {
           _storage.sideQuestsDone.contains(monthKeyOf(DateTime(_plan.year, m.month))))
       .length;
 
-  String counterText(GoalCounter c) {
-    final n = switch (c.of) {
-      'item' => _yearSoFar.where((d) => (c.day == null || d.weekday == c.day) && isDone(d, c.id!)).length,
-      'mission' => _missionMonths(c.id!),
-      'all_prayers' => _yearSoFar.where((d) {
-          final prayers = engine.prayersFor(d);
-          return prayers.isNotEmpty && prayers.every((p) => isDone(d, p.id));
-        }).length,
-      _ => hikesDone,
+  /// How far along [c] is, over [days].
+  double _count(GoalCounter c, Iterable<DateTime> days) {
+    Iterable<bool> prayers(DateTime d) => engine.prayersFor(d).map((p) => isDone(d, p.id));
+    double most(String id) => metric(id).fold(0, (m, p) => p.value > m ? p.value : m);
+    return switch (c.of) {
+      'item' => days.where((d) => (c.day == null || d.weekday == c.day) && isDone(d, c.id!)).length.toDouble(),
+      'mission' => _missionMonths(c.id!).toDouble(),
+      'all_prayers' => days.where((d) => prayers(d).isNotEmpty && prayers(d).every((x) => x)).length.toDouble(),
+      'any_prayer' => days.where((d) => prayers(d).any((x) => x)).length.toDouble(),
+      'solid_days' => days.where(isSolid).length.toDouble(),
+      'weight' => most('weight'),
+      'savings' => most('savings'),
+      _ => hikesDone.toDouble(),
     };
-    return c.target == null ? '$n ${c.unit}' : '$n / ${c.target} ${c.unit}';
   }
+
+  /// '12 / 60 mornings'
+  static String countText(GoalCounter c, double have) {
+    final f = NumberFormat(c.of == 'weight' ? '#,##0.#' : '#,##0');
+    final money = c.of == 'savings' ? '£' : '';
+    return c.target == null ? '$money${f.format(have)} ${c.unit}'
+        : '$money${f.format(have)} / $money${f.format(c.target)} ${c.unit}';
+  }
+
+  String counterText(GoalCounter c) => countText(c, _count(c, _yearSoFar));
 
   // ── Slips ─────────────────────────────────────────────────────────────────
 
@@ -600,16 +624,109 @@ class AppProvider extends ChangeNotifier {
     ];
   }
 
-  // ── Life Attributes ───────────────────────────────────────────────────────
+  // ── The Book of Self ──────────────────────────────────────────────────────
 
-  List<LifeAttribute> get lifeAttributes => _lifeAttributes;
+  List<PageState>? _book;
 
-  Future<void> incrementAttribute(String id, int amount) async {
-    final idx = _lifeAttributes.indexWhere((a) => a.id == id);
-    if (idx == -1) return;
-    final newLevel = (_lifeAttributes[idx].currentLevel + amount).clamp(0, 100);
-    _lifeAttributes[idx] = _lifeAttributes[idx].copyWith(currentLevel: newLevel);
-    await _storage.saveLifeAttributes(_lifeAttributes);
+  @override
+  void notifyListeners() {
+    _book = null;
+    super.notifyListeners();
+  }
+
+  List<PageState> get book => _book ??= _readBook();
+
+  /// What feeds which page.
+  Map<String, String> get _builds => {
+    for (final i in _plan.routine) if (i.builds != null) 'item:${i.id}': i.builds!,
+    for (final m in _plan.months) ...{
+      for (final x in _plan.missionsIn(m.month)) if (x.builds != null) 'mission:${m.month}:${x.id}': x.builds!,
+      if (m.sideQuest.builds != null) 'side:${m.month}': m.sideQuest.builds!,
+    },
+    for (final t in GoalTier.values)
+      for (final g in _plan.goalsIn(t)) if (g.builds != null) 'goal:${g.id}': g.builds!,
+  };
+
+  /// The page that solid days and sitting out an urge belong to.
+  static const _disciplinePage = 'discipline';
+
+  List<PageState> _readBook() {
+    final builds = {..._storage.oldBuilds, ..._builds};
+    final total = <String, int>{}, month = <String, int>{};
+    void add(String? page, int xp, String monthKeyOfIt) {
+      if (page == null) return;
+      total[page] = (total[page] ?? 0) + xp;
+      if (monthKeyOfIt == monthKey) month[page] = (month[page] ?? 0) + xp;
+    }
+
+    final days = [for (final k in _storage.daysWithTicks) DateTime.parse(k)];
+    for (final d in days) {
+      final key = dateKeyOf(d), inMonth = monthKeyOf(d);
+      final paid = _storage.getPaid(key);
+      for (final id in _doneOn(d)) {
+        add(id == Plan.urgeDelayId ? _disciplinePage : builds['item:$id'],
+            paid[id] ?? _plan.xpOf(id, engine.planFor(d).month), inMonth);
+      }
+      if (_storage.getDayBonus(key) > 0) add(_disciplinePage, RankSystem.xpForDayComplete(), inMonth);
+    }
+    for (final key in _storage.monthsPaid) {
+      final m = int.parse(key.substring(5));
+      final paid = _storage.getPaid(key);
+      for (final id in _storage.getMissionsPaid(key)) {
+        final now = _plan.missionsIn(m).where((x) => x.id == id).firstOrNull;
+        add(builds['mission:$m:$id'], paid[id] ?? now?.xp ?? 0, key);
+      }
+    }
+    for (final key in _storage.sideQuestsDone) {
+      add(builds['side:${int.parse(key.substring(5))}'], sideQuestXP, key);
+    }
+    final goals = goalsDone;
+    for (final t in GoalTier.values) {
+      for (final g in _plan.goalsIn(t)) {
+        if (goals.contains(g.id)) add(g.builds, t.xp, '');
+      }
+    }
+    return readBook(
+      pages: _plan.book, starts: _storage.bookStarts, points: total, monthPoints: month,
+      doneByHand: _storage.questsDone,
+      count: (c) => _count(c, c.of == 'solid_days' ? _activeDays.map(DateTime.parse) : days),
+    );
+  }
+
+  /// Only for quests that don't count themselves.
+  Future<void> toggleQuest(String id) async {
+    final done = _storage.questsDone;
+    if (!done.add(id)) done.remove(id);
+    final write = _storage.saveQuestsDone(done);
     notifyListeners();
+    await write;
+  }
+
+  /// Puts a page at [level] by hand. What's earned from here still adds up.
+  Future<void> setPageLevel(String id, int level) async {
+    final page = book.firstWhere((p) => p.page.id == id);
+    final write = _storage.saveBookStarts({..._storage.bookStarts, id: level - page.earned});
+    notifyListeners();
+    await write;
+    await _markChapters(all: true);
+  }
+
+  /// A page that has reached a tier it hasn't been in before.
+  PageState? get chapter {
+    final seen = _storage.chaptersSeen;
+    return book.where((p) => p.tierIndex > (seen[p.page.id] ?? 100)).firstOrNull;
+  }
+
+  Future<void> chapterShown(PageState p) =>
+      _storage.saveChaptersSeen({..._storage.chaptersSeen, p.page.id: p.tierIndex});
+
+  /// Takes the tiers as they are now as known: new pages only, or [all].
+  Future<void> _markChapters({bool all = false}) async {
+    final seen = _storage.chaptersSeen;
+    if (!all && book.every((p) => seen.containsKey(p.page.id))) return;
+    await _storage.saveChaptersSeen({
+      ...seen,
+      for (final p in book) if (all || !seen.containsKey(p.page.id)) p.page.id: p.tierIndex,
+    });
   }
 }

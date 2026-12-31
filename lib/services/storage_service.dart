@@ -1,7 +1,6 @@
 import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/activity_entry.dart';
-import '../models/life_attribute.dart';
 import '../models/slip.dart';
 import '../models/user_profile.dart';
 
@@ -154,21 +153,36 @@ class StorageService {
   Future<void> saveActivities(String dateKey, List<ActivityEntry> entries) =>
       _prefs.setString('activities_$dateKey', jsonEncode([for (final e in entries) e.toJson()]));
 
-  // Life attributes
-  List<LifeAttribute> getLifeAttributes() {
-    final json = _prefs.getString('life_attributes');
-    if (json == null) return LifeAttribute.defaults;
-    final Map<String, dynamic> saved = jsonDecode(json);
-    return LifeAttribute.defaults.map((attr) {
-      final level = saved[attr.id] as int?;
-      return level != null ? attr.copyWith(currentLevel: level) : attr;
-    }).toList();
+  // The Book of Self. Levels are worked out from the history; what's kept is
+  // where each page started, quests ticked by hand, and chapters already shown.
+  Map<String, num> _numbers(String key) {
+    final json = _prefs.getString(key);
+    return json == null ? {} : Map<String, num>.from(jsonDecode(json));
   }
 
-  Future<void> saveLifeAttributes(List<LifeAttribute> attrs) => _prefs.setString(
-    'life_attributes',
-    jsonEncode({for (final a in attrs) a.id: a.currentLevel}),
-  );
+  Map<String, double> get bookStarts =>
+      _numbers('life_attributes').map((k, v) => MapEntry(k, v.toDouble())); // the key it had before 2027
+  Future<void> saveBookStarts(Map<String, double> levels) =>
+      _prefs.setString('life_attributes', jsonEncode(levels));
+
+  Set<String> get questsDone => _getStrings('book_quests').toSet();
+  Future<void> saveQuestsDone(Set<String> ids) => _setStrings('book_quests', ids.toList());
+
+  Map<String, int> get chaptersSeen => _numbers('book_chapters').map((k, v) => MapEntry(k, v.toInt()));
+  Future<void> saveChaptersSeen(Map<String, int> tiers) => _prefs.setString('book_chapters', jsonEncode(tiers));
+
+  /// Which page things fed that an import has since removed.
+  Map<String, String> get oldBuilds {
+    final json = _prefs.getString('book_builds');
+    return json == null ? {} : Map<String, String>.from(jsonDecode(json));
+  }
+
+  Future<void> saveOldBuilds(Map<String, String> builds) => _prefs.setString('book_builds', jsonEncode(builds));
+
+  Iterable<String> _keysAfter(String prefix) =>
+      [for (final k in _prefs.getKeys()) if (k.startsWith(prefix)) k.substring(prefix.length)];
+  Iterable<String> get daysWithTicks => _keysAfter('done_');
+  Iterable<String> get monthsPaid => _keysAfter('missions_paid_');
 
   List<String> _getStrings(String key) {
     final json = _prefs.getString(key);

@@ -24,9 +24,11 @@ flutter test tool/render_icon.dart && dart run flutter_launcher_icons
 
 ## Architecture
 
-**The plan is one JSON file.** `assets/plan.json` is the plan the app ships with: `routine` (everything tickable, with `months`, `by_month` and `by_day` for what varies), `week`, `every_month`, `months` (focus, missions, side quest, arc) and `goals` (the board: 5 pink, 19 yellow, 45 blue). `lib/models/plan.dart` is its typed form. The user can export it as JSON (year, one month, or the routine), edit it with an AI, and import it back, so never hardcode routine content in Dart.
+**The plan is one JSON file.** `assets/plan.json` is the plan the app ships with: `routine` (everything tickable, with `months`, `by_month` and `by_day` for what varies), `week`, `every_month`, `months` (focus, missions, side quest, arc), `goals` (the board: 5 pink, 19 yellow, 45 blue) and `book` (the Book of Self). `lib/models/plan.dart` is its typed form. The user can export it as JSON (year, one month, the routine, or the book), edit it with an AI, and import it back, so never hardcode routine content in Dart.
 
 **Reading and importing.** `PlanReader` never throws on bad content; it collects errors worded for whoever fixes the file. `PlanFile` holds the exports, the AI prompt, the import merge and the plain-English diff. Importing a month changes that month only. A new field needs: the model, `PlanReader`, the prompt, and the round-trip test. Don't rename fields: users have exported files.
+
+**The Book of Self is the long game.** Six pages, 0 to 100. Everything in the plan has a `builds` naming the page its XP also feeds. `readBook` works levels out from the history (`start + points / points_per_level + one per finished quest`), so nothing is stored that an undo could miss. Quests with a counter and target tick themselves over the whole history. What's stored: each page's start, quests ticked by hand, chapters already announced. `points_per_level` is tuned so a strong year (about 75%) lands on `year_goal`; `book_test.dart` checks that, so retune it when the routine's XP changes.
 
 **Training comes from Hevy.** `HevyClient` reads the public API (Hevy Pro key, 10 per page, 404 means past the last page). `GymProvider` keeps the workouts, syncs when the app comes to the front, and hands sessions to `AppProvider.creditFromHevy`, which ticks `gym` on whatever day it was. Each session is acted on once, so un-ticking by hand sticks. Hevy routines whose title names a weekday are that day's workout (`GymProvider.nextRoutine`); `Lifts.targetFor` picks the weight from the last session and the routine's rep range. `Lifts` works out records and targets, and is pure. The API key lives only in `SecureKeyStore`: never in SharedPreferences, logs or the plan export.
 
@@ -59,7 +61,7 @@ flutter test tool/render_icon.dart && dart run flutter_launcher_icons
 
 ## Screen Navigation
 
-No router. `SplashScreen` → `OnboardingScreen`/`SetupScreen` (first run) or `HomeShell`. The shell has five tabs, built on first visit: Today (`HomeScreen`), Week, Month (the arc, missions, side quest, the year), Board (69 goals), Me (`MeScreen`: rank, status report, stats, weight and savings). A new Hevy session opens `ReportScreen` and a new rank opens `PromotionScreen` over whatever is showing, once each, one at a time (`HomeShell._checkMoments`). `RanksScreen`, `GymScreen` (training), `PlanScreen` (export/import) and `AttributesScreen` (the Book of Self) are pushed from there.
+No router. `SplashScreen` → `OnboardingScreen`/`SetupScreen` (first run) or `HomeShell`. The shell has five tabs, built on first visit: Today (`HomeScreen`), Week, Month (the arc, missions, side quest, the year), Board (69 goals), Me (`MeScreen`: rank, status report, stats, weight and savings). A new Hevy session opens `ReportScreen` a new rank opens `PromotionScreen` and a new tier in the Book opens `ChapterScreen` over whatever is showing, once each, one at a time (`HomeShell._checkMoments`). `RanksScreen`, `GymScreen` (training), `PlanScreen` (export/import) and `BookScreen` (the Book of Self) are pushed from there.
 
 ## Theme / Design System
 
@@ -75,5 +77,5 @@ Light only. `AppTheme` holds colours and type; `widgets/ui.dart` holds the share
 - The app is portrait-only (locked in `main.dart`).
 - This app holds personal plans. Don't add analytics, and never commit API keys.
 - Each month is an anime/game arc (January = Dark Souls, February = Demon Slayer, etc.) set in the plan. Its `scene` picks one of the twelve animated backdrops in `lib/widgets/arc_scene.dart`, painted in code; they suggest the series without copying its characters.
-- Life attributes have predefined starting levels and tier names (e.g., Deen tiers are Islamic terms). These are intentionally curated, not generic.
+- The Book's starting levels and tier names (e.g., Deen tiers are Islamic terms) are intentionally curated, not generic.
 - `test/screens_test.dart` walks every tab on a 340px phone at 1.0x and 1.3x text; an overflow fails it.

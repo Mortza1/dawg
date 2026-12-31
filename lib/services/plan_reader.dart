@@ -12,8 +12,12 @@ class PlanReader {
   /// The plan, or null if there were [errors].
   Plan? read(Map<String, dynamic> j) {
     _unknown(j, 'the file', const [
-      'format', 'version', 'year', 'rules', 'messages', 'routine', 'week', 'every_month', 'months', 'goals',
+      'format', 'version', 'year', 'rules', 'messages', 'routine', 'week', 'every_month', 'months', 'goals', 'book',
     ]);
+    _pages = {
+      if (j['book'] is List)
+        for (final p in j['book']) if (p is Map && p['id'] is String) p['id'],
+    };
     final year = _int(j, 'year', 'The plan', min: 2000, max: 2200) ?? 2000;
     final rules = _strings(j, 'rules', 'The plan');
     final messages = _strings(j, 'messages', 'The plan');
@@ -23,6 +27,7 @@ class PlanReader {
     final items = {for (final i in routine) i.id: i};
     final prayers = routine.where((i) => i.kind == ItemKind.prayer).length;
 
+    final book = _book(j['book'], items);
     final everyMonth = _missions(j['every_month'], 'every_month', items, prayers);
     final months = <MonthPlan>[];
     final seen = <int>{};
@@ -48,7 +53,7 @@ class PlanReader {
 
     final plan = Plan(
       year: year, rules: rules, messages: messages, routine: routine,
-      week: week, everyMonth: everyMonth, months: months, goals: goals,
+      week: week, everyMonth: everyMonth, months: months, goals: goals, book: book,
     );
     _checkTargets(plan);
     return plan;
@@ -56,6 +61,9 @@ class PlanReader {
 
   /// Just the item list, for folding one month into the year.
   List<PlanItem> readRoutine(Object? raw) => _routine(raw);
+
+  /// Page ids, or null while only a piece of a plan is being read.
+  Set<String>? _pages;
 
   // ── Sections ──────────────────────────────────────────────────────────────
 
@@ -66,7 +74,7 @@ class PlanReader {
       final id = _id(m, ids, 'routine');
       final at = 'Routine item "$id"';
       _unknown(m, at, const [
-        'id', 'kind', 'title', 'short', 'icon', 'detail', 'xp', 'days', 'by_day', 'months', 'by_month',
+        'id', 'kind', 'title', 'short', 'icon', 'detail', 'xp', 'builds', 'days', 'by_day', 'months', 'by_month',
       ]);
       final title = _text(m, 'title', at) ?? '';
       final kind = _choice(m, 'kind', at, [for (final k in ItemKind.values) k.name]) ?? 'daily';
@@ -90,7 +98,7 @@ class PlanReader {
         short: _text(m, 'short', at, or: title) ?? title,
         icon: _text(m, 'icon', at, or: '⭐') ?? '⭐',
         detail: _text(m, 'detail', at, or: '') ?? '',
-        xp: _int(m, 'xp', at, min: 0, max: 1000, or: 10) ?? 10,
+        xp: _int(m, 'xp', at, min: 0, max: 1000, or: 10) ?? 10, builds: _builds(m, at),
         days: days, months: months, byMonth: byMonth, byDay: _byDay(m['by_day'], at),
       ));
     }
@@ -161,12 +169,9 @@ class PlanReader {
     ]);
     final a = _map(m['arc'], '$at, "arc"');
     _unknown(a, '$at, "arc"', const ['title', 'series', 'chapter', 'quote', 'emoji', 'color', 'scene']);
-    final color = _text(a, 'color', '$at, "arc"') ?? '';
-    if (color.isNotEmpty && !RegExp(r'^#[0-9a-fA-F]{6}$').hasMatch(color)) {
-      errors.add('$at, "arc": "color" should look like "#4E8FBF", not "$color".');
-    }
+    final color = _color(a, '$at, "arc"');
     final q = _map(m['side_quest'], '$at, "side_quest"');
-    _unknown(q, '$at, "side_quest"', const ['title', 'description', 'story', 'hike']);
+    _unknown(q, '$at, "side_quest"', const ['title', 'description', 'story', 'hike', 'builds']);
     return MonthPlan(
       month: n,
       codename: _text(m, 'codename', at, or: '') ?? '',
@@ -191,6 +196,7 @@ class PlanReader {
         description: _text(q, 'description', '$at, "side_quest"', or: '') ?? '',
         story: _text(q, 'story', '$at, "side_quest"', or: '') ?? '',
         isHike: _bool(q, 'hike', '$at, "side_quest"'),
+        builds: _builds(q, '$at, "side_quest"'),
       ),
     );
   }
@@ -201,7 +207,7 @@ class PlanReader {
     for (final m in _maps(raw, where == 'every_month' ? '"every_month"' : '$where, "missions"')) {
       final id = _id(m, ids, '$where missions');
       final at = '$where, mission "$id"';
-      _unknown(m, at, const ['id', 'title', 'description', 'target', 'counts', 'item', 'sessions', 'xp']);
+      _unknown(m, at, const ['id', 'title', 'description', 'target', 'counts', 'item', 'sessions', 'xp', 'builds']);
       final counts = _choice(m, 'counts', at, [for (final s in MissionSource.values) s.key], or: 'manual') ?? 'manual';
       final source = MissionSource.values.firstWhere((s) => s.key == counts);
       String? item;
@@ -217,7 +223,7 @@ class PlanReader {
         description: _text(m, 'description', at, or: '') ?? '',
         target: source == MissionSource.sideQuest ? 1 : _int(m, 'target', at, min: 1, max: 1000, or: 1) ?? 1,
         sessions: source == MissionSource.prayers ? _int(m, 'sessions', at, min: 1, max: prayers) ?? 1 : 0,
-        xp: _int(m, 'xp', at, min: 0, max: 5000, or: 200) ?? 200,
+        xp: _int(m, 'xp', at, min: 0, max: 5000, or: 200) ?? 200, builds: _builds(m, at),
       ));
     }
     return out;
@@ -245,26 +251,86 @@ class PlanReader {
   Goal _goal(Map<String, dynamic> x, Set<String> ids, Map<String, PlanItem> items) {
     final id = _id(x, ids, 'goals');
     final at = 'Goal "$id"';
-    _unknown(x, at, const ['id', 'title', 'detail', 'counter']);
-    GoalCounter? counter;
-    if (x['counter'] != null) {
-      final c = _map(x['counter'], '$at, "counter"');
-      _unknown(c, '$at, "counter"', const ['of', 'id', 'day', 'target', 'unit']);
-      final of = _choice(c, 'of', '$at, "counter"', GoalCounter.kinds) ?? 'hikes';
-      final needsId = of == 'item' || of == 'mission';
-      final what = needsId ? _text(c, 'id', '$at, "counter"') : null;
-      if (of == 'item' && what != null && !items.containsKey(what)) {
-        errors.add('$at counts "$what", but the routine has no item with that id.');
-      }
-      counter = GoalCounter(
-        of: of, id: what,
-        day: c['day'] == null ? null : _day(c['day'], '$at, "counter"'),
-        target: c['target'] == null ? null : _int(c, 'target', '$at, "counter"', min: 1, max: 100000),
-        unit: _text(c, 'unit', '$at, "counter"', or: '') ?? '',
-      );
-    }
+    _unknown(x, at, const ['id', 'title', 'detail', 'builds', 'counter']);
     return Goal(
-      id: id, title: _text(x, 'title', at) ?? '', detail: _text(x, 'detail', at, or: '') ?? '', counter: counter);
+      id: id, title: _text(x, 'title', at) ?? '', detail: _text(x, 'detail', at, or: '') ?? '',
+      builds: _builds(x, at), counter: _counter(x, at, items));
+  }
+
+  GoalCounter? _counter(Map<String, dynamic> x, String at, Map<String, PlanItem> items) {
+    if (x['counter'] == null) return null;
+    final c = _map(x['counter'], '$at, "counter"');
+    _unknown(c, '$at, "counter"', const ['of', 'id', 'day', 'target', 'unit']);
+    final of = _choice(c, 'of', '$at, "counter"', GoalCounter.kinds) ?? 'hikes';
+    final what = of == 'item' || of == 'mission' ? _text(c, 'id', '$at, "counter"') : null;
+    if (of == 'item' && what != null && !items.containsKey(what)) {
+      errors.add('$at counts "$what", but the routine has no item with that id.');
+    }
+    return GoalCounter(
+      of: of, id: what,
+      day: c['day'] == null ? null : _day(c['day'], '$at, "counter"'),
+      target: c['target'] == null ? null : _int(c, 'target', '$at, "counter"', min: 1, max: 10000000),
+      unit: _text(c, 'unit', '$at, "counter"', or: '') ?? '',
+    );
+  }
+
+  /// The page something feeds.
+  String? _builds(Map<String, dynamic> m, String at) {
+    final v = m['builds'], pages = _pages;
+    if (v == null && pages != null) notes.add('$at has no "builds", so it won\'t count in the Book of Self.');
+    if (v == null || v == noPage) return null;
+    if (v is! String || (pages != null && !pages.contains(v))) {
+      errors.add('$at: "builds" should be one of ${[...?pages, noPage].join(', ')}, not "$v".');
+      return null;
+    }
+    return v;
+  }
+
+  List<BookPage> _book(Object? raw, Map<String, PlanItem> items) {
+    final ids = <String>{noPage}, quests = <String>{};
+    final out = <BookPage>[];
+    for (final m in _maps(raw, '"book"')) {
+      final id = _id(m, ids, 'the book');
+      final at = 'Book page "$id"';
+      _unknown(m, at, const [
+        'id', 'name', 'icon', 'color', 'start', 'year_goal', 'life_goal', 'points_per_level', 'tiers',
+      ]);
+      final tiers = <BookTier>[];
+      for (final t in _maps(m['tiers'], '$at, "tiers"')) {
+        final name = _text(t, 'name', '$at, a tier') ?? '';
+        final where = '$at, tier "$name"';
+        _unknown(t, where, const ['name', 'subtitle', 'from', 'quests']);
+        final from = _int(t, 'from', where, min: 0, max: 100) ?? 0;
+        if (tiers.isEmpty ? from != 0 : from <= tiers.last.from) {
+          errors.add(tiers.isEmpty ? '$where comes first, so its "from" should be 0.'
+              : '$where: "from" should be higher than the tier before it.');
+        }
+        tiers.add(BookTier(
+          name: name, subtitle: _text(t, 'subtitle', where, or: '') ?? '', from: from,
+          quests: [
+            for (final q in _maps(t['quests'], '$where, "quests"'))
+              () {
+                final qid = _id(q, quests, 'the book\'s quests');
+                final spot = 'Quest "$qid"';
+                _unknown(q, spot, const ['id', 'title', 'description', 'counter']);
+                return Quest(id: qid, title: _text(q, 'title', spot) ?? '',
+                    description: _text(q, 'description', spot, or: '') ?? '',
+                    counter: _counter(q, spot, items));
+              }(),
+          ]));
+      }
+      if (tiers.isEmpty) errors.add('$at needs at least one tier.');
+      out.add(BookPage(
+        id: id, tiers: tiers, name: _text(m, 'name', at) ?? '', icon: _text(m, 'icon', at, or: '📖') ?? '📖',
+        color: _color(m, at),
+        start: _int(m, 'start', at, min: 0, max: 100, or: 0) ?? 0,
+        yearGoal: _int(m, 'year_goal', at, min: 0, max: 100) ?? 0,
+        lifeGoal: _int(m, 'life_goal', at, min: 0, max: 100) ?? 0,
+        pointsPerLevel: _int(m, 'points_per_level', at, min: 1, max: 1000000) ?? 1,
+      ));
+    }
+    if (raw is List && (out.length < 3 || out.length > 8)) errors.add('"book" should have 3 to 8 pages.');
+    return out;
   }
 
   /// "20 gym sessions" in a month with ten gym days can never be finished.
@@ -286,6 +352,13 @@ class PlanReader {
         }
       }
     }
+  }
+
+  String _color(Map<String, dynamic> m, String at) {
+    final color = _text(m, 'color', at) ?? '#888888';
+    if (RegExp(r'^#[0-9a-fA-F]{6}$').hasMatch(color)) return color;
+    errors.add('$at: "color" should look like "#4E8FBF", not "$color".');
+    return '#888888';
   }
 
   // ── Values ────────────────────────────────────────────────────────────────

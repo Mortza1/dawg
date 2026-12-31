@@ -86,4 +86,15 @@ void main() {
     final ids = [for (final t in GoalTier.values) ...plan.goalsIn(t).map((g) => g.id)];
     expect(ids.toSet().length, 69);
   });
+
+  test('everything in the plan builds a page of the Book', () {
+    final pages = {for (final p in plan.book) p.id};
+    expect(pages.length, 6);
+    final fed = [
+      ...plan.routine.map((i) => i.builds), ...plan.everyMonth.map((m) => m.builds),
+      for (final m in plan.months) ...[...m.missions.map((x) => x.builds), m.sideQuest.builds],
+      for (final t in GoalTier.values) ...plan.goalsIn(t).map((g) => g.builds),
+    ];
+    expect(fed, everyElement(isIn(pages)));
+  });
 }

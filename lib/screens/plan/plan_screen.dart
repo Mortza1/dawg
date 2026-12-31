@@ -12,7 +12,7 @@ import '../../widgets/ui.dart';
 import 'import_screen.dart';
 
 enum _Part {
-  year('Year'), month('Month'), routine('Routine');
+  year('Year'), month('Month'), routine('Routine'), book('Book');
 
   final String label;
   const _Part(this.label);
@@ -36,12 +36,14 @@ class _PlanScreenState extends State<PlanScreen> {
     _Part.year => PlanFile.year(p),
     _Part.month => PlanFile.month(p, _month),
     _Part.routine => PlanFile.routine(p),
+    _Part.book => PlanFile.book(p),
   };
 
   String _fileName(Plan p) => switch (_part) {
     _Part.year => 'dawg-${p.year}.json',
     _Part.month => 'dawg-${p.year}-${'$_month'.padLeft(2, '0')}-${monthNames[_month - 1].toLowerCase()}.json',
     _Part.routine => 'dawg-routine.json',
+    _Part.book => 'dawg-book.json',
   };
 
   void _say(String text) => ScaffoldMessenger.of(context)
@@ -158,8 +160,9 @@ class _PlanScreenState extends State<PlanScreen> {
                 ),
                 const SizedBox(height: 14),
                 Text(switch (_part) {
-                  _Part.year => 'Everything: daily routine, week, twelve months and the board.',
+                  _Part.year => 'Everything: daily routine, week, twelve months, the board and the Book of Self.',
                   _Part.month => '${monthNames[_month - 1]}\'s arc, focus, missions and side quest, plus the routine as it is that month. Changes stay in that month.',
+                  _Part.book => 'The Book of Self: its pages, chapters, quests and goals.',
                   _Part.routine => 'Everything you tick, and the shape of each weekday. Changes apply all year.',
                 }, style: AppTheme.body(15)),
                 const SizedBox(height: 16),
@@ -182,7 +185,7 @@ class _PlanScreenState extends State<PlanScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Any of the three exports works. You see what changes before anything is saved.', style: AppTheme.body(15)),
+                Text('Any of the exports works. You see what changes before anything is saved.', style: AppTheme.body(15)),
                 const SizedBox(height: 16),
                 PrimaryButton('Paste the answer', onTap: _paste),
                 const SizedBox(height: 10),

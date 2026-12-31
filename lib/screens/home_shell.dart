@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../providers/app_provider.dart';
 import '../providers/gym_provider.dart';
 import '../theme/app_theme.dart';
+import 'book/chapter_screen.dart';
 import 'goals/goals_screen.dart';
 import 'gym/report_screen.dart';
 import 'home/home_screen.dart';
@@ -55,10 +56,10 @@ class _HomeShellState extends State<HomeShell> with SingleTickerProviderStateMix
     if (state == AppLifecycleState.resumed) _gym.autoSync();
   }
 
-  /// A session report or a promotion, one at a time. Waits a moment so the tick
+  /// A session report, a promotion or a new chapter, one at a time. Waits a moment so the tick
   /// lands first, then checks again: it may have been undone.
   void _checkMoments() {
-    if (_showing || (_provider.promotion == null && _gym.news == null) || (_moment?.isActive ?? false)) return;
+    if (_showing || (_provider.promotion == null && _provider.chapter == null && _gym.news == null) || (_moment?.isActive ?? false)) return;
     _moment = Timer(const Duration(milliseconds: 900), () async {
       if (!mounted || _showing) return;
       final Route<void> route;
@@ -68,6 +69,10 @@ class _HomeShellState extends State<HomeShell> with SingleTickerProviderStateMix
       } else if (_provider.promotion case (final from, final to)?) {
         _provider.promotionShown();
         route = PromotionScreen.route(from, to);
+      } else if (_provider.chapter case final page?) {
+        _provider.chapterShown(page);
+        route = MaterialPageRoute(builder: (_) => ChapterScreen(
+            state: page, beret: AppTheme.kit(_provider.currentRank.primaryColor)));
       } else {
         return;
       }
