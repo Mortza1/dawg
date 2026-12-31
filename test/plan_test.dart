@@ -121,7 +121,7 @@ void main() {
         final project = m.project!;
         expect(project.weeks.length, 4, reason: m.name);
         expect(project.weeks.map((w) => w.title.split(':').first), ['Learn', 'Research', 'Practise', 'Create'], reason: m.name);
-        expect(project.steps.length, inInclusiveRange(18, 22), reason: m.name);
+        expect(project.steps.length, inInclusiveRange(18, 23), reason: m.name);
         expect(project.items.length, inInclusiveRange(2, 5), reason: m.name);
         expect(project.steps.every((s) => s.detail.isNotEmpty), isTrue);
         expect(m.missions.where((x) => x.source == MissionSource.steps).length, 1, reason: m.name);

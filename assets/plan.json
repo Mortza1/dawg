@@ -133,6 +133,24 @@
       }
     },
     {
+      "id": "badminton",
+      "kind": "weekly",
+      "title": "Badminton",
+      "short": "Badminton",
+      "icon": "🏸",
+      "detail": "Same place, same people, every week. Being good at it is optional. Playing another night counts too.",
+      "xp": 20,
+      "builds": "life_exp",
+      "days": [
+        "tue"
+      ],
+      "by_month": {
+        "2": {
+          "detail": "Fasting? Go after iftar, or just turn up and play a couple of games. Skipping a week is fine."
+        }
+      }
+    },
+    {
       "id": "groceries",
       "kind": "weekly",
       "title": "Weekly groceries",
@@ -338,8 +356,8 @@
         },
         {
           "time": "Later",
-          "title": "Relaxed evening",
-          "detail": "Nothing scheduled, on purpose."
+          "title": "Badminton, or a quiet evening",
+          "detail": "If your session is on another night, tonight is free."
         },
         {
           "time": "Bed",
@@ -697,6 +715,13 @@
                 "detail": "Not registered? Ring local practices about NHS places, and join a waiting list if you have to.",
                 "icon": "📞",
                 "xp": 20
+              },
+              {
+                "id": "jan_court",
+                "title": "Book your first badminton session",
+                "detail": "Pick one that welcomes all levels and book it now, not later. Trainers with clean soles are enough to start.",
+                "icon": "🏸",
+                "xp": 20
               }
             ]
           },
@@ -871,12 +896,22 @@
         },
         {
           "id": "project",
-          "title": "Finish 18 of the 22 hygiene steps",
+          "title": "Finish 18 of the 23 steps",
           "description": "The scoreboard for the month's project. The tasks themselves are above.",
           "target": 18,
           "counts": "steps",
           "xp": 250,
           "builds": "discipline"
+        },
+        {
+          "id": "badminton",
+          "title": "Play badminton 3 times",
+          "description": "Turning up is the whole mission. The people part comes from being there again next week.",
+          "target": 3,
+          "counts": "item",
+          "item": "badminton",
+          "xp": 200,
+          "builds": "life_exp"
         }
       ],
       "side_quest": {
@@ -2485,7 +2520,7 @@
             "title": "Something with other people",
             "short": "See people",
             "icon": "🏸",
-            "detail": "Badminton, a meetup, chai with someone. In person.",
+            "detail": "Off the court this time: food with someone from badminton, a meetup, chai. In person.",
             "xp": 15,
             "days": [
               "wed"
@@ -2539,7 +2574,7 @@
               {
                 "id": "aug_places",
                 "title": "Find five regular things near you",
-                "detail": "Badminton, climbing, a language exchange, volunteering, community events. Day, cost, address.",
+                "detail": "Besides badminton: climbing, a language exchange, volunteering, community events. Day, cost, address.",
                 "icon": "🔎",
                 "xp": 15
               },
@@ -4897,7 +4932,7 @@
       "start": 32,
       "year_goal": 46,
       "life_goal": 78,
-      "points_per_level": 600,
+      "points_per_level": 670,
       "tiers": [
         {
           "name": "Unseen",
